@@ -1,0 +1,66 @@
+import { ModuleGrid } from './components/ModuleGrid'
+import { StatusPill } from './components/StatusPill'
+import { useBackendInfo } from './hooks/useBackendInfo'
+
+const FALLBACK_DISCLAIMER =
+  'Research prototype for a BSc dissertation. Not a medical device. Not for diagnosis, treatment or any medical decision.'
+
+export default function App() {
+  const backend = useBackendInfo()
+  const disclaimer = backend.status === 'online' ? backend.info.disclaimer : FALLBACK_DISCLAIMER
+
+  return (
+    <div className="min-h-dvh bg-canvas text-ink">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <span className="font-display text-lg font-semibold tracking-tight">Αλικάντζαρος</span>
+          <StatusPill state={backend} />
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+        <section className="max-w-2xl">
+          <p className="text-sm font-medium text-accent">Healthcare AI · research prototype</p>
+          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+            Αλικάντζαρος
+          </h1>
+          <p className="mt-4 text-lg leading-relaxed text-muted text-pretty">
+            A research environment for evaluating machine-learning models on public medical datasets
+            — tabular classification, dermoscopic imaging and descriptive analytics — with
+            explanations clearly labelled as model-based.
+          </p>
+        </section>
+
+        <aside
+          aria-label="Disclaimer"
+          className="mt-8 max-w-2xl rounded-xl border border-warn-line bg-warn-bg px-4 py-3 text-sm text-warn-ink"
+        >
+          <strong className="font-semibold">Not for medical use.</strong> {disclaimer}
+        </aside>
+
+        <section className="mt-14" aria-labelledby="modules-heading">
+          <h2 id="modules-heading" className="text-sm font-semibold uppercase tracking-wider text-muted">
+            Research modules
+          </h2>
+          <div className="mt-4">
+            {backend.status === 'loading' && <p className="text-sm text-muted">Loading modules…</p>}
+            {backend.status === 'offline' && (
+              <p className="rounded-xl border border-line bg-surface p-5 text-sm text-muted">
+                Can’t reach the API ({backend.error}). Start the backend with{' '}
+                <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-xs">uvicorn app.main:app --reload</code>{' '}
+                in <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-xs">backend/</code>.
+              </p>
+            )}
+            {backend.status === 'online' && <ModuleGrid modules={backend.info.modules} />}
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-line">
+        <div className="mx-auto max-w-5xl px-4 py-6 text-xs text-muted sm:px-6">
+          BSc dissertation research prototype. No patient data is stored.
+        </div>
+      </footer>
+    </div>
+  )
+}

@@ -1,0 +1,80 @@
+# ── Secrets & environment ───────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+service-account*.json
+
+# ── Medical data, datasets & model artifacts (never commit) ──────────────
+# Datasets live in controlled local research storage; see docs/ARCHITECTURE.md.
+data/
+datasets/
+**/raw_data/
+*.csv
+*.parquet
+*.feather
+*.xlsx
+*.dcm
+*.nii
+*.nii.gz
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.pkl
+*.joblib
+*.safetensors
+*.tflite
+mlruns/
+wandb/
+lightning_logs/
+# Uploaded / dermoscopic images — re-allow docs/frontend assets explicitly if needed
+uploads/
+machine-learning/**/*.jpg
+machine-learning/**/*.jpeg
+machine-learning/**/*.png
+machine-learning/**/*.tif
+machine-learning/**/*.tiff
+
+# ── Python ───────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.ipynb_checkpoints/
+
+# ── Node / frontend ──────────────────────────────────────────────────────
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── OS / editors ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.log
