@@ -1,8 +1,30 @@
-"""Healthcare AI thesis API scaffold. No medical inference implemented."""
+"""Αλικάντζαρος API — healthcare AI thesis research prototype. No medical inference implemented."""
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="Healthcare AI Research API", version="0.1.0")
+from app.api.v1.router import api_router
+from app.core.config import Settings, get_settings
+from app.schemas.system import HealthResponse
 
-@app.get("/health")
-def health():
-    return {"status": "ok", "mode": "research_prototype"}
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    app = FastAPI(title=settings.app_name, version=settings.app_version)
+    app.state.settings = settings
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
+
+    @app.get("/health", response_model=HealthResponse, tags=["system"])
+    def health() -> HealthResponse:
+        return HealthResponse(status="ok", mode="research_prototype")
+
+    app.include_router(api_router, prefix=settings.api_v1_prefix)
+    return app
+
+
+app = create_app()
