@@ -1,32 +1,21 @@
-# Αλικάντζαρος — Healthcare AI Thesis
+# Healthcare AI — Alice's BSc Thesis
 
-**Owner:** Αλίκη Κλήμη (UEL 2879175)  
-**Supervisor:** Βασίλειος Στεφανίδης  
-**Official proposed title:** Healthcare System: Εκτίμηση Ασθενειών με Βαθιά Μηχανική Μάθηση  
-**Status:** Initial setup; academic scope and ethics requirements to be confirmed.
+**Thesis owner:** Alice (Αλίκη Κλήμη).  
+**Technical collaborator:** Partner (implementation support only, subject to supervisor/university academic integrity guidance).  
+**Supervisor named in proposal:** Βασίλειος Στεφανίδης.
 
-Research prototype exploring diabetes prediction from structured medical measurements, dermoscopic image classification, model evaluation and interpretability, cohort statistics, with COVID-19 and time-series forecasting as extensions.
+Research prototype to evaluate: diabetes classification from measurements; dermoscopic-image classification; input validation; age/BMI dataset analytics; model comparisons; SHAP; Grad-CAM; exploratory COVID-19 classification; and time-series forecasting where suitable longitudinal data exists.
 
-**Academic ownership:** This is Alice's dissertation. Technical assistance from collaborators must be acknowledged and comply with university rules.
+## Status
+Planning / scaffold. No models trained and no medical claims verified. **Not for diagnosis or medical decisions.**
 
-## Planned stack
-- React + TypeScript frontend
-- Python + FastAPI backend
-- TensorFlow/Keras + scikit-learn ML research
-- SHAP and Grad-CAM explainability
-- PostgreSQL for research metadata and approved aggregates
+## Stack (proposed)
+React + TypeScript; Python + FastAPI; Python ML tools; PostgreSQL for metadata (not patient records by default).
 
-## Safety and privacy
-Research/educational use only, **not medical diagnosis**. Use public or synthetic datasets initially; do not collect or commit real patient records, medical photographs, credentials or model binaries without appropriate permissions.
+## Start
+1. Read `docs/PROJECT_SCOPE.md` and `docs/ARCHITECTURE.md`.
+2. Track work using GitHub Issues and the project board (`docs/GITHUB_SETUP.md`).
+3. Review data provenance and license before downloading or committing datasets.
+4. Implement input contracts and mock prediction outputs before training any model.
 
-## Roadmap
-1. Confirm scope, dataset provenance and research questions.
-2. Train and evaluate tabular classifiers.
-3. Train and evaluate dermoscopic CNN.
-4. Integrate validated inference and results UI.
-5. Add explanations and cohort analytics.
-6. Evaluate optional COVID and forecasting tasks.
-7. Complete testing, documentation, dissertation and presentation.
-
-## Getting started
-Initial README only. App scaffolding, data contracts and CI will be added as GitHub issues. See the Issues tab for the executable backlog.
+No personal patient data or identifiable images should be stored in this repository.
