@@ -14,7 +14,7 @@ React + TypeScript; Python + FastAPI; Python ML tools; PostgreSQL for metadata (
 
 ## Local development
 
-Requirements: Python 3.12+ and Node 20+.
+Requirements: Python 3.12+ and Node 22.22+ (or 24.15+).
 
 ```bash
 # Backend — http://localhost:8000 (docs at /docs)
