@@ -100,3 +100,16 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - PR-AUC (mean ± SD, 5 folds): hist_gb 0.432 ± 0.004, random_forest 0.429 ± 0.004, mlp 0.427 ± 0.003, logreg 0.404 ± 0.004, svm (linear) 0.404 ± 0.004, tree 0.402 ± 0.004, dummy 0.139. ROC-AUC 0.817–0.830 for all learned models.
 - At default thresholds, recall is low (0.07–0.15) for logreg/svm/rf/mlp. For tree and hist_gb the inner search chose `class_weight` differently across folds (PR-AUC is threshold-independent), so their threshold-based metrics vary widely (recall SD ≈ 0.35). Threshold-based CDC metrics are therefore not interpretable until threshold selection (D4) is added.
 - Status: PROVISIONAL. All 21 matrix cells (3 datasets × 7 models) now have development-CV results.
+
+## 2026-11-30 — D4: threshold selection + calibration assessment (development CV)
+
+**Branch:** `feat/d4-thresholds`. Code `24da767` (clean). Runs: `pima-20261130T174204Z` (80 s), `early_stage-20261130T174324Z` (64 s), `cdc_binary-20261130T174522Z` (1,545 s). Same frozen splits; final test rows never scored. Ranking metrics (PR-AUC/ROC-AUC) identical to the previous runs, confirming determinism. Earlier result files are kept as history and are superseded by these.
+
+**Findings (PROVISIONAL):**
+- `recall_0.80` policy (threshold from training-row OOF scores) delivered validation recall close to target: CDC 0.80 ± 0.01–0.02 for every learned model, Pima 0.81–0.83, Early Stage 0.76–0.84.
+- CDC at recall ≈ 0.80: specificity 0.68–0.70 for all learned models — practically equivalent. The fold-to-fold instability of tree/hist_gb at the default threshold (recall SD ≈ 0.35) disappears (SD 0.01–0.02), because the threshold now compensates for the `class_weight` choice.
+- Pima at recall ≈ 0.81: specificity 0.65 (mlp) to 0.75 (random_forest). Early Stage at recall ≈ 0.80: specificity 0.95–0.98 for logreg/rf/hist_gb/svm.
+- `max_f1` policy: CDC F1 0.46–0.47 for all learned models (recall ≈ 0.61, specificity ≈ 0.83); Pima F1 0.65–0.71; Early Stage 0.85–0.95.
+- Calibration (ECE, uncalibrated probabilities): CDC logreg 0.013, random_forest 0.010, mlp 0.006 (well calibrated on these folds); CDC tree 0.101 and hist_gb 0.098 (both often selected `class_weight="balanced"`, which inflates probabilities). Pima 0.087–0.146 and Early Stage 0.093–0.194; with ~120 and ~80 validation rows per fold, binned ECE is noisy and biased upward, so these are weak evidence.
+
+**Interpretation for D4b (recalibration):** thresholds are chosen on the model's own score scale, so recalibration would not change the threshold-based results. It matters only if scores are shown as probabilities. Proposed: no recalibration for the benchmark; keep calling app outputs "model scores", not risk.
