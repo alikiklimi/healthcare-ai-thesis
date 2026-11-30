@@ -92,3 +92,11 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 **CDC timing probe (no results produced):** single 1-core fits on 81,177 dev rows: random_forest 8.2 s (125 MB model), mlp 4.7 s, others < 0.5 s; peak RSS 0.57 GB. Estimated full CDC run 10–20 min at `--n-jobs 12`.
 
 **Next:** CDC run; then D1 decisions (CDC target, selection metric) and D4 (threshold tuning, calibration).
+
+## 2026-11-30 — CDC development-CV benchmark (matrix complete for development CV)
+
+- Run `cdc_binary-20261130T171952Z`, code `96d8ba8` (clean), Python 3.14.10, scikit-learn 1.9.1, `--n-jobs 12`, wall time 1,068 s (17.8 min). Final test rows (50,736) frozen in `results/cdc_binary/split_seed20261130.json`, never scored.
+- Development rows 202,944, prevalence 0.139. Outer 5-fold × 1, inner 2-fold, not grouped (decision #8, proposed).
+- PR-AUC (mean ± SD, 5 folds): hist_gb 0.432 ± 0.004, random_forest 0.429 ± 0.004, mlp 0.427 ± 0.003, logreg 0.404 ± 0.004, svm (linear) 0.404 ± 0.004, tree 0.402 ± 0.004, dummy 0.139. ROC-AUC 0.817–0.830 for all learned models.
+- At default thresholds, recall is low (0.07–0.15) for logreg/svm/rf/mlp. For tree and hist_gb the inner search chose `class_weight` differently across folds (PR-AUC is threshold-independent), so their threshold-based metrics vary widely (recall SD ≈ 0.35). Threshold-based CDC metrics are therefore not interpretable until threshold selection (D4) is added.
+- Status: PROVISIONAL. All 21 matrix cells (3 datasets × 7 models) now have development-CV results.
