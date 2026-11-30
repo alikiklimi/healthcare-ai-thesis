@@ -28,3 +28,27 @@ describe('api client', () => {
     await expect(api.info()).rejects.toBeInstanceOf(ApiError)
   })
 })
+
+describe('predictDiabetes', () => {
+  const input = {
+    Pregnancies: 1, Glucose: 100, BloodPressure: 70, SkinThickness: 20,
+    Insulin: 80, BMI: 25, DiabetesPedigreeFunction: 0.3, Age: 30,
+  }
+
+  it('maps 422 to a readable validation message', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: [{ loc: ['body', 'Age'] }] }), { status: 422 })))
+    await expect(api.predictDiabetes(input)).rejects.toMatchObject({ status: 422, message: 'Some values are outside the accepted range.' })
+  })
+
+  it('uses a string detail from the backend when present', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: 'Model not available' }), { status: 503 })))
+    await expect(api.predictDiabetes(input)).rejects.toMatchObject({ status: 503, message: 'Model not available' })
+  })
+
+  it('sends JSON with both Accept and Content-Type headers', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}'))
+    vi.stubGlobal('fetch', fetchMock)
+    await api.predictDiabetes(input)
+    expect(fetchMock.mock.calls[0][1].headers).toEqual({ Accept: 'application/json', 'Content-Type': 'application/json' })
+  })
+})
