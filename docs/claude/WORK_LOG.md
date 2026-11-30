@@ -113,3 +113,17 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - Calibration (ECE, uncalibrated probabilities): CDC logreg 0.013, random_forest 0.010, mlp 0.006 (well calibrated on these folds); CDC tree 0.101 and hist_gb 0.098 (both often selected `class_weight="balanced"`, which inflates probabilities). Pima 0.087–0.146 and Early Stage 0.093–0.194; with ~120 and ~80 validation rows per fold, binned ECE is noisy and biased upward, so these are weak evidence.
 
 **Interpretation for D4b (recalibration):** thresholds are chosen on the model's own score scale, so recalibration would not change the threshold-based results. It matters only if scores are shown as probabilities. Proposed: no recalibration for the benchmark; keep calling app outputs "model scores", not risk.
+
+## 2026-12-01 — D5 preparation: bootstrap confidence intervals (no data evaluated)
+
+**Branch:** `feat/bootstrap-ci`. New module `machine-learning/diabetes/src/diabetes_ml/bootstrap.py` and `tests/test_bootstrap.py` (13 tests, synthetic data only). Not wired into the benchmark CLI and not run on any real data; the one-time test evaluation (D5) still needs protocol sign-off (`DECISION_MEMO_D1.md`).
+
+- Percentile bootstrap, default 2000 resamples, 95% intervals, fixed seed `20261201`. Point estimate = metric on the full evaluation set.
+- Cluster resampling when groups are given (whole groups drawn with replacement), so Early Stage duplicate rows move together, as required by protocol item 9; otherwise ordinary row resampling.
+- Resamples are represented as row weights, so `paired_difference` scores two models on the same resamples (interval for metric A − metric B). An interval containing 0 means "not distinguished by this test set", not "equivalent".
+- Resamples where a metric is undefined (no positives, no predicted positives) are counted in `n_undefined`; no interval is reported if fewer than 95% of resamples are valid.
+- Weighted ROC-AUC/average precision computed with NumPy from precomputed score ranks; tests check equality with scikit-learn (`roc_auc_score`, `average_precision_score`, `brier_score_loss`) including tied scores and float weights, and nominal coverage in a small simulation (100 trials).
+- Speed: ~1.3 s per 200 resamples at 50k rows (≈ 13 s per model for 2000 at CDC test size). An initial version calling scikit-learn per resample made the test file take 131 s; now 3.2 s.
+- Full ML suite: 61 passed.
+
+**Next:** after sign-off, D5: refit on development rows with the CV-selected configuration, score each test set once, and report these intervals.
