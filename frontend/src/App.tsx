@@ -1,6 +1,7 @@
 import { ModuleGrid } from './components/ModuleGrid'
 import { StatusPill } from './components/StatusPill'
 import { useBackendInfo } from './hooks/useBackendInfo'
+import { DiabetesDemo } from './components/DiabetesDemo'
 
 const FALLBACK_DISCLAIMER =
   'Research prototype for a BSc dissertation. Not a medical device. Not for diagnosis, treatment or any medical decision.'
@@ -54,6 +55,10 @@ export default function App() {
             {backend.status === 'online' && <ModuleGrid modules={backend.info.modules} />}
           </div>
         </section>
+
+        {/* Our First Machine Learning Demo */}
+        <DiabetesDemo />
+
       </main>
 
       <footer className="border-t border-line">
