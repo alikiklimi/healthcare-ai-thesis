@@ -7,7 +7,7 @@ Research prototype only. Model scores are not calibrated clinical risk, and no r
 | Path | Purpose |
 |---|---|
 | `training/train_pima.py` | **Experiment 0**: the historical Pima Logistic Regression PoC that feeds the API. See `docs/experiments/EXPERIMENT_000_PIMA_POC.md`. |
-| `src/diabetes_ml/` | Benchmark harness for formal experiments |
+| `src/diabetes_ml/` | Benchmark harness for formal experiments; `bootstrap.py` holds the (cluster) bootstrap confidence intervals prepared for the final test evaluation |
 | `results/<dataset>/` | Aggregate results (JSON + Markdown) and frozen split files. No raw data, no models. |
 | `tests/` | Tests on synthetic data only (run in CI) |
 
@@ -48,6 +48,6 @@ The matrix: `dummy`, `logreg`, `tree`, `random_forest`, `hist_gb`, `svm`, `mlp` 
 
 ## Not done yet
 
-- Final test evaluation (one run, after the protocol is approved), probability recalibration (if the D4 assessment shows it is needed), SHAP and model cards.
+- Final test evaluation (one run, after the protocol is approved; `bootstrap.py` provides its 95% intervals but is not yet wired into a CLI), probability recalibration (if the D4 assessment shows it is needed), SHAP and model cards.
 - CDC target choice is pending (D1). `cdc_binary` uses the Kaggle binary file, in which prediabetes is negative.
 - The MLP is scikit-learn's `MLPClassifier`; a Keras variant is optional and needs a recorded decision.
