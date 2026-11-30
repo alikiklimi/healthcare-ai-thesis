@@ -25,3 +25,27 @@ Each entry: date, decision, rationale, who decided, supervisor sign-off status. 
 - **CDC target:** binary `Diabetes_binary` (diabetes vs. no diabetes + prediabetes), 3-class `Diabetes_012`, or derived (prediabetes + diabetes vs. neither).
 - **Primary model-selection metric:** proposed cross-validated PR-AUC (average precision), with recall/specificity reported.
 - **Pima test policy:** the Experiment 0 test rows were inspected; new Pima results are reported as development/CV evidence with that limitation.
+
+## 2026-12-01 — Approvals recorded (Alice, dissertation owner)
+
+Alice approved all engineering recommendations in `DECISION_MEMO_D1.md` and `DERMATOLOGY_DATASET_SURVEY.md` on 2026-12-01 (in the Claude Code session). **Supervisor sign-off is still pending** for every row below. Earlier "Proposed" rows (#7–#13) are superseded by the matching rows here and stay unchanged above, because this log is append-only.
+
+| # | Date | Decision | Rationale | Decided by | Supervisor |
+|---|---|---|---|---|---|
+| 14 | 2026-12-01 | **Memo D1:** the CDC target is `Diabetes_binary`. Positive means diabetes; prediabetes is coded negative, and this is stated explicitly. The derived target (prediabetes + diabetes) is allowed as a labelled sensitivity analysis | Already benchmarked. The 3-class option has only 1.8% prediabetes | Alice | Pending |
+| 15 | 2026-12-01 | **Memo D2:** cross-validated PR-AUC is the model-selection metric, and the other metrics are always reported (supersedes #9 metric part) | Suits the imbalanced data | Alice | Pending |
+| 16 | 2026-12-01 | **Memo D3:** frozen split, seed `20261130`, duplicate grouping for Early Stage, and the nested CV configuration (supersedes #7, #8, #9) | See memo | Alice | Pending |
+| 17 | 2026-12-01 | **Memo D4:** two threshold policies, `max_f1` and `recall_0.80`, chosen on training rows only. 0.80 is illustrative (supersedes #12) | See memo | Alice | Pending |
+| 18 | 2026-12-01 | **Memo D5, model families:** linear SVM and lighter grids at CDC scale are approved (supersedes #10). **Still OPEN:** whether scikit-learn's `MLPClassifier` meets the "deep learning" requirement (A), or a Keras/PyTorch tabular network is needed (B) (#11) | No single recommendation was given | Alice (partial) | Pending |
+| 19 | 2026-12-01 | **Memo D6:** no recalibration for the benchmark; app outputs are called "model scores" (supersedes #13) | Thresholds are chosen on each model's own score scale | Alice | Pending |
+| 20 | 2026-12-01 | **Memo D7:** Pima final-test results are reported with an explicit caveat that the data were already seen in Experiment 0. CDC and Early Stage are the primary evidence | The protocol requires an untouched test set | Alice | Pending |
+| 21 | 2026-12-01 | **Memo D8:** verify the Kaggle and CDC licence terms before submission | Cite what was used | Alice | Pending |
+| 22 | 2026-12-01 | **Survey S1:** HAM10000 for development; ISIC 2018 Task 3 test set as the one-time external hold-out (overlap check required first) | Dermoscopy, CC BY-NC 4.0, has `lesion_id` | Alice | Pending |
+| 23 | 2026-12-01 | **Survey S2:** 7-class primary task, plus a predeclared binary malignant-vs-benign view. **Still OPEN:** how actinic keratosis (`akiec`) is treated in the binary view | `akiec` is pre-malignant, so the wording needs the supervisor | Alice (partial) | Pending |
+| 24 | 2026-12-01 | **Survey S3:** lesion-aware splits (`lesion_id`), stratified group k-fold, split frozen before any model comparison | Documented duplicate leakage in ISIC data | Alice | Pending |
+| 25 | 2026-12-01 | **Survey S4:** a CNN trained from scratch as the baseline, compared with a pretrained CNN (ResNet / EfficientNet) fine-tuned. Weights come from the official model hub only, with checksums | Gate 4 | Alice | Pending |
+| 26 | 2026-12-01 | **Survey S5:** PyTorch + torchvision, in a separate `machine-learning/dermatology/` package | CPU and ROCm builds; Grad-CAM support | Alice | Pending |
+| 27 | 2026-12-01 | **Survey S6:** local compute only (CPU, plus AMD ROCm if it works). No cloud upload of images without separate approval | Privacy and licence | Alice | Pending |
+| 28 | 2026-12-01 | **Survey S7:** optional, time-boxed PAD-UFES-20 domain-shift study that measures the performance drop and never claims phone-photo support | Answers the proposal's camera item honestly | Alice | Pending |
+
+**Open items after this record:** D5/#11 (whether the MLP counts as "deep learning"), the S2 `akiec` treatment, the Pima test policy (now #20), and supervisor sign-off for #14–#28.

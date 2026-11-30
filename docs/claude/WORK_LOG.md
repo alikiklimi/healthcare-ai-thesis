@@ -145,3 +145,8 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - Recommendation (proposal): HAM10000 with lesion-aware splits for development, ISIC 2018 Task 3 test as one-time hold-out, 7-class primary task plus predeclared binary view, PyTorch + torchvision; PAD-UFES-20 only as an optional domain-shift study.
 
 **Next:** decisions S1–S7 with Alice/supervisor; then, with explicit approval, download HAM10000 and run the data audit.
+
+## 2026-12-01 — Decisions recorded
+
+- Alice approved all recommendations in the D1 memo and the dermatology survey; recorded as `DECISIONS.md` #14–#28 with **supervisor sign-off pending**. Left open: #18 MLP-vs-"deep learning" (A/B) and the `akiec` treatment in #23.
+- Nothing run, nothing downloaded. D5 (one-time test evaluation) and the HAM10000 download each still need an explicit go-ahead.
