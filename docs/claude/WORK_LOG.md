@@ -136,3 +136,12 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - Inputs are kept as text; an empty field is now a "Required" error instead of being sent as `0` (`Number('')`). Client-side ranges and integer checks mirror `backend/app/schemas/diabetes.py` (the backend still re-validates). Invalid forms cannot be submitted.
 - Output wording: the score is shown as a 0–1 "uncalibrated model score, not a probability or a risk estimate" instead of a percentage; titles no longer say "AI Prediction". Labels carry units.
 - Tests: new `DiabetesDemo.test.tsx` (5) and 3 new `api.test.ts` cases. `npm run lint` clean, `typecheck` clean, `npm test` 16 passed, `npm run build` OK.
+
+## 2026-12-01 — Dermatology dataset survey (no downloads)
+
+- New `docs/claude/DERMATOLOGY_DATASET_SURVEY.md`: candidates compared on modality, size, labels, grouping IDs and licence; facts marked VERIFIED vs TO_VERIFY. Nothing downloaded.
+- Verified on official sources: HAM10000 terms = CC BY-NC 4.0 and file list (≈2.8 GB images + metadata + ISIC 2018 Task 3 test images and ground truth), via the Dataverse API; PAD-UFES-20 = CC BY 4.0 (Mendeley) with class counts from the paper's Table 2; ISIC 2019/2020 sizes and CC BY-NC from the ISIC challenge page.
+- Local compute observed: 16 cores, 15 GB RAM, AMD RX 6700-class GPU (gfx1031, no CUDA; ROCm support unofficial).
+- Recommendation (proposal): HAM10000 with lesion-aware splits for development, ISIC 2018 Task 3 test as one-time hold-out, 7-class primary task plus predeclared binary view, PyTorch + torchvision; PAD-UFES-20 only as an optional domain-shift study.
+
+**Next:** decisions S1–S7 with Alice/supervisor; then, with explicit approval, download HAM10000 and run the data audit.
