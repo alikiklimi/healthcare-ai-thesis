@@ -1,4 +1,7 @@
-"""Αλικάντζαρος API — healthcare AI thesis research prototype. No medical inference implemented."""
+"""Αλικάντζαρος API — healthcare AI thesis research prototype.
+
+Serves an experimental (non-diagnostic) diabetes classifier; see app/services/diabetes_model.py.
+"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 

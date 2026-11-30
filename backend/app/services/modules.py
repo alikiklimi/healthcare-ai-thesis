@@ -1,4 +1,4 @@
-"""Static catalogue of research modules. Statuses change as work lands; no inference here."""
+"""Static catalogue of research modules. Statuses change as work lands; no inference in this module."""
 from app.schemas.system import ResearchModule
 
 DISCLAIMER = (
@@ -11,7 +11,7 @@ MODULES: tuple[ResearchModule, ...] = (
         id="diabetes",
         title="Diabetes classification",
         description="Tabular baselines and an MLP on a public research dataset.",
-        status="planned",
+        status="in_progress",
         core=True,
     ),
     ResearchModule(

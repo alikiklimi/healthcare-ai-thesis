@@ -7,10 +7,14 @@
 Research prototype to evaluate: diabetes classification from measurements; dermoscopic-image classification; input validation; age/BMI dataset analytics; model comparisons; SHAP; Grad-CAM; exploratory COVID-19 classification; and time-series forecasting where suitable longitudinal data exists.
 
 ## Status
-Planning / scaffold. No models trained and no medical claims verified. **Not for diagnosis or medical decisions.**
+Early research prototype. **Not for diagnosis or medical decisions; no medical claims verified.**
 
-## Stack (proposed)
-React + TypeScript; Python + FastAPI; Python ML tools; PostgreSQL for metadata (not patient records by default).
+- **Experiment 0 (historical proof of concept):** a Logistic Regression on the Pima dataset, served by `POST /api/v1/diabetes/predict` and the React demo. Exploratory result only: accuracy 0.7078 on a test set that has since been inspected. See `docs/experiments/EXPERIMENT_000_PIMA_POC.md`.
+- **In progress:** a leakage-safe benchmark harness for the diabetes datasets (`machine-learning/diabetes/`).
+- **Planned:** dermoscopic CNN, explainability, conditional modules (see `docs/claude/MASTER_ROADMAP.md`).
+
+## Stack
+React + TypeScript (Vite); Python + FastAPI; scikit-learn. PostgreSQL for metadata is proposed, not implemented.
 
 ## Local development
 
@@ -30,7 +34,16 @@ cd frontend
 npm install
 npm run dev
 npm test
+
+# Machine learning — datasets go in git-ignored data/raw/ (see docs/claude/DATASET_REGISTRY.md)
+cd machine-learning/diabetes
+pip install -r requirements-dev.txt   # exact pinned versions
+pytest                                # synthetic data only
+# Experiment 0: retrain the PoC model into backend/models/ (run from the repository root)
+python machine-learning/diabetes/training/train_pima.py --data data/raw/pima/pima-indians-diabetes.csv
 ```
+
+The diabetes endpoint returns 503 until a locally trained model exists at `backend/models/diabetes_model.joblib` (or `ALIK_DIABETES_MODEL_PATH`).
 
 Configuration is via environment variables; see `backend/.env.example` (prefix `ALIK_`) and `frontend/.env.example`. Real `.env` files, datasets, model weights and medical images are git-ignored and must never be committed.
 
@@ -38,6 +51,6 @@ Configuration is via environment variables; see `backend/.env.example` (prefix `
 1. Read `docs/PROJECT_SCOPE.md` and `docs/ARCHITECTURE.md`.
 2. Track work using GitHub Issues and the project board (`docs/GITHUB_SETUP.md`).
 3. Review data provenance and license before downloading or committing datasets.
-4. Implement input contracts and mock prediction outputs before training any model.
+4. Follow `docs/claude/ML_EXPERIMENTAL_PROTOCOL.md` for any new experiment; record decisions in `docs/claude/DECISIONS.md`.
 
 No personal patient data or identifiable images should be stored in this repository.
