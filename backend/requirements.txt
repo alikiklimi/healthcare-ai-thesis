@@ -2,3 +2,12 @@ fastapi>=0.115,<1
 uvicorn[standard]>=0.30,<1
 pydantic>=2,<3
 pydantic-settings>=2.7,<3
+
+# ML inference for the Experiment 0 diabetes model.
+# scikit-learn is pinned to one minor version because joblib artifacts are only
+# guaranteed to load with the version that trained them. PROVISIONAL: align this
+# with the version recorded for the Experiment 0 training run.
+scikit-learn>=1.9,<1.10
+numpy>=2,<3
+pandas>=2.2,<4
+joblib>=1.4,<2
