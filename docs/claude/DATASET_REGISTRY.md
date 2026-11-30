@@ -2,11 +2,13 @@
 
 **Status: CANDIDATES — no dataset approved for redistribution or clinical deployment.** Record chosen local source hashes after downloads; do not include raw files in Git. For each dataset, preserve exact target semantics, collection population, license and access date.
 
-| ID | Dataset | Known size | Primary source | Decision / blockers |
+| ID | Dataset | Observed size | Actual download source (2026-11-30) | Decision / blockers |
 |---|---|---|---|---|
-| `pima` | Pima Indians Diabetes | 768 rows, 8 features | https://www.openml.org/d/37 (verify source version and historical provenance) | PoC used a headerless CSV; reconcile its checksum/version. Ethical provenance/redistribution review pending. |
-| `cdc` | CDC Diabetes Health Indicators | 253,680 rows, 21 features | https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators | Fix file/target choice (binary vs 3-class; binary positive may combine prediabetes + diabetes). Verify underlying source license before redistributing. |
-| `early_stage` | Early Stage Diabetes Risk Prediction | 520 rows, 16 features | https://archive.ics.uci.edu/dataset/529/early+stage+diabetes+risk+prediction+dataset | UCI lists CC BY 4.0; include attribution, confirm specific download schema and label mapping. |
+| `pima` | Pima Indians Diabetes | 768 rows, 8 features | Kaggle re-upload: https://www.kaggle.com/datasets/kumargh/pimaindiansdiabetescsv (canonical reference: https://www.openml.org/d/37) | Third-party mirror, not the original source. Not proven identical to the file used for Experiment 0. Ethical provenance/redistribution review pending. |
+| `cdc` | CDC Diabetes Health Indicators (BRFSS 2015, cleaned) | 253,680 rows, 21 features (+ 70,692-row 50/50 file) | **Kaggle** (Alex Teboul): https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset — **not** the UCI page (https://archive.ics.uci.edu/dataset/891) previously listed | Choose target: 3-class `Diabetes_012` or binary `Diabetes_binary`. In this binary file prediabetes is coded **negative** (see record). Verify Kaggle licence and underlying CDC terms. |
+| `early_stage` | Early Stage Diabetes Risk Prediction | 520 rows, 16 features | UCI: https://archive.ics.uci.edu/dataset/529/early+stage+diabetes+risk+prediction+dataset | UCI lists CC BY 4.0 (re-confirm on page); include attribution. Label mapping recorded below. |
+
+Note: the local zip `UCI CDC Diabetes Health Indicator.zip` was named by the user; its content came from the Kaggle URL above, not UCI.
 
 ## Exact acquisition procedure — to be filled before training
 
@@ -32,12 +34,98 @@ research_status: provisional
 
 The example is not a factual license authorization, approval or file hash.
 
+## Acquisition records (observed 2026-11-30)
+
+Values below were measured from the local files. Fields marked `TO_VERIFY` were **not** checked against the source page and must not be cited as fact. Local layout: `data/raw/<id>/` (git-ignored); original zips in `data/raw/_downloads/`; checksums in `data/raw/SHA256SUMS`. Download date taken from local file timestamps (Europe/Athens, UTC+2).
+
+```yaml
+id: pima
+source_url: https://www.kaggle.com/datasets/kumargh/pimaindiansdiabetescsv
+source_type: third-party Kaggle re-upload
+source_dataset_version: TO_VERIFY  # Kaggle version number on the page
+accessed_local: 2026-11-30
+original_citation: TO_VERIFY  # commonly cited: Smith et al. (1988), ADAP; confirm before citing
+license_or_terms: REVIEW_REQUIRED
+redistribution_allowed: false
+download_archive: "pima indians diabetes.zip"
+archive_sha256: e54a0185eab1704bfbec12138c6794cfa33e58c1802e7d9110e034cbca9f7069
+local_filename: pima/pima-indians-diabetes.csv
+sha256: c1e0f7d59d2e366cff1ab9fee1796e1e381ea5da64c6d96ef4baabf1eda5f238
+format: headerless CSV, CRLF line endings, no trailing newline on last row
+row_count: 768
+column_order: [Pregnancies, Glucose, BloodPressure, SkinThickness, Insulin, BMI, DiabetesPedigreeFunction, Age, Outcome]  # assigned by train_pima.py; file has no header
+target: Outcome
+class_counts: {0: 500, 1: 268}
+positive_label: 1
+experiment0_link: VERIFIED 2026-11-30 — byte-identical (same sha256) to diabetesML/pima-indians-diabetes.csv in the user's original training project
+split_policy: TO_BE_APPROVED
+research_status: provisional
+```
+
+```yaml
+id: cdc
+source_url: https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset
+source_type: Kaggle derivative of CDC BRFSS 2015 survey
+source_dataset_version: TO_VERIFY
+accessed_local: 2026-11-30
+original_citation: TO_VERIFY  # Kaggle dataset author + CDC BRFSS 2015
+license_or_terms: REVIEW_REQUIRED  # Kaggle licence and CDC terms
+redistribution_allowed: false
+download_archive: "UCI CDC Diabetes Health Indicator.zip"  # user-assigned name; source is Kaggle
+archive_sha256: ecbd65727a3b9b730bfd3ba547a181767522f1188fb16077e885945c1030f046
+files:
+  - name: cdc/diabetes_012_health_indicators_BRFSS2015.csv
+    sha256: a971809d0786d2d7d7f6070f83dfe8af9d860ea33a79e0e2701c8a49f78f9861
+    rows: 253680
+    target: Diabetes_012
+    class_counts: {0.0: 213703, 1.0: 4631, 2.0: 35346}
+    label_semantics: TO_VERIFY  # expected 0=no diabetes, 1=prediabetes, 2=diabetes
+  - name: cdc/diabetes_binary_health_indicators_BRFSS2015.csv
+    sha256: 19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0
+    rows: 253680
+    target: Diabetes_binary
+    class_counts: {0.0: 218334, 1.0: 35346}
+    observed_mapping: "0 = 213703 + 4631 (012 classes 0 and 1); 1 = 35346 (012 class 2) — prediabetes is grouped with NEGATIVE"
+  - name: cdc/diabetes_binary_5050split_health_indicators_BRFSS2015.csv
+    sha256: 873128ba0264d66a8b09bb6158f21fd4bedc10459d1ed5ecad3b94167a9539b4
+    rows: 70692
+    target: Diabetes_binary
+    note: artificially balanced subset; class prevalence is not representative — not suitable for prevalence-sensitive metrics
+features: [HighBP, HighChol, CholCheck, BMI, Smoker, Stroke, HeartDiseaseorAttack, PhysActivity, Fruits, Veggies, HvyAlcoholConsump, AnyHealthcare, NoDocbcCost, GenHlth, MentHlth, PhysHlth, DiffWalk, Sex, Age, Education, Income]
+target_choice: TO_BE_APPROVED  # D1 decision with supervisor
+split_policy: TO_BE_APPROVED
+research_status: provisional
+```
+
+```yaml
+id: early_stage
+source_url: https://archive.ics.uci.edu/dataset/529/early+stage+diabetes+risk+prediction+dataset
+source_type: UCI Machine Learning Repository
+source_dataset_version: TO_VERIFY
+accessed_local: 2026-11-30
+original_citation: TO_VERIFY  # use the citation shown on the UCI page
+license_or_terms: CC BY 4.0 per earlier registry note — re-confirm on UCI page
+redistribution_allowed: false  # until licence and attribution confirmed
+download_archive: early+stage+diabetes+risk+prediction+dataset.zip
+archive_sha256: 67594c0f11257688b57493798e70737b7156ba37a2e6ac75507ae3a35221a388
+local_filename: early_stage/diabetes_data_upload.csv
+sha256: 7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137
+format: CSV with header
+row_count: 520
+columns: [Age, Gender, Polyuria, Polydipsia, sudden weight loss, weakness, Polyphagia, Genital thrush, visual blurring, Itching, Irritability, delayed healing, partial paresis, muscle stiffness, Alopecia, Obesity, class]
+target: class
+class_counts: {Positive: 320, Negative: 200}
+positive_label: Positive
+split_policy: TO_BE_APPROVED
+research_status: provisional
+```
+
 ## Non-negotiable source checks
 
 - Confirm full original citation (authors/year/DOI if any), actual source URL and download version.
 - Clarify missing values/zero coding, population selection, labeling process, survey design and possible duplication.
 - Audit license and any privacy/consent concerns, especially for Pima. Public access is not equivalent to redistribution permission.
-- For CDC, explicitly name the target column chosen. Never say the combined prediabetes/diabetes positive label is equivalent to Pima's `Outcome`.
+- For CDC, explicitly name the target column chosen. Never say a CDC label is equivalent to Pima's `Outcome`. In the downloaded Kaggle binary file, prediabetes is coded negative (observed 2026-11-30); a "prediabetes + diabetes = positive" target would have to be derived from `Diabetes_012` and documented.
 - Preserve original downloadable file checksum and a reproducible extraction/cleaning script.
 - Store local raw inputs in ignored folders. Provide scripts/instructions to obtain approved copies; never silently fetch/download inside CI.
 
