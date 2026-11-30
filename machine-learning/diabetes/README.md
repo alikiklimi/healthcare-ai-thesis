@@ -1,0 +1,49 @@
+# Diabetes research package
+
+Research prototype only. Model scores are not calibrated clinical risk, and no result here is a diagnosis.
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `training/train_pima.py` | **Experiment 0**: the historical Pima Logistic Regression PoC that feeds the API. See `docs/experiments/EXPERIMENT_000_PIMA_POC.md`. |
+| `src/diabetes_ml/` | Benchmark harness for formal experiments |
+| `results/<dataset>/` | Aggregate results (JSON + Markdown) and frozen split files. No raw data, no models. |
+| `tests/` | Tests on synthetic data only (run in CI) |
+
+## Setup
+
+```bash
+cd machine-learning/diabetes
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt     # exact pinned versions
+pytest
+```
+
+Datasets go in the git-ignored `data/raw/` at the repository root, at the paths and SHA-256 checksums in `docs/claude/DATASET_REGISTRY.md`. The loaders refuse files whose checksum doesn't match.
+
+## Running the benchmark
+
+```bash
+# from machine-learning/diabetes, with the venv active
+PYTHONPATH=src python -m diabetes_ml.benchmark --dataset pima
+PYTHONPATH=src python -m diabetes_ml.benchmark --dataset early_stage
+PYTHONPATH=src python -m diabetes_ml.benchmark --dataset cdc_binary --n-jobs 8   # slow: hours
+```
+
+## How an experiment is run
+
+1. **Load and validate.** Check the checksum, columns, row count and allowed values, then apply fixed category mappings (Yes/No → 1/0). These mappings are lookups, not learned from data, so they can't leak.
+2. **Freeze the final test set.** One stratified fold (~20%) is held out with seed `20261130` and written to `results/<dataset>/split_seed20261130.json`. Later runs verify that file instead of overwriting it. **Test rows are never passed to any model in this package.**
+3. **Group duplicates where needed.** Identical feature rows share a group, so copies never sit on both sides of a split. This is on for `early_stage`, where 269 of 520 rows are duplicates.
+4. **Nested cross-validation on development rows.** The outer loop is repeated stratified group k-fold and estimates performance. The inner loop runs a grid search that picks hyperparameters using PR-AUC (*proposed* selection metric).
+5. **Keep all learned preprocessing inside the pipeline.** That covers zero→missing (Pima), median imputation and scaling, so each is fitted on training folds only and reproduced exactly at inference.
+6. **Report.** Accuracy, balanced accuracy, precision, recall, specificity, F1, ROC-AUC, PR-AUC and Brier score, as mean ± SD over outer folds, plus pooled confusion matrices and the best parameters per fold. Each report also records the code commit, library versions, dataset checksum and split fingerprints.
+
+The matrix: `dummy`, `logreg`, `tree`, `random_forest`, `hist_gb`, `svm`, `mlp` × `pima`, `early_stage`, `cdc_binary`. Datasets are separate tasks; never compare their scores as equivalent.
+
+## Not done yet
+
+- Final test evaluation (one run, after the protocol is approved), threshold tuning, calibration, SHAP and model cards.
+- CDC target choice is pending (D1). `cdc_binary` uses the Kaggle binary file, in which prediabetes is negative.
+- The MLP is scikit-learn's `MLPClassifier`; a Keras variant is optional and needs a recorded decision.
