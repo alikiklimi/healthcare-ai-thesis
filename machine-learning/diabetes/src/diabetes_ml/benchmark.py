@@ -25,12 +25,21 @@ import joblib
 import numpy as np
 import pandas as pd
 import sklearn
-from sklearn.model_selection import GridSearchCV
+from sklearn.base import clone
+from sklearn.model_selection import GridSearchCV, cross_val_predict
 from sklearn.pipeline import Pipeline
 
 from diabetes_ml import __version__
 from diabetes_ml.datasets import SPECS, DatasetSpec, load_dataset
-from diabetes_ml.metrics import METRIC_NAMES, binary_metrics
+from diabetes_ml.metrics import (
+    METRIC_NAMES,
+    THRESHOLD_METRICS,
+    THRESHOLD_POLICIES,
+    binary_metrics,
+    calibration_summary,
+    metrics_at_threshold,
+    select_threshold,
+)
 from diabetes_ml.models import MODEL_ORDER, ModelFamily, get_families
 from diabetes_ml.preprocessing import build_preprocessor
 from diabetes_ml.splits import dev_test_split, fingerprint, inner_cv, make_groups, outer_cv_splits
@@ -70,6 +79,21 @@ def _scores(estimator, X):
     return estimator.decision_function(X), None
 
 
+def training_oof_scores(model, X_train, y_train, groups_train, cfg: CVConfig, seed: int, n_jobs: int):
+    """Out-of-fold class-1 scores on the TRAINING rows (for threshold selection).
+
+    Uses the already-selected hyperparameters and the same group-aware inner CV,
+    so no validation row is involved.
+    """
+    use_proba = hasattr(model, "predict_proba")
+    method = "predict_proba" if use_proba else "decision_function"
+    oof = cross_val_predict(
+        clone(model), X_train, y_train, groups=groups_train,
+        cv=inner_cv(seed, cfg.inner_splits), method=method, n_jobs=n_jobs,
+    )
+    return oof[:, list(model.classes_).index(1)] if use_proba else oof
+
+
 def evaluate_family(
     family: ModelFamily,
     spec: DatasetSpec,
@@ -105,14 +129,23 @@ def evaluate_family(
         else:
             model = pipe.fit(X.iloc[tr], y.iloc[tr])
             best = {}
+
+        # D4: thresholds chosen from training-row OOF scores, then applied to validation.
+        oof = training_oof_scores(model, X.iloc[tr], y.iloc[tr], groups[tr], cfg, seed, n_jobs)
         fit_seconds = time.perf_counter() - start
 
         scores, proba = _scores(model, X.iloc[va])
         metrics = binary_metrics(y.iloc[va], model.predict(X.iloc[va]), scores, proba)
+        thresholded = {
+            policy: metrics_at_threshold(y.iloc[va], scores, select_threshold(y.iloc[tr], oof, policy))
+            for policy in THRESHOLD_POLICIES
+        }
         folds.append({
             "repeat": repeat, "fold": fold, "n_train": len(tr), "n_val": len(va),
             "best_params": {k: (list(v) if isinstance(v, tuple) else v) for k, v in best.items()},
             "fit_seconds": round(fit_seconds, 3), **metrics,
+            "thresholded": thresholded,
+            "calibration": calibration_summary(y.iloc[va], proba) if proba is not None else None,
         })
     return {"model": family.name, "role": family.role, "grid": _jsonable(family.grid),
             "folds": folds, "summary": summarise(folds)}
@@ -128,7 +161,32 @@ def summarise(folds: list[dict]) -> dict:
             summary[name] = None
     summary["pooled_confusion_matrix"] = np.sum([f["confusion_matrix"] for f in folds], axis=0).tolist()
     summary["total_fit_seconds"] = round(sum(f["fit_seconds"] for f in folds), 2)
+
+    summary["thresholded"] = {}
+    for policy in THRESHOLD_POLICIES:
+        rows = [f["thresholded"][policy] for f in folds]
+        summary["thresholded"][policy] = {
+            name: _mean_sd([r[name] for r in rows]) for name in ("threshold", *THRESHOLD_METRICS)
+        } | {"pooled_confusion_matrix": np.sum([r["confusion_matrix"] for r in rows], axis=0).tolist()}
+
+    calibrations = [f["calibration"] for f in folds if f["calibration"] is not None]
+    if calibrations:
+        pooled = []
+        for b in range(len(calibrations[0]["bins"])):
+            n = sum(c["bins"][b]["n"] for c in calibrations)
+            sp = sum(c["bins"][b]["sum_pred"] for c in calibrations)
+            so = sum(c["bins"][b]["sum_obs"] for c in calibrations)
+            first = calibrations[0]["bins"][b]
+            pooled.append({"lo": first["lo"], "hi": first["hi"], "n": n,
+                           "mean_pred": sp / n if n else None, "observed_rate": so / n if n else None})
+        summary["calibration"] = {"ece": _mean_sd([c["ece"] for c in calibrations]), "pooled_bins": pooled}
+    else:
+        summary["calibration"] = None
     return summary
+
+
+def _mean_sd(values: list[float]) -> dict:
+    return {"mean": float(np.mean(values)), "std": float(np.std(values, ddof=1)) if len(values) > 1 else 0.0}
 
 
 def _jsonable(obj):
@@ -221,7 +279,9 @@ def run_dataset(
         },
         "split": split_info,
         "cv": asdict(cfg) | {"seed": seed, "selection_scoring": SELECTION_SCORING,
-                             "zero_as_missing_in_pipeline": list(spec.zero_as_missing)},
+                             "zero_as_missing_in_pipeline": list(spec.zero_as_missing),
+                             "threshold_policies": list(THRESHOLD_POLICIES),
+                             "threshold_selection": "out-of-fold scores on outer-training rows (inner CV)"},
         "results": results,
     }
     out_path = out_dir / spec.id / f"{run_id}.json"
@@ -262,6 +322,32 @@ def markdown_summary(report: dict) -> str:
             "balanced_accuracy", "accuracy", "brier")]) + " |")
     lines += ["", "Pooled confusion matrices `[[TN, FP], [FN, TP]]` (summed over outer folds; each row counted once per repeat):", ""]
     lines += [f"- {r['model']}: `{r['summary']['pooled_confusion_matrix']}`" for r in report["results"]]
+
+    if report["results"] and "thresholded" in report["results"][0]["summary"]:
+        for policy in report["cv"].get("threshold_policies", []):
+            lines += [
+                "", f"## Threshold policy `{policy}`", "",
+                "Threshold chosen per outer fold from out-of-fold scores on that fold's TRAINING rows, "
+                "then applied once to its validation rows. Thresholds are on each model's score scale "
+                "(probability, or SVM decision value).", "",
+                "| Model | Threshold | Recall | Specificity | Precision | F1 | Balanced acc. | Accuracy |",
+                "|---|---|---|---|---|---|---|---|",
+            ]
+            for r in report["results"]:
+                t = r["summary"]["thresholded"][policy]
+                lines.append("| " + " | ".join([r["model"]] + [fmt(t[k]) for k in (
+                    "threshold", "recall", "specificity", "precision", "f1", "balanced_accuracy", "accuracy")]) + " |")
+            lines += ["", "Pooled confusion matrices:", ""]
+            lines += [f"- {r['model']}: `{r['summary']['thresholded'][policy]['pooled_confusion_matrix']}`"
+                      for r in report["results"]]
+
+        lines += ["", "## Calibration (uncalibrated model probabilities)", "",
+                  "Expected calibration error (10 equal-width bins), mean ± SD over outer folds. "
+                  "n/a = model has no probabilities. Lower is better; 0 = perfectly calibrated on these folds.", "",
+                  "| Model | ECE | Brier |", "|---|---|---|"]
+        for r in report["results"]:
+            cal = r["summary"]["calibration"]
+            lines.append(f"| {r['model']} | {fmt(cal['ece']) if cal else 'n/a'} | {fmt(r['summary']['brier'])} |")
     return "\n".join(lines) + "\n"
 
 

@@ -17,6 +17,9 @@ Each entry: date, decision, rationale, who decided, supervisor sign-off status. 
 | 10 | 2026-11-30 | **Proposed:** at CDC scale use LinearSVC instead of RBF SVC, and lighter RF/MLP grids | RBF SVM scales quadratically; infeasible at ~200k rows | Engineering proposal | Pending |
 | 11 | 2026-11-30 | **Proposed:** MLP = scikit-learn `MLPClassifier` (early stopping) | Same pipeline/CV machinery as baselines; no new heavy dependency. Keras optional later | Engineering proposal | Pending |
 
+| 12 | 2026-11-30 | **Proposed (D4):** two predeclared threshold policies, both reported: `max_f1` and `recall_0.80` (highest threshold reaching recall ≥ 0.80 on training-row out-of-fold scores). Thresholds are never chosen on validation or test rows | Default 0.5 threshold gave very low CDC recall; a recall-oriented policy reflects false-negative burden. 0.80 is illustrative, not a clinical requirement | Engineering proposal | Pending |
+| 13 | 2026-11-30 | **Proposed (D4):** assess calibration (ECE, reliability bins) before deciding whether to recalibrate | Avoid adding calibration models unless the evidence shows a need | Engineering proposal | Pending |
+
 ## Open decisions (need Alice + supervisor)
 
 - **CDC target:** binary `Diabetes_binary` (diabetes vs. no diabetes + prediabetes), 3-class `Diabetes_012`, or derived (prediabetes + diabetes vs. neither).

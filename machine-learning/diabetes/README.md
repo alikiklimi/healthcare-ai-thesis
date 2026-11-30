@@ -38,12 +38,16 @@ PYTHONPATH=src python -m diabetes_ml.benchmark --dataset cdc_binary --n-jobs 8  
 3. **Group duplicates where needed.** Identical feature rows share a group, so copies never sit on both sides of a split. This is on for `early_stage`, where 269 of 520 rows are duplicates.
 4. **Nested cross-validation on development rows.** The outer loop is repeated stratified group k-fold and estimates performance. The inner loop runs a grid search that picks hyperparameters using PR-AUC (*proposed* selection metric).
 5. **Keep all learned preprocessing inside the pipeline.** That covers zero→missing (Pima), median imputation and scaling, so each is fitted on training folds only and reproduced exactly at inference.
-6. **Report.** Accuracy, balanced accuracy, precision, recall, specificity, F1, ROC-AUC, PR-AUC and Brier score, as mean ± SD over outer folds, plus pooled confusion matrices and the best parameters per fold. Each report also records the code commit, library versions, dataset checksum and split fingerprints.
+6. **Select thresholds without leakage (D4).** In each outer fold, the code gets out-of-fold scores for that fold's *training* rows (same inner CV, selected hyperparameters), picks a threshold from them, and applies it once to the validation rows. There are two predeclared policies, and both are always reported:
+   - `max_f1`: the threshold that maximises F1.
+   - `recall_0.80`: the highest threshold that catches at least 80% of positives on the training rows. This *raises or lowers* recall toward 0.80, trading specificity. The 0.80 target is illustrative, not clinical.
+7. **Check calibration (D4).** For models with probabilities, report the expected calibration error (10 equal-width bins) and pooled reliability bins. Models are not recalibrated yet.
+8. **Report.** Accuracy, balanced accuracy, precision, recall, specificity, F1, ROC-AUC, PR-AUC and Brier score, as mean ± SD over outer folds, plus pooled confusion matrices and the best parameters per fold. Each report also records the code commit, library versions, dataset checksum and split fingerprints.
 
 The matrix: `dummy`, `logreg`, `tree`, `random_forest`, `hist_gb`, `svm`, `mlp` × `pima`, `early_stage`, `cdc_binary`. Datasets are separate tasks; never compare their scores as equivalent.
 
 ## Not done yet
 
-- Final test evaluation (one run, after the protocol is approved), threshold tuning, calibration, SHAP and model cards.
+- Final test evaluation (one run, after the protocol is approved), probability recalibration (if the D4 assessment shows it is needed), SHAP and model cards.
 - CDC target choice is pending (D1). `cdc_binary` uses the Kaggle binary file, in which prediabetes is negative.
 - The MLP is scikit-learn's `MLPClassifier`; a Keras variant is optional and needs a recorded decision.
