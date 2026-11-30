@@ -49,3 +49,25 @@ Record only what actually happened. Never fabricate entries.
 This supersedes the "CI on this branch: not run" note in the entry above.
 
 **Still open:** scikit-learn version that trained the local Experiment 0 artifact; which script variant produced the historical 70.78% result (needed for M0b).
+
+## 2026-11-30 — Dataset provenance (PR #12) + Experiment 0 verification
+
+**Branch:** `docs/dataset-provenance`. **PR:** https://github.com/alikiklimi/healthcare-ai-thesis/pull/12
+
+**Datasets:** organised into git-ignored `data/raw/{pima,cdc,early_stage,_downloads}`; checksums in `data/raw/SHA256SUMS`; sources and label mappings recorded in `DATASET_REGISTRY.md`.
+
+**Original training project inspected** (user-supplied zip `diabetesML 2.zip`, now stored outside the repo; only 5 small files extracted to a scratch directory; the bundled `.venv` was never executed):
+- `main.py` is byte-identical to committed `train_pima.py` (`e2f368a`), including `import probability`.
+- The training venv contained the unrelated PyPI package `probability 0.0.163`, which is why the import succeeded. The name is unused (shadowed at line 103).
+- Training venv: Python 3.15.2 (macOS), scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1.1, joblib 1.6.0.
+- Training CSV is byte-identical to `data/raw/pima/pima-indians-diabetes.csv` (sha256 `c1e0f7d5…f238`).
+- `diabetes_model.joblib` (sha256 `69dcd9d6…099d`, saved 2026-11-28): static scan with pickletools/raw bytes before loading showed only sklearn/numpy/joblib classes and `builtins.slice`; records `_sklearn_version` 1.9.1.
+- `pima-indians-diabetes-database.ipynb` is a Kaggle-environment notebook (`/kaggle/working`, different headered CSV, LDA/PCA+LR/XGBoost CV scores 0.773/0.779/0.75). Its outputs could not have been produced by this venv (no xgboost; `KFold(random_state=…)` without shuffle errors in current sklearn). **Not Experiment 0; likely third-party; must not be reported as Alice's results without attribution.**
+
+**Experiment 0 reproduction check (verification only, not a new result):**
+- Command: committed `train_pima.py` with only line 3 (`import probability`) removed, run in a scratch dir on the verified CSV; Python 3.14.10, scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1.1, joblib 1.6.0.
+- Output: accuracy 0.7077922 (109/154); confusion matrix `[[82, 18], [27, 27]]`; class 1 precision 0.60, recall 0.50, F1 0.55 — **identical to the historical figures.**
+- Comparison with the original artifact: coef_ max |diff| 1.7e-16, intercept diff 0, imputer medians and scaler means identical, predict_proba max |diff| on all 768 rows 4.4e-16, n_iter_ 8 vs 8; no InconsistentVersionWarning. Joblib bytes differ (platform/Python version), fitted model is numerically equivalent.
+- The reproduced artifact was not kept in the repo.
+
+**Next:** M0b (record Experiment 0 formally, make the script runnable with CLI paths, `*.zip` in `.gitignore`), then the benchmark harness for the training matrix.
