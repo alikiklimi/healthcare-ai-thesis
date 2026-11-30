@@ -59,6 +59,31 @@ def test_missing_file_gives_actionable_error(tmp_path):
         load_dataset(SPECS["pima"], tmp_path)
 
 
+def test_cdc_layout_with_target_first_loads(tmp_path):
+    """The real CDC file has the target as its FIRST column."""
+    import numpy as np
+    spec = replace(SPECS["cdc_binary"], sha256=None, expected_rows=50)
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame({c: rng.integers(0, 2, 50).astype(float) for c in spec.columns})
+    assert list(df.columns)[0] == "Diabetes_binary"
+    path = tmp_path / spec.relative_path
+    path.parent.mkdir(parents=True)
+    df.to_csv(path, index=False)
+    X, y, _ = load_dataset(spec, tmp_path)
+    assert list(X.columns) == list(spec.features) and "Diabetes_binary" not in X
+    assert (y.to_numpy() == df["Diabetes_binary"].astype(int).to_numpy()).all()
+    df[[*spec.features, spec.target]].to_csv(path, index=False)  # target moved last
+    with pytest.raises(DatasetError, match="columns"):
+        load_dataset(spec, tmp_path)
+
+
+def test_registered_specs_match_registry_header_order():
+    """Header order recorded in DATASET_REGISTRY.md (observed 2026-11-30)."""
+    assert SPECS["cdc_binary"].columns[0] == "Diabetes_binary"
+    assert SPECS["early_stage"].columns[-1] == "class" and SPECS["early_stage"].columns[0] == "Age"
+    assert SPECS["pima"].columns[-1] == "Outcome"
+
+
 def test_registered_specs_are_dataset_specific():
     assert SPECS["pima"].features != SPECS["early_stage"].features != SPECS["cdc_binary"].features
     assert SPECS["pima"].zero_as_missing and not SPECS["cdc_binary"].zero_as_missing

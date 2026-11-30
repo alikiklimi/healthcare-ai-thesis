@@ -35,10 +35,12 @@ class DatasetSpec:
     expected_rows: int | None = None
     sha256: str | None = None
     notes: str = ""
+    # Exact column order in the file, if it differs from features + target.
+    file_columns: tuple[str, ...] | None = None
 
     @property
     def columns(self) -> list[str]:
-        return [*self.features, self.target]
+        return list(self.file_columns) if self.file_columns else [*self.features, self.target]
 
 
 PIMA_FEATURES = (
@@ -101,6 +103,7 @@ SPECS: dict[str, DatasetSpec] = {
         expected_rows=253680,
         sha256="19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0",
         notes="Positive = diabetes; prediabetes is coded NEGATIVE in this file. Target choice pending (D1).",
+        file_columns=("Diabetes_binary", *CDC_FEATURES),  # target is the FIRST column in the file
     ),
 }
 
