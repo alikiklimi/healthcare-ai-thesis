@@ -127,3 +127,12 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - Full ML suite: 61 passed.
 
 **Next:** after sign-off, D5: refit on development rows with the CV-selected configuration, score each test set once, and report these intervals.
+
+## 2026-12-01 — Frontend: diabetes demo fixes
+
+**Branch:** `fix/frontend-diabetes-demo`. Fixes the three frontend issues found in the Phase 0 audit; no backend or API contract change.
+
+- `DiabetesDemo` now calls the shared API client (`api.predictDiabetes`), so it honours `VITE_API_BASE_URL` via `apiUrl` and gets `ApiError` handling (unreachable backend, 503 model-unavailable `detail`, 422 range errors).
+- Inputs are kept as text; an empty field is now a "Required" error instead of being sent as `0` (`Number('')`). Client-side ranges and integer checks mirror `backend/app/schemas/diabetes.py` (the backend still re-validates). Invalid forms cannot be submitted.
+- Output wording: the score is shown as a 0–1 "uncalibrated model score, not a probability or a risk estimate" instead of a percentage; titles no longer say "AI Prediction". Labels carry units.
+- Tests: new `DiabetesDemo.test.tsx` (5) and 3 new `api.test.ts` cases. `npm run lint` clean, `typecheck` clean, `npm test` 16 passed, `npm run build` OK.
