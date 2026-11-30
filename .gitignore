@@ -16,6 +16,7 @@ data/
 datasets/
 **/raw_data/
 *.csv
+*.zip
 *.parquet
 *.feather
 *.xlsx

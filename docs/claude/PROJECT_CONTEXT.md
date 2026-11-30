@@ -27,6 +27,8 @@ No clinical approval, data collection consent, dataset redistribution license, o
 - Existing Git ignore excludes `*.csv`, model binaries, `data/`, raw images and secrets. Do not weaken global exclusions broadly. Whitelist only safe aggregate reports if needed.
 - `docs/DATASET_COMPARISON.md` was not present on GitHub `main` at last check; it may still be uncommitted locally. Do not overwrite local work or assume it is lost.
 
+**Resolved 2026-11-30** (see `WORK_LOG.md`, `DECISIONS.md`): the `probability` import was unused and has been removed; the training script takes CLI paths and writes to `backend/models/` by default; the API returns 503 when the model is missing; stale README/docstrings were corrected; `DATASET_COMPARISON.md` was only an empty placeholder (confirmed by the user). Training/inference zero-handling drift remains for the PoC by design and is removed in the benchmark harness.
+
 ## Historical Experiment 0 (reported in the project conversation)
 
 Dataset: 768 observations, 8 features, binary Outcome. Train/test 614/154 stratified. Original PoC test accuracy 70.78% (109/154); positive precision ~60%; positive recall 50%; F1 ~0.55; confusion matrix `[[82,18],[27,27]]`. An interactive React demo returned class 0 and positive score 27.6% for a synthetic example. These are exploratory results, not clinically validated probabilities. **Do not reassign the historical figures to a newly retrained model.**

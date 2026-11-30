@@ -71,3 +71,32 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - The reproduced artifact was not kept in the repo.
 
 **Next:** M0b (record Experiment 0 formally, make the script runnable with CLI paths, `*.zip` in `.gitignore`), then the benchmark harness for the training matrix.
+
+## 2026-11-30 — M0b + benchmark harness; first development-CV results
+
+**Branch:** `chore/m0b-experiment0` → `feat/diabetes-benchmark` (stacked; not pushed yet).
+
+**M0b (`f9fdbe6`):** Experiment 0 script made runnable (CLI paths, explicit schema checks, unused import removed); refactor verified to produce a byte-identical model (sha256 `d9b8d4d5…`) and the historical metrics. Added `EXPERIMENT_000_PIMA_POC.md`, `DECISIONS.md`, ML CI job, `*.zip` ignore; corrected stale docs.
+
+**Harness (`c7ba764`, `b2b729a`, `365a314`):** `machine-learning/diabetes/src/diabetes_ml`. 40 synthetic-data tests pass. Bug found before the CDC run: CDC header has the target first; fixed with explicit `file_columns` (`365a314`).
+
+**Data profiling (counts only):** Early Stage 269/520 exact duplicate rows (251 unique) → group-aware splits; CDC 24,206 duplicate rows, 1,566 duplicate feature patterns with conflicting labels → treated as distinct respondents (not grouped); Pima no duplicates.
+
+**Runs (development CV only; final test rows frozen in `results/<dataset>/split_seed20261130.json`, never scored):**
+- `pima-20261130T171320Z` and `early_stage-20261130T171420Z`, code `b2b729a`, clean tree, Python 3.14.10, scikit-learn 1.9.1, `--n-jobs 12`; ~60 s and ~50 s wall time.
+- An earlier identical run was discarded because the tree was dirty (uncommitted `DECISIONS.md`); the clean rerun produced identical numbers.
+- Pima PR-AUC (mean ± SD, 15 outer folds): logreg 0.732 ± 0.068, svm 0.723 ± 0.069, random_forest 0.709 ± 0.060, hist_gb 0.695 ± 0.048, mlp 0.678 ± 0.091, tree 0.665 ± 0.049, dummy 0.349.
+- Early Stage PR-AUC: svm 0.990 ± 0.010, random_forest 0.986 ± 0.015, hist_gb 0.983 ± 0.018, logreg 0.977 ± 0.016, mlp 0.926 ± 0.071, tree 0.915 ± 0.068, dummy 0.615.
+- Status: PROVISIONAL (protocol not approved). Not final results.
+
+**CDC timing probe (no results produced):** single 1-core fits on 81,177 dev rows: random_forest 8.2 s (125 MB model), mlp 4.7 s, others < 0.5 s; peak RSS 0.57 GB. Estimated full CDC run 10–20 min at `--n-jobs 12`.
+
+**Next:** CDC run; then D1 decisions (CDC target, selection metric) and D4 (threshold tuning, calibration).
+
+## 2026-11-30 — CDC development-CV benchmark (matrix complete for development CV)
+
+- Run `cdc_binary-20261130T171952Z`, code `96d8ba8` (clean), Python 3.14.10, scikit-learn 1.9.1, `--n-jobs 12`, wall time 1,068 s (17.8 min). Final test rows (50,736) frozen in `results/cdc_binary/split_seed20261130.json`, never scored.
+- Development rows 202,944, prevalence 0.139. Outer 5-fold × 1, inner 2-fold, not grouped (decision #8, proposed).
+- PR-AUC (mean ± SD, 5 folds): hist_gb 0.432 ± 0.004, random_forest 0.429 ± 0.004, mlp 0.427 ± 0.003, logreg 0.404 ± 0.004, svm (linear) 0.404 ± 0.004, tree 0.402 ± 0.004, dummy 0.139. ROC-AUC 0.817–0.830 for all learned models.
+- At default thresholds, recall is low (0.07–0.15) for logreg/svm/rf/mlp. For tree and hist_gb the inner search chose `class_weight` differently across folds (PR-AUC is threshold-independent), so their threshold-based metrics vary widely (recall SD ≈ 0.35). Threshold-based CDC metrics are therefore not interpretable until threshold selection (D4) is added.
+- Status: PROVISIONAL. All 21 matrix cells (3 datasets × 7 models) now have development-CV results.
