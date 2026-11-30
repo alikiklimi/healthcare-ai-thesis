@@ -1,10 +1,14 @@
 """Application settings, loaded from environment variables and an optional `.env` file."""
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Request
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+# backend/models/diabetes_model.joblib — the location the PoC service always used.
+DEFAULT_DIABETES_MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "diabetes_model.joblib"
 
 
 class Settings(BaseSettings):
@@ -21,6 +25,9 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     # Comma-separated in the environment, e.g. "http://localhost:5173,http://127.0.0.1:5173"
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
+    # Trusted, locally trained Experiment 0 artifact (never committed to Git).
+    # Relative paths resolve against the server's working directory.
+    diabetes_model_path: Path = DEFAULT_DIABETES_MODEL_PATH
 
     @field_validator("cors_origins", mode="before")
     @classmethod
