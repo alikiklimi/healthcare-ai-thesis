@@ -35,3 +35,17 @@ Record only what actually happened. Never fabricate entries.
 - Did the historical 70.78% run use the committed `train_pima.py` or a local variant without `import probability`? Needed for M0b.
 
 **Next milestone:** M0b — preserve Experiment 0 (historical record doc, runnable training script with CLI paths, stale-doc corrections).
+
+## 2026-11-30 — M0a pushed; PR #11 CI result
+
+**Branch:** `fix/backend-ml-deps` — commits `712d8b1` (instruction pack) and `3002709` (backend fix), pushed to origin.
+
+**PR:** https://github.com/alikiklimi/healthcare-ai-thesis/pull/11 (open, not merged).
+
+**CI (run 46461484103, on `3002709`):**
+- Backend (pytest): **pass** (34s) — previously failing on `main` since PR #10.
+- Frontend (lint, typecheck, test, build): **pass** (15s).
+
+This supersedes the "CI on this branch: not run" note in the entry above.
+
+**Still open:** scikit-learn version that trained the local Experiment 0 artifact; which script variant produced the historical 70.78% result (needed for M0b).
