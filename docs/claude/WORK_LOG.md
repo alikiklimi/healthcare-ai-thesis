@@ -150,3 +150,18 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 
 - Alice approved all recommendations in the D1 memo and the dermatology survey; recorded as `DECISIONS.md` #14–#28 with **supervisor sign-off pending**. Left open: #18 MLP-vs-"deep learning" (A/B) and the `akiec` treatment in #23.
 - Nothing run, nothing downloaded. D5 (one-time test evaluation) and the HAM10000 download each still need an explicit go-ahead.
+
+## 2026-12-01 — HAM10000 download and data audit
+
+**Branch:** `data/ham10000-audit`. Downloaded with approval from the official Dataverse record (5 files, about 3.2 GB; MD5 matched Dataverse). Extracted safely into git-ignored `data/raw/ham10000/` (3.0 GB). SHA-256 values added to `data/raw/SHA256SUMS`, and registry records added for `ham10000` and `isic2018_task3_test`.
+
+- Integrity is clean: 10,015 development images with full metadata and 1,511 test images, all 600×450 RGB, none corrupt. One test label (`ISIC_0035068`) has no image in the archive, so evaluation uses 1,511 images.
+- 7,470 lesions; `nv` is 67% of images; label source varies by class (much of `nv` comes from follow-up).
+- Duplicates:
+  - Exact: 2 pairs, both within a lesion; none between test and development.
+  - Near-duplicates: the first 8×8 dHash attempt gave mostly false positives and was discarded. The replacement correlation method was calibrated on known same-lesion and different-lesion pairs.
+  - At ≥ 0.98 correlation: one cross-lesion development pair (likely the same lesion under two ids, which will be merged for splitting), and no test image with a near-identical copy in development.
+  - Limitation: the same lesion photographed differently cannot be detected this way, so the hold-out is described as a "same-source external test set".
+- Audit scripts are now in `machine-learning/dermatology/scripts/` and pinned in `requirements.txt` (Pillow 13.0.0, NumPy 2.5.5). No tests for them yet (one-off audit tools). Audit write-up: `docs/claude/DERMATOLOGY_DATA_AUDIT.md`.
+
+**Next:** freeze the lesion-aware split, then probe compute (CPU and ROCm) and add the PyTorch dependency per #26.

@@ -132,3 +132,46 @@ research_status: provisional
 ## Dermatology / COVID / forecasting placeholders
 
 No image, COVID or time-series dataset has yet been formally approved. Before work, add separate records for source, exact task, permissions, identifiers/split group, image modality, target definition and validation approach. Avoid smartphone photos with a dermoscopy-only model unless explicitly studied and validated. For forecasting, require a real timestamped sequence and a backtesting baseline.
+
+## Dermatology acquisition record (observed 2026-12-01)
+
+Approved as decision #22 (S1, Alice; supervisor pending). Downloaded 2026-12-01 from the official Harvard Dataverse record, using the Dataverse access API with `format=original`. Every file's MD5 matched the checksum Dataverse publishes. SHA-256 values are recorded in `data/raw/SHA256SUMS`. Not downloaded: `HAM10000_segmentations_lesion_tschandl.zip` and `ISIC2018_Task3_Test_NatureMedicine_AI_Interaction_Benefit.tab`, which are not needed. Audit: `docs/claude/DERMATOLOGY_DATA_AUDIT.md`.
+
+```yaml
+id: ham10000
+source_url: https://doi.org/10.7910/DVN/DBW86T   # Harvard Dataverse, version 4.0 (released 2023-02-07)
+citation: Tschandl P, Rosendahl C, Kittler H. The HAM10000 dataset... Sci Data 5, 180161 (2018). doi:10.1038/sdata.2018.161
+license: CC BY-NC 4.0   # VERIFIED: Dataverse terms of use, read via API 2026-12-01
+modality: dermoscopy, JPEG 600x450 RGB (all files)
+files:
+  - _downloads/ham10000/HAM10000_images_part_1.zip   # sha256 6202a599129c2efe81c25aea8586d422eeda8a4fae5df49dd7b7bbf956d419db
+  - _downloads/ham10000/HAM10000_images_part_2.zip   # sha256 9677f30118c21ecc667a147de369d89acb25efab046fd32f6b13ad677ce2d6d0
+  - ham10000/HAM10000_metadata.csv                   # sha256 de17ec44cb25ea9c3f6378ba18d69224c740afd62e86ec2edc6a894d6aa663d3
+local_extracted: data/raw/ham10000/images/ (10,015 files)
+images: 10015
+lesions: 7470          # lesion_id; 1–6 images per lesion; no lesion has conflicting dx
+target: dx             # akiec, bcc, bkl, df, mel, nv, vasc
+class_counts_images: {nv: 6705, mel: 1113, bkl: 1099, bcc: 514, akiec: 327, vasc: 142, df: 115}
+class_counts_lesions: {nv: 5403, bkl: 727, mel: 614, bcc: 327, akiec: 228, vasc: 98, df: 73}
+label_source_dx_type: {histo: 5340, follow_up: 3704, consensus: 902, confocal: 69}
+sources_dataset_column: {vidir_molemax: 3954, vidir_modern: 3363, rosendahl: 2259, vienna_dias: 439}
+split_group: lesion_id, with HAM_0000140 and HAM_0004919 merged (near-identical images; see audit)
+split_policy: decision #24 (lesion-aware); split not yet frozen
+research_status: development set
+```
+
+```yaml
+id: isic2018_task3_test
+source_url: https://doi.org/10.7910/DVN/DBW86T   # same Dataverse record and terms
+license: CC BY-NC 4.0 (same record)
+files:
+  - _downloads/ham10000/ISIC2018_Task3_Test_Images.zip          # sha256 6d4a435da5daf9e0e9f53753ffe7550aa893f32e473d34fc4e71ad13fe3bcf44
+  - ham10000/ISIC2018_Task3_Test_GroundTruth.csv                # sha256 40ec93c1a1264586cd1a3b636b2fbc2c46c7c4c17eb5c05115939c045ffa7896
+local_extracted: data/raw/ham10000/isic2018_test_images/ (1,511 files)
+label_rows: 1512; usable_images: 1511   # ISIC_0035068 (nv, no metadata) has a label but no image in the archive
+lesions: 1223 (HAMTEST_ ids; separate id space from HAM_, so no id-level link to training lesions)
+class_counts_images: {nv: 909, bkl: 217, mel: 171, bcc: 93, df: 44, akiec: 43, vasc: 35}
+sources_dataset_column: {vidir_molemax: 495, vidir_modern: 414, external: 316, rosendahl: 267, vienna_dias: 19, missing: 1}
+role: one-time external hold-out (decision #22). NOT opened for any modelling; only the integrity and duplicate audit has read it
+research_status: held out
+```
