@@ -165,3 +165,14 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - Audit scripts are now in `machine-learning/dermatology/scripts/` and pinned in `requirements.txt` (Pillow 13.0.0, NumPy 2.5.5). No tests for them yet (one-off audit tools). Audit write-up: `docs/claude/DERMATOLOGY_DATA_AUDIT.md`.
 
 **Next:** freeze the lesion-aware split, then probe compute (CPU and ROCm) and add the PyTorch dependency per #26.
+
+## 2026-12-01 — Dermatology: frozen lesion-aware split
+
+**Branch:** `feat/derm-split`. New package `machine-learning/dermatology/src/derm_ml/` (`data.py`, `splits.py`), 9 synthetic tests, CI job `ml-dermatology`, pins (`scikit-learn==1.9.1`, `pandas==3.1.1`, `numpy==2.5.5`, `pillow==13.0.0`).
+
+- Split per decision #24: `StratifiedGroupKFold`, 5 folds, stratified by `dx`, grouped by `lesion_id` with `HAM_0004919` merged into `HAM_0000140` (audit finding), seed `20261201`.
+- Frozen at `machine-learning/dermatology/results/ham10000/split_seed20261201.json`. It holds public image ids and folds only, no patient fields. Fingerprint `7e875e1f5343217f…`, metadata sha256 verified. A second run verified the file instead of rewriting it.
+- 10,015 images in 7,469 groups; each fold has 2,003 images and 1,493–1,495 lesions; the largest class-share deviation per fold is 0.0004. Each fold has 23 `df` and 28–29 `vasc` images.
+- The ISIC 2018 Task 3 test set is not read by any of this code.
+
+**Next:** compute probe. Install PyTorch (CPU and ROCm builds), time one epoch at 224 px, and decide the training budget.
