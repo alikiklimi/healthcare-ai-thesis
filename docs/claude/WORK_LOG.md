@@ -211,3 +211,16 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - Alice approved the training budget as decision #29 (supervisor pending): select settings on fold 0, then 5-fold CV for the small CNN, ResNet-18 fine-tuning and frozen features, with EfficientNet-B0 optional. About 20–25 CPU hours.
 
 **Next:** training code (dataset and transforms, models, train loop with early stopping, per-fold metrics). It will download the pretrained ResNet-18 weights from torchvision's official source with a hash check.
+
+## 2026-12-02 — Dermatology training code
+
+**Branch:** `feat/derm-training`. New modules `derm_ml/models.py`, `metrics.py`, `train.py`, the fold-0 grid script `scripts/run_fold0_selection.sh`, and 11 new tests on synthetic images (20 tests in total). CI now installs CPU torch for the dermatology job. `machine-learning/dermatology/runs/` is git-ignored.
+
+- Models: `small_cnn` (from scratch), `resnet18` (fine-tuned), `resnet18_frozen` (linear head only, BatchNorm in eval mode). Pretrained weights come from `https://download.pytorch.org/models/resnet18-f37072fd.pth` with `check_hash=True` and `weights_only=True`. Downloaded once (46.8 MB) to `~/.cache/torch`; full SHA-256 `f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec`, which matches the file-name prefix.
+- Training: inverse-frequency class weights from the training fold only, AdamW, a cosine schedule, and early stopping on validation balanced accuracy (the predeclared selection metric). Records include validation predictions per image id and full provenance. A refit mode (`--fold all`) trains on all development images.
+- Smoke run on real development data (ResNet-18, 1 epoch, 256 train / 128 validation images, output in the scratchpad and not kept) ran end to end. Its numbers are meaningless and not reported.
+- Fixed during the smoke run:
+  - The split path was derived from `--results`. It is now always the one frozen split file.
+  - The provenance dirty check ignored untracked files, so new uncommitted code reported `dirty: False`. Untracked files under the package's `src/` and `scripts/` now count. The diabetes harness has the same blind spot; its code was fully committed when its results were produced, so those records are unaffected.
+
+**Next:** commit, then launch `run_fold0_selection.sh` on the clean commit (6 runs, about 7 h CPU, `nice 10`).

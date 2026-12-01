@@ -82,3 +82,6 @@ Thumbs.db
 !.vscode/extensions.json
 *.swp
 *.log
+
+# Dermatology training weights and logs (never commit)
+machine-learning/dermatology/runs/
