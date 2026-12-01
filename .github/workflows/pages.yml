@@ -1,0 +1,94 @@
+name: Pages (static demo)
+
+# Builds the frontend as a static demo (no backend; the Experiment 0 model runs
+# in the browser) and deploys it to GitHub Pages.
+#
+# One-time setup by a repository admin:
+#   1. Settings → Pages → Source: "GitHub Actions".
+#   2. Settings → Secrets and variables → Actions → New repository secret
+#      PIMA_MODEL_JSON = contents of frontend/public/models/pima-lr.json
+#      (from machine-learning/diabetes/training/export_pima_browser.py).
+#      Without it the site still deploys, but the diabetes demo reports that
+#      the model is unavailable.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+
+      - name: Snapshot the module catalogue from the backend
+        working-directory: backend
+        env:
+          ALIK_ENVIRONMENT: production
+        run: |
+          pip install -r requirements-dev.txt
+          python - <<'PY' > ../frontend/public/api-info.json
+          import json
+          from fastapi.testclient import TestClient
+          from app.main import app
+          response = TestClient(app).get("/api/v1/info")
+          response.raise_for_status()
+          print(json.dumps(response.json()))
+          PY
+
+      - name: Add the exported model parameters (never committed)
+        env:
+          PIMA_MODEL_JSON: ${{ secrets.PIMA_MODEL_JSON }}
+        run: |
+          if [ -z "$PIMA_MODEL_JSON" ]; then
+            echo "::warning::PIMA_MODEL_JSON secret not set; the diabetes demo will report the model as unavailable."
+          else
+            mkdir -p frontend/public/models
+            printf '%s' "$PIMA_MODEL_JSON" > frontend/public/models/pima-lr.json
+            python -c "import json; json.load(open('frontend/public/models/pima-lr.json'))"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build static site
+        working-directory: frontend
+        env:
+          VITE_DEMO_MODE: static
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
