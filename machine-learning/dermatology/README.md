@@ -11,6 +11,10 @@ Data: HAM10000 for development and the ISIC 2018 Task 3 test set as the one-time
 | `scripts/compute_probe.py` | Times image loading and training steps on this machine (random weights, no download, no metrics) → `results/compute_probe.json` |
 | `src/derm_ml/data.py` | Loads and validates the HAM10000 metadata (checksum, columns, labels, no conflicting lesion labels) |
 | `src/derm_ml/splits.py` | Frozen lesion-aware stratified 5-fold split (seed `20261201`), written once and verified on every run |
+| `src/derm_ml/models.py` | `small_cnn` (from scratch), `resnet18` (ImageNet-pretrained, fine-tuned), `resnet18_frozen` (fixed features + linear head). Weights from torchvision's official URL, hash-checked, `weights_only` loading |
+| `src/derm_ml/metrics.py` | Balanced accuracy (selection metric), macro-F1, per-class recall/precision, macro AUROC (one-vs-rest), confusion matrix |
+| `src/derm_ml/train.py` | One model × one fold (or `--fold all` refit): class weights from the training fold, AdamW + cosine schedule, early stopping on validation balanced accuracy; record → `results/ham10000/runs/`, weights → git-ignored `runs/` |
+| `scripts/run_fold0_selection.sh` | Fold-0 settings grid (decision #29); refuses to run on uncommitted code |
 | `results/ham10000/split_seed20261201.{json,md}` | The frozen split: public image ids and fold numbers only |
 | `tests/` | Synthetic-data tests (run in CI) |
 
@@ -26,4 +30,11 @@ Results: `docs/claude/DERMATOLOGY_DATA_AUDIT.md`.
 cd machine-learning/dermatology
 pip install -r requirements-dev.txt && pytest
 PYTHONPATH=src python -m derm_ml.splits      # writes the split once; later runs verify it
-``` Training code (PyTorch + torchvision, decisions #25, #26, budget #29) is not written yet. Training dependencies: `pip install -r requirements-train.txt` (CPU builds; not installed in CI).
+``` Training dependencies: `pip install -r requirements-train.txt` (CPU builds).
+
+```bash
+PYTHONPATH=src python -m derm_ml.train --model resnet18 --fold 0 --lr 3e-4 --epochs 12   # one run
+nohup scripts/run_fold0_selection.sh > runs/fold0_selection.log 2>&1 &                    # fold-0 grid (~7 h CPU)
+```
+
+Run records hold validation predictions keyed by public image id, plus provenance (commit, a dirty flag that also catches untracked package code, versions, metadata checksum, split fingerprint, weights SHA-256). Fold scores are slightly optimistic because the validation fold also picks the best epoch. The final model is refit on all development images with a fixed epoch count, and the hold-out is scored once.

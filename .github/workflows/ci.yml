@@ -46,7 +46,7 @@ jobs:
       - run: pytest -q
 
   ml-dermatology:
-    name: Dermatology ML (pytest, synthetic data only)
+    name: Dermatology ML (pytest, synthetic data only, CPU torch)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -58,7 +58,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: machine-learning/dermatology/requirements*.txt
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r requirements-dev.txt -r requirements-train.txt
       - run: pytest -q
 
   frontend:
