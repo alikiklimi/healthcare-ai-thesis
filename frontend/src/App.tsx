@@ -2,6 +2,7 @@ import { ModuleGrid } from './components/ModuleGrid'
 import { StatusPill } from './components/StatusPill'
 import { useBackendInfo } from './hooks/useBackendInfo'
 import { DiabetesDemo } from './components/DiabetesDemo'
+import { isStaticDemo } from './lib/api'
 
 const FALLBACK_DISCLAIMER =
   'Research prototype for a BSc dissertation. Not a medical device. Not for diagnosis, treatment or any medical decision.'
@@ -45,7 +46,12 @@ export default function App() {
           </h2>
           <div className="mt-4">
             {backend.status === 'loading' && <p className="text-sm text-muted">Loading modules…</p>}
-            {backend.status === 'offline' && (
+            {backend.status === 'offline' && isStaticDemo() && (
+              <p className="rounded-xl border border-line bg-surface p-5 text-sm text-muted">
+                The module overview is not available in this static demo.
+              </p>
+            )}
+            {backend.status === 'offline' && !isStaticDemo() && (
               <p className="rounded-xl border border-line bg-surface p-5 text-sm text-muted">
                 Can’t reach the API ({backend.error}). Start the backend with{' '}
                 <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-xs">uvicorn app.main:app --reload</code>{' '}

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { api, ApiError, apiUrl } from './api'
+import { api, ApiError, apiUrl, isStaticDemo } from './api'
 
 describe('apiUrl', () => {
   it('joins base and path without double slashes', () => {
@@ -50,5 +50,49 @@ describe('predictDiabetes', () => {
     vi.stubGlobal('fetch', fetchMock)
     await api.predictDiabetes(input)
     expect(fetchMock.mock.calls[0][1].headers).toEqual({ Accept: 'application/json', 'Content-Type': 'application/json' })
+  })
+})
+
+describe('static demo mode (GitHub Pages)', () => {
+  const input = {
+    Pregnancies: 1, Glucose: 100, BloodPressure: 70, SkinThickness: 20,
+    Insulin: 80, BMI: 25, DiabetesPedigreeFunction: 0.3, Age: 30,
+  }
+  // Synthetic parameters: z = intercept = 0 → score 0.5.
+  const params = {
+    model_name: 'Synthetic LR', model_version: 'test', intercept: 0,
+    features: Object.keys(input).map((name) => ({ name, zero_is_missing: false, median: null, mean: 0, scale: 1, coef: 0 })),
+  }
+
+  it('is off unless VITE_DEMO_MODE is "static"', () => {
+    expect(isStaticDemo(undefined)).toBe(false)
+    expect(isStaticDemo('static')).toBe(true)
+  })
+
+  it('reports an unavailable model without calling the backend', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'static')
+    const fetchMock = vi.fn().mockResolvedValue(new Response('missing', { status: 404 }))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(api.predictDiabetes(input)).rejects.toThrow('The demo model is not available on this site.')
+    expect(fetchMock.mock.calls[0][0]).toBe('/models/pima-lr.json')
+  })
+
+  it('scores in the browser from the exported parameters and never posts the inputs', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'static')
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(params)))
+    vi.stubGlobal('fetch', fetchMock)
+    const result = await api.predictDiabetes(input)
+    expect(result.positive_class_score).toBeCloseTo(0.5, 12)
+    expect(result.model_version).toBe('test (in-browser)')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][1].method).toBeUndefined()
+  })
+
+  it('reads the module catalogue from the build-time snapshot', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'static')
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}'))
+    vi.stubGlobal('fetch', fetchMock)
+    await api.info()
+    expect(fetchMock.mock.calls[0][0]).toBe('/api-info.json')
   })
 })

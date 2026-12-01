@@ -10,12 +10,15 @@ export default defineConfig(({ mode }) => {
   const apiProxyTarget = env.API_PROXY_TARGET || 'http://localhost:8000'
 
   return {
+    // GitHub Pages serves the site from /<repo>/; set BASE_PATH for that build only.
+    base: env.BASE_PATH || '/',
     plugins: [react(), tailwindcss()],
     server: {
       port: 5173,
       proxy: {
-        '/api': { target: apiProxyTarget, changeOrigin: true },
-        '/health': { target: apiProxyTarget, changeOrigin: true },
+        // Anchored: a bare '/health' prefix would also capture '/healthcare-ai-thesis/' (the Pages base).
+        '^/api(/|$)': { target: apiProxyTarget, changeOrigin: true },
+        '^/health$': { target: apiProxyTarget, changeOrigin: true },
       },
     },
     test: {
@@ -23,6 +26,7 @@ export default defineConfig(({ mode }) => {
       setupFiles: ['./src/test/setup.ts'],
       restoreMocks: true,
       unstubGlobals: true,
+      unstubEnvs: true,
     },
   }
 })
