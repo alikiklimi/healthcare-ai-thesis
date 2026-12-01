@@ -49,3 +49,5 @@ Alice approved all engineering recommendations in `DECISION_MEMO_D1.md` and `DER
 | 28 | 2026-12-01 | **Survey S7:** optional, time-boxed PAD-UFES-20 domain-shift study that measures the performance drop and never claims phone-photo support | Answers the proposal's camera item honestly | Alice | Pending |
 
 **Open items after this record:** D5/#11 (whether the MLP counts as "deep learning"), the S2 `akiec` treatment, the Pima test policy (now #20), and supervisor sign-off for #14–#28.
+
+| 29 | 2026-12-01 | **Dermatology training budget (CPU):** select training settings (small learning-rate grid, early stopping) on fold 0 only; then run 5-fold CV for the chosen settings of the small CNN from scratch (~20 epochs), ResNet-18 fine-tuned from ImageNet weights (~12 epochs), and frozen ResNet-18 features + linear classifier. EfficientNet-B0 is optional, if time allows. Then refit on all development images and evaluate the ISIC 2018 test set once. | Probe: about 5–6 min per epoch per fold for the small CNN and ResNet-18 on a Ryzen 7 3700X (no usable GPU); full CV of every setting is infeasible; total ≈ 20–25 CPU hours | Alice | Pending |
