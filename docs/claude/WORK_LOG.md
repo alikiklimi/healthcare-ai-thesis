@@ -197,3 +197,17 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - Workflow not yet run on GitHub (Pages not enabled; needs admin).
 
 **Open:** Alice to approve the browser inference path, enable Pages, add the secret. Repo is private: Pages requires a paid plan or a public repo, and the published site is public either way. Dataset licence review (registry) still pending; the published parameters are derived from Pima.
+
+## 2026-12-01 — Dermatology compute probe
+
+**Branch:** `feat/derm-compute-probe`.
+
+- Disk: the btrfs `/home` was fully allocated (1 MiB unallocated, metadata full), so `pip install` failed with ENOSPC even though `df` showed 14 GB free. The partial venv was removed. Alice ran `btrfs balance -dusage=25/50`, which left 22 GiB unallocated.
+- Installed the CPU builds of torch 2.15.0 and torchvision 0.29.2 in the git-ignored `machine-learning/dermatology/.venv` (1.4 GB), pinned in `requirements-train.txt`. CI does not install them.
+- `scripts/compute_probe.py` uses random weights, downloads nothing, reads development images only and computes no metrics. Results are in `results/compute_probe.json` (Ryzen 7 3700X, 8 torch threads, no CUDA/ROCm):
+  - Image pipeline: 141 images/s with 0 workers, 725 with 4, 1,102 with 8.
+  - Training at 224 px, batch 32: small CNN 25.4 images/s, ResNet-18 21.3, EfficientNet-B0 13.2. That is ≈ 5.3, 6.3 and 10.1 min per epoch for 8,012 training images per fold.
+  - Inference only (frozen features): about 70 images/s for ResNet-18.
+- Alice approved the training budget as decision #29 (supervisor pending): select settings on fold 0, then 5-fold CV for the small CNN, ResNet-18 fine-tuning and frozen features, with EfficientNet-B0 optional. About 20–25 CPU hours.
+
+**Next:** training code (dataset and transforms, models, train loop with early stopping, per-fold metrics). It will download the pretrained ResNet-18 weights from torchvision's official source with a hash check.
