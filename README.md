@@ -45,6 +45,21 @@ python machine-learning/diabetes/training/train_pima.py --data data/raw/pima/pim
 
 The diabetes endpoint returns 503 until a locally trained model exists at `backend/models/diabetes_model.joblib` (or `ALIK_DIABETES_MODEL_PATH`).
 
+### Static demo (GitHub Pages)
+
+`.github/workflows/pages.yml` publishes a backend-free showcase build (`VITE_DEMO_MODE=static`). The Experiment 0 logistic regression is evaluated in the browser (`frontend/src/lib/pimaModel.ts`); inputs never leave the device. The module list is a build-time snapshot of `/api/v1/info`.
+
+The model parameters count as weights, so they are **not committed**: export them locally and store them as a repository secret.
+
+```bash
+# from the repository root, after training Experiment 0
+python machine-learning/diabetes/training/export_pima_browser.py   # → frontend/public/models/pima-lr.json (git-ignored)
+```
+
+One-time admin setup: Settings → Pages → Source **GitHub Actions**; Settings → Secrets and variables → Actions → secret `PIMA_MODEL_JSON` = the contents of that file. Without the secret the site still deploys and the demo reports the model as unavailable.
+
+Local preview of the Pages build: `cd frontend && VITE_DEMO_MODE=static BASE_PATH=/healthcare-ai-thesis/ npm run build && BASE_PATH=/healthcare-ai-thesis/ npm run preview`.
+
 Configuration is via environment variables; see `backend/.env.example` (prefix `ALIK_`) and `frontend/.env.example`. Real `.env` files, datasets, model weights and medical images are git-ignored and must never be committed.
 
 ## Start

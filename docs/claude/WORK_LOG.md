@@ -176,3 +176,24 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - The ISIC 2018 Task 3 test set is not read by any of this code.
 
 **Next:** compute probe. Install PyTorch (CPU and ROCm builds), time one epoch at 224 px, and decide the training budget.
+
+## 2026-12-01 — Static GitHub Pages demo (in-browser Experiment 0)
+
+**Branch:** `feat/pages-static-demo` (from `main` @ `d44cfc3`). Requested by the technical collaborator to showcase the prototype on the go. Needs Alice's review: this adds a second inference path (browser) alongside the unchanged FastAPI one.
+
+**Changes:**
+- `machine-learning/diabetes/training/export_pima_browser.py`: flattens the trusted local Experiment 0 artifact into per-feature JSON (median, mean, scale, coef + intercept). Output is git-ignored (model weights).
+- `frontend/src/lib/pimaModel.ts`: TypeScript evaluation (zero→missing, median imputation, scaling, logistic; class = decision > 0 as in scikit-learn).
+- `frontend/src/lib/api.ts`: `VITE_DEMO_MODE=static` → predictions computed in the browser, module catalogue from a build-time `/api/v1/info` snapshot. Default (API) mode unchanged.
+- `StatusPill`/`App`: "Static demo" label; no "start the backend" hint in static mode.
+- `vite.config.ts`: `BASE_PATH`; dev-proxy keys anchored (`'/health'` was a prefix match that captured `/healthcare-ai-thesis/`).
+- `.github/workflows/pages.yml`: build + deploy; parameters from secret `PIMA_MODEL_JSON`.
+
+**Verification (local):**
+- Parity, real Pima data (768 rows, not a new result): max |score diff| TS vs scikit-learn 2.2e-16; 0 class mismatches. Parity file kept outside the repo.
+- Frontend: lint clean, typecheck clean, 24 tests passed, build OK. Static build served under `/healthcare-ai-thesis/`: page, JS, model JSON, info snapshot all HTTP 200.
+- Dev proxy after anchoring: `/health`, `/api/v1/info`, `/api/v1/diabetes/predict` all 200 (score 0.2093 for the sample input, unchanged).
+- ML: 65 passed (4 new, synthetic data). Backend: 21 passed.
+- Workflow not yet run on GitHub (Pages not enabled; needs admin).
+
+**Open:** Alice to approve the browser inference path, enable Pages, add the secret. Repo is private: Pages requires a paid plan or a public repo, and the published site is public either way. Dataset licence review (registry) still pending; the published parameters are derived from Pima.

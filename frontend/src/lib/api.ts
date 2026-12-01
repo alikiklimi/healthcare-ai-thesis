@@ -1,3 +1,4 @@
+import { isPimaModelParams, type PimaModelParams, scorePima } from './pimaModel'
 import type { ApiInfo, DiabetesInput, DiabetesPrediction, HealthStatus } from './types'
 
 export class ApiError extends Error {
@@ -42,14 +43,40 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
   return (await response.json()) as T
 }
 
+/** True for the static GitHub Pages build: no backend, the model runs in the browser. */
+export function isStaticDemo(mode = import.meta.env.VITE_DEMO_MODE): boolean {
+  return mode === 'static'
+}
+
+let staticParams: Promise<PimaModelParams> | null = null
+
+/** Load the exported Experiment 0 parameters (served next to the static site, never committed). */
+function loadStaticParams(signal?: AbortSignal): Promise<PimaModelParams> {
+  staticParams ??= requestJson<unknown>(`${import.meta.env.BASE_URL}models/pima-lr.json`, { signal })
+    .then((value) => {
+      if (!isPimaModelParams(value)) throw new ApiError('Demo model file is malformed')
+      return value
+    })
+    .catch((err: unknown) => {
+      staticParams = null
+      if (err instanceof DOMException && err.name === 'AbortError') throw err
+      throw new ApiError('The demo model is not available on this site.')
+    })
+  return staticParams
+}
+
 export const api = {
   health: (signal?: AbortSignal) => requestJson<HealthStatus>('/health', { signal }),
-  info: (signal?: AbortSignal) => requestJson<ApiInfo>('/api/v1/info', { signal }),
-  predictDiabetes: (input: DiabetesInput, signal?: AbortSignal) =>
-    requestJson<DiabetesPrediction>('/api/v1/diabetes/predict', {
+  info: (signal?: AbortSignal) =>
+    // The static build ships a snapshot of /api/v1/info taken from the backend at build time.
+    requestJson<ApiInfo>(isStaticDemo() ? `${import.meta.env.BASE_URL}api-info.json` : '/api/v1/info', { signal }),
+  predictDiabetes: async (input: DiabetesInput, signal?: AbortSignal): Promise<DiabetesPrediction> => {
+    if (isStaticDemo()) return scorePima(await loadStaticParams(signal), input)
+    return requestJson<DiabetesPrediction>('/api/v1/diabetes/predict', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
       signal,
-    }),
+    })
+  },
 }
