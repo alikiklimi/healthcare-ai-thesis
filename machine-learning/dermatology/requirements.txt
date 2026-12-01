@@ -1,0 +1,3 @@
+# Exact pins for the dermatology audit scripts. Training dependencies (torch, torchvision) will be added with a recorded decision.
+numpy==2.5.5
+pillow==13.0.0
