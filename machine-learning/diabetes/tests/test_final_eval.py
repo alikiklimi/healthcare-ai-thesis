@@ -139,3 +139,10 @@ def test_git_state_detects_untracked_package_code(tmp_path):
     (tmp_path / "src" / "new.py").write_text("x = 1\n")
     assert final_eval.git_state(tmp_path)["dirty"] is True
     assert final_eval.ML_ROOT.name == "diabetes" and (final_eval.ML_ROOT / "src").is_dir()
+
+
+def test_summary_shows_default_rule_not_float_edge():
+    from diabetes_ml.final_eval import _threshold_label
+    assert _threshold_label("default", float(np.nextafter(0.0, 1.0)), "decision_function") == "> 0 (predict)"
+    assert _threshold_label("default", float(np.nextafter(0.5, 1.0)), "probability") == "> 0.5 (predict)"
+    assert _threshold_label("max_f1", 0.23456, "probability") == "0.2346"

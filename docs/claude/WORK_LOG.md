@@ -299,3 +299,21 @@ This supersedes the "CI on this branch: not run" note in the entry above.
   - Early Stage: 61.5% overall, reflecting how the sample was collected.
 - **Bug fixed** in `final_eval.git_state` (merged in PR #26): the untracked-code check pointed at a non-existent path (`diabetes/diabetes/src`), so new untracked package code was not flagged. Edits to tracked files were always detected. D5 is unaffected: its worktree contained only committed code (verified, nothing untracked outside `results/`). A regression test now uses a real temporary git repository.
 - Full diabetes suite: 81 passed.
+
+## 2026-12-03 — D5 results: one-time diabetes test evaluation
+
+**Branch:** `feat/diabetes-d5-results`. Records `machine-learning/diabetes/results/<dataset>/final_test_seed20261130.{json,md}` and the per-row test scores `final_test_scores_seed20261130.csv.gz` (CDC 1.3 MB).
+
+- Run once, on 2026-12-02 21:48–22:15 UTC, from the merged commit `8cef615` (clean; frozen splits and checksums verified), with `PYTHONPATH=src python -m diabetes_ml.final_eval --dataset all --n-jobs 3` at `nice 10`, alongside the dermatology CV. It finished before the 22:24 UTC reboot.
+- **CDC (primary; 50,736 test rows, prevalence 0.139):**
+  - PR-AUC: hist_gb 0.433 [0.421, 0.445] (the CV-selected model; CV estimate 0.432), MLP 0.430, random forest 0.430, logreg 0.406, dummy 0.139.
+  - Paired vs logreg: hist_gb +0.027 [0.021, 0.032], MLP +0.025, random forest +0.024; SVM ≈ 0; tree −0.007. The test confirms the CV ranking; there is no sign of selection overfitting.
+  - `recall_0.80` policy: recall ≈ 0.80, specificity ≈ 0.70, precision ≈ 0.30.
+- **Early Stage (104 rows):** PR-AUC 0.95–0.99 for all learned models. No model is distinguished from logreg (all paired intervals contain 0). The `recall_0.80` thresholds reached only 0.61–0.75 recall on test, so development thresholds did not transfer to this small sample; to be discussed as a limitation.
+- **Pima (154 rows; non-confirmatory, #20):** random forest 0.743, MLP 0.706, logreg 0.672, with wide intervals.
+- MLP (#30): among the best on CDC, weakest on Early Stage.
+- The test set is now spent: any further evaluation on these rows must be labelled exploratory.
+- Display fix only: the summaries showed the default rule as its float equivalent (e.g. SVM `4.941e-324`). They now read `> 0.5 (predict)` / `> 0 (predict)`. The `.md` files were regenerated from the stored JSON; nothing was rescored (exactly 7 rows per file changed). New test; diabetes suite 82 passed.
+- The 2026-12-03 00:24 EET reboot (orderly, systemd) stopped the dermatology CV during resnet18_frozen fold 4, epoch 2. The run was restarted from scratch at 22:27 UTC; folds 1–3 were kept.
+
+**Next:** SHAP explanations and model cards (rest of WP3), on development data only.
