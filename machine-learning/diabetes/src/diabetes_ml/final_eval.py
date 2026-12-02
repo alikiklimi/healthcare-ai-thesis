@@ -289,6 +289,13 @@ def _write_scores(path: Path, test_idx, y_test, all_scores: dict) -> None:
             writer.writerow([int(row), int(label), *(f"{all_scores[n][0][i]:.6g}" for n in names)])
 
 
+def _threshold_label(policy: str, threshold: float, score_scale: str) -> str:
+    """The default rule is shown as predict() states it, not as its float equivalent."""
+    if policy == "default":
+        return "> 0.5 (predict)" if score_scale == "probability" else "> 0 (predict)"
+    return f"{threshold:.4g}"
+
+
 def markdown_summary(report: dict) -> str:
     def ci(m):
         if m["point"] is None:
@@ -325,7 +332,7 @@ def markdown_summary(report: dict) -> str:
         for r in report["results"]:
             p = r["policies"][policy]
             m = p["metrics"]
-            lines.append(f"| {r['model']} | {p['threshold']:.4g} | " + " | ".join(
+            lines.append(f"| {r['model']} | {_threshold_label(policy, p['threshold'], r['score_scale'])} | " + " | ".join(
                 ci(m[k]) for k in ("recall", "specificity", "precision", "f1", "balanced_accuracy"))
                 + f" | `{p['confusion_matrix']}` |")
     if report["paired_vs_baseline"]:
