@@ -53,6 +53,23 @@ describe('predictDiabetes', () => {
   })
 })
 
+describe('analyzeSkinImage', () => {
+  const image = new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' })
+
+  it('uses a string 422 detail from the backend instead of the generic range message', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: 'The file could not be read as an image.' }), { status: 422 })))
+    await expect(api.analyzeSkinImage(image)).rejects.toMatchObject({ status: 422, message: 'The file could not be read as an image.' })
+  })
+
+  it('never uploads in the static demo', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'static')
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(api.analyzeSkinImage(image)).rejects.toThrow(/not available in this static demo/)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
 describe('static demo mode (GitHub Pages)', () => {
   const input = {
     Pregnancies: 1, Glucose: 100, BloodPressure: 70, SkinThickness: 20,

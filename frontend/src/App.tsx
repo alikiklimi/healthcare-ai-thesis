@@ -2,6 +2,7 @@ import { ModuleGrid } from './components/ModuleGrid'
 import { StatusPill } from './components/StatusPill'
 import { useBackendInfo } from './hooks/useBackendInfo'
 import { DiabetesDemo } from './components/DiabetesDemo'
+import { DermatologyDemo } from './components/DermatologyDemo'
 import { isStaticDemo } from './lib/api'
 
 const FALLBACK_DISCLAIMER =
@@ -64,6 +65,9 @@ export default function App() {
 
         {/* Our First Machine Learning Demo */}
         <DiabetesDemo />
+
+        {/* Dermatology upload pipeline: validation only, placeholder model */}
+        <DermatologyDemo />
 
       </main>
 

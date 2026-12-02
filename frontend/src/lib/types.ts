@@ -41,3 +41,18 @@ export interface DiabetesPrediction {
   model_version: string
   disclaimer: string
 }
+
+export type ImageMediaType = 'image/jpeg' | 'image/png'
+
+/** Response of POST /api/v1/dermatology/analyze. While `model.is_placeholder`, there is no class and no score. */
+export interface DermatologyAnalysis {
+  image: { media_type: ImageMediaType; width: number; height: number }
+  model: { name: string; version: string; is_placeholder: boolean }
+  predicted_class: string | null
+  /** Uncalibrated per-class model scores (HAM10000 `dx` codes); not probabilities of disease. */
+  class_scores: { label: string; score: number }[]
+  labels: string[]
+  message: string
+  image_retained: false
+  disclaimer: string
+}

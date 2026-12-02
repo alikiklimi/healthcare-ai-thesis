@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Request
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # backend/models/diabetes_model.joblib — the location the PoC service always used.
@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     # Trusted, locally trained Experiment 0 artifact (never committed to Git).
     # Relative paths resolve against the server's working directory.
     diabetes_model_path: Path = DEFAULT_DIABETES_MODEL_PATH
+    # Upper bound for one dermatology image upload, in bytes (held in memory only, never stored).
+    dermatology_max_upload_bytes: int = Field(default=5 * 1024 * 1024, gt=0, le=20 * 1024 * 1024)
 
     @field_validator("cors_origins", mode="before")
     @classmethod
