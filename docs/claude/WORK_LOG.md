@@ -317,3 +317,24 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - The 2026-12-03 00:24 EET reboot (orderly, systemd) stopped the dermatology CV during resnet18_frozen fold 4, epoch 2. The run was restarted from scratch at 22:27 UTC; folds 1–3 were kept.
 
 **Next:** SHAP explanations and model cards (rest of WP3), on development data only.
+
+## 2026-12-03 — W2/W3: WHO weekly COVID-19 analytics and forecasting package
+
+**Branch:** `feat/wp9-covid`. New package `machine-learning/covid/` (`covid_ml`): data loader, forecasting models, runner, 7 synthetic-data tests, README. New CI job `ml-covid`. Registry record `who_covid_weekly`, and the checksum added to the git-ignored `data/raw/SHA256SUMS`.
+
+- Data: WHO weekly file downloaded 2026-12-02T22:22Z, pinned by SHA-256. The loader refuses any other version, never fills a gap inside the window, and refuses negative corrections inside an analysed series.
+- Pre-declared plan (in `run.py`, before any forecast was produced):
+  - primary: GR, IT, PT, MK, 2020-03-01..2023-08-27;
+  - sensitivity: GR to 2025-12-28.
+- **BG → MK:** BG was planned but has a missing week of cases (2022-08-28). It was replaced by the first complete country in a fixed order of Greece's neighbours (AL, MK, TR, CY), on data completeness only.
+- Deaths are described only. MK has 17 missing weeks of deaths, which are counted, not filled.
+- Preview on real data (results to be regenerated from the clean commit and committed separately). Primary window:
+  - **Greece:** no model is distinguishable from `naive` at any horizon. At h = 4, `lag_ridge` is slightly worse.
+  - **Italy, Portugal, North Macedonia:** at h = 1, `holt_damped` and `lag_ridge` beat `naive` with intervals excluding 0. At h = 4, only Italy's `lag_ridge` does.
+  - **All countries:** `drift` and `snaive` are worse than `naive`. `ses` chose alpha = 1 at every origin, so it is identical to `naive`.
+- Fixes during the work:
+  - `dayofweek` changed to `day_of_week` (pandas deprecation).
+  - A test shift was reduced so that synthetic extrapolations stay finite.
+  - Ties with `naive` are now labelled "identical to naive" instead of "0% better".
+
+**Next:** commit code → regenerate `results/who_weekly/` from the clean commit → PR. Then WP3 SHAP explanations and model cards.
