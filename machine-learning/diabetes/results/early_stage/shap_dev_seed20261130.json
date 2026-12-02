@@ -1,0 +1,415 @@
+{
+ "status": "EXPLANATIONS (WP3, decision #39), development rows only. They describe what the model uses, not causes or clinical risk. Research prototype.",
+ "caveat": null,
+ "limits": [
+  "Explains the model's score on the margin (log-odds) scale, not disease risk.",
+  "Associations the model uses, not causes.",
+  "Features are varied independently of each other (interventional values). With correlated features the credit can be split between them or given to unrealistic combinations.",
+  "Computed on development rows, which the model was fitted on. They describe the model, not its test performance.",
+  "Sampling estimate; stability across seeds is reported."
+ ],
+ "created_utc": "2026-12-02T23:08:37+00:00",
+ "git": {
+  "commit": "bf0176689a862eb7cdc787d90927177d058e530a",
+  "dirty": false
+ },
+ "environment": {
+  "python": "3.14.10",
+  "scikit_learn": "1.9.1",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "diabetes_ml": "0.1.0"
+ },
+ "dataset": {
+  "id": "early_stage",
+  "file": "early_stage/diabetes_data_upload.csv",
+  "sha256": "7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137",
+  "target": "class",
+  "rows": "development only",
+  "development_rows": 416
+ },
+ "split": {
+  "seed": 20261130,
+  "n_dev": 416,
+  "n_test": 104,
+  "dev_fingerprint": "54ed5302ecfef0609f7cf05dbac40ba19d6c9b790aec3d3f10c1cc4f81ce2908",
+  "test_fingerprint": "f5f08c6995475b23a181f69e874ccd1b311b73a4728ea28224cabdd92ac00d2e",
+  "group_duplicates": true,
+  "split_file": "split_seed20261130.json"
+ },
+ "d5_record": "early_stage-final-20261202T214855Z",
+ "coding": {
+  "mapped": [
+   {
+    "values": "Female = 0, Male = 1",
+    "features": [
+     "Gender"
+    ]
+   },
+   {
+    "values": "No = 0, Yes = 1",
+    "features": [
+     "Polyuria",
+     "Polydipsia",
+     "sudden weight loss",
+     "weakness",
+     "Polyphagia",
+     "Genital thrush",
+     "visual blurring",
+     "Itching",
+     "Irritability",
+     "delayed healing",
+     "partial paresis",
+     "muscle stiffness",
+     "Alopecia",
+     "Obesity"
+    ]
+   }
+  ],
+  "note": null
+ },
+ "method": {
+  "estimator": "interventional Shapley values, antithetic permutation sampling, full background",
+  "score_scale": "margin (log-odds / decision value)",
+  "n_perm": 16,
+  "n_background": 100,
+  "n_explain_max": 1000,
+  "seed": 20261203,
+  "bootstrap_resamples": 1000,
+  "per_row_values_saved": false
+ },
+ "models": [
+  {
+   "model": "svm",
+   "role": "CV-selected",
+   "best_params": {
+    "C": 10.0,
+    "class_weight": null
+   },
+   "n_explained": 416,
+   "n_background": 100,
+   "n_perm": 16,
+   "base_value": 0.4927284700311761,
+   "max_additivity_error": 1.1102230246251565e-15,
+   "seconds": 45.4,
+   "features": [
+    {
+     "rank": 1,
+     "feature": "Polyuria",
+     "mean_abs_shap": 0.4324718394438098,
+     "mean_abs_lo": 0.42179330332459314,
+     "mean_abs_hi": 0.4439288540261003,
+     "mean_shap": -0.05101977506935439,
+     "direction_rank_corr": 0.8655373434769335
+    },
+    {
+     "rank": 2,
+     "feature": "Gender",
+     "mean_abs_shap": 0.22921544932958596,
+     "mean_abs_lo": 0.2201385629372569,
+     "mean_abs_hi": 0.23829721766929424,
+     "mean_shap": -0.008182826509003701,
+     "direction_rank_corr": -0.840633993462507
+    },
+    {
+     "rank": 3,
+     "feature": "Polydipsia",
+     "mean_abs_shap": 0.21277601413137,
+     "mean_abs_lo": 0.20761027696574533,
+     "mean_abs_hi": 0.21779679483915623,
+     "mean_shap": 0.0020515987037046167,
+     "direction_rank_corr": 0.864334790143879
+    },
+    {
+     "rank": 4,
+     "feature": "Itching",
+     "mean_abs_shap": 0.19451589892702514,
+     "mean_abs_lo": 0.1869275102747602,
+     "mean_abs_hi": 0.20282813597674906,
+     "mean_shap": -0.004880170022223544,
+     "direction_rank_corr": -0.8643347901438794
+    },
+    {
+     "rank": 5,
+     "feature": "visual blurring",
+     "mean_abs_shap": 0.11285510180366407,
+     "mean_abs_lo": 0.10632563459147637,
+     "mean_abs_hi": 0.12051358125441035,
+     "mean_shap": -0.00837311179517824,
+     "direction_rank_corr": 0.8300065498328731
+    },
+    {
+     "rank": 6,
+     "feature": "Polyphagia",
+     "mean_abs_shap": 0.09651351538991275,
+     "mean_abs_lo": 0.0927122773711928,
+     "mean_abs_hi": 0.100156864433192,
+     "mean_shap": 0.004357086525878257,
+     "direction_rank_corr": 0.8635321911318424
+    },
+    {
+     "rank": 7,
+     "feature": "weakness",
+     "mean_abs_shap": 0.08540907953451055,
+     "mean_abs_lo": 0.08013975302374336,
+     "mean_abs_hi": 0.09093719976359943,
+     "mean_shap": -0.0008178538621056548,
+     "direction_rank_corr": 0.8075145712059794
+    },
+    {
+     "rank": 8,
+     "feature": "muscle stiffness",
+     "mean_abs_shap": 0.08516318639832081,
+     "mean_abs_lo": 0.07889088681290496,
+     "mean_abs_hi": 0.09146404704909587,
+     "mean_shap": -0.01078904089380674,
+     "direction_rank_corr": -0.7850690142007317
+    },
+    {
+     "rank": 9,
+     "feature": "Irritability",
+     "mean_abs_shap": 0.08355229766320925,
+     "mean_abs_lo": 0.07723407989847661,
+     "mean_abs_hi": 0.08918423132473868,
+     "mean_shap": -0.018162885033985596,
+     "direction_rank_corr": 0.6743063319337858
+    },
+    {
+     "rank": 10,
+     "feature": "delayed healing",
+     "mean_abs_shap": 0.07696220504066681,
+     "mean_abs_lo": 0.07093034479161289,
+     "mean_abs_hi": 0.08287573959694519,
+     "mean_shap": -0.004615145791949269,
+     "direction_rank_corr": 0.26591728376329593
+    },
+    {
+     "rank": 11,
+     "feature": "Genital thrush",
+     "mean_abs_shap": 0.07200996634699412,
+     "mean_abs_lo": 0.06652906059810829,
+     "mean_abs_hi": 0.0778077632239249,
+     "mean_shap": -0.014102352281909484,
+     "direction_rank_corr": 0.5689217339616444
+    },
+    {
+     "rank": 12,
+     "feature": "Alopecia",
+     "mean_abs_shap": 0.07010063730085768,
+     "mean_abs_lo": 0.06506795625408754,
+     "mean_abs_hi": 0.07577624195758678,
+     "mean_shap": -0.00027230503705698403,
+     "direction_rank_corr": -0.15677053721241607
+    },
+    {
+     "rank": 13,
+     "feature": "sudden weight loss",
+     "mean_abs_shap": 0.06937433051155231,
+     "mean_abs_lo": 0.06474836672154764,
+     "mean_abs_hi": 0.07420340361910176,
+     "mean_shap": -0.003714031937416989,
+     "direction_rank_corr": 0.5584766476977586
+    },
+    {
+     "rank": 14,
+     "feature": "partial paresis",
+     "mean_abs_shap": 0.06462878441914001,
+     "mean_abs_lo": 0.059927500291015075,
+     "mean_abs_hi": 0.06967187932798112,
+     "mean_shap": 0.0032851693962116396,
+     "direction_rank_corr": 0.7650765933490997
+    },
+    {
+     "rank": 15,
+     "feature": "Age",
+     "mean_abs_shap": 0.058808077498911454,
+     "mean_abs_lo": 0.053191175782539124,
+     "mean_abs_hi": 0.06461641468392035,
+     "mean_shap": 0.0007427246819575376,
+     "direction_rank_corr": -0.35265205052752796
+    },
+    {
+     "rank": 16,
+     "feature": "Obesity",
+     "mean_abs_shap": 0.05869269855279369,
+     "mean_abs_lo": 0.05232702846448534,
+     "mean_abs_hi": 0.06580444057934608,
+     "mean_shap": -0.007974214445987452,
+     "direction_rank_corr": 0.17893440979458292
+    }
+   ],
+   "stability": {
+    "second_seed": 20261204,
+    "importance_rank_corr": 0.9323529411764707,
+    "top5_same_set": true,
+    "max_abs_importance_change": 0.012598126709594204
+   }
+  },
+  {
+   "model": "logreg",
+   "role": "baseline",
+   "best_params": {
+    "C": 0.1,
+    "class_weight": null
+   },
+   "n_explained": 416,
+   "n_background": 100,
+   "n_perm": 16,
+   "base_value": 1.6485845136960413,
+   "max_additivity_error": 3.552713678800501e-15,
+   "seconds": 6.3,
+   "features": [
+    {
+     "rank": 1,
+     "feature": "Polyuria",
+     "mean_abs_shap": 1.0457798111919447,
+     "mean_abs_lo": 1.0323425862969036,
+     "mean_abs_hi": 1.0592170360869775,
+     "mean_shap": -0.1117411333376762,
+     "direction_rank_corr": 0.8883631470206521
+    },
+    {
+     "rank": 2,
+     "feature": "Polydipsia",
+     "mean_abs_shap": 1.0218227850633053,
+     "mean_abs_lo": 1.018074919536833,
+     "mean_abs_hi": 1.0253687287940083,
+     "mean_shap": -0.023048634249548224,
+     "direction_rank_corr": 0.8893359814771631
+    },
+    {
+     "rank": 3,
+     "feature": "Gender",
+     "mean_abs_shap": 0.8373928925448121,
+     "mean_abs_lo": 0.8189360696070889,
+     "mean_abs_hi": 0.857900473586725,
+     "mean_shap": -0.0003417930173651248,
+     "direction_rank_corr": -0.85067560816368
+    },
+    {
+     "rank": 4,
+     "feature": "partial paresis",
+     "mean_abs_shap": 0.5729280239358897,
+     "mean_abs_lo": 0.5665782480532615,
+     "mean_abs_hi": 0.5792777998185136,
+     "mean_shap": 0.016598536956338155,
+     "direction_rank_corr": 0.8712093903677574
+    },
+    {
+     "rank": 5,
+     "feature": "Irritability",
+     "mean_abs_shap": 0.525246555744127,
+     "mean_abs_lo": 0.499536093930197,
+     "mean_abs_hi": 0.5481002995787266,
+     "mean_shap": -0.043759725410573505,
+     "direction_rank_corr": 0.7548760376908374
+    },
+    {
+     "rank": 6,
+     "feature": "Itching",
+     "mean_abs_shap": 0.43896568248165513,
+     "mean_abs_lo": 0.4371884934837533,
+     "mean_abs_hi": 0.4405736153845179,
+     "mean_shap": -0.009901481559736571,
+     "direction_rank_corr": -0.8681306802215104
+    },
+    {
+     "rank": 7,
+     "feature": "Genital thrush",
+     "mean_abs_shap": 0.3638174631816256,
+     "mean_abs_lo": 0.34480650967521104,
+     "mean_abs_hi": 0.3828284166880452,
+     "mean_shap": -0.019010953506417037,
+     "direction_rank_corr": 0.7495627943999232
+    },
+    {
+     "rank": 8,
+     "feature": "visual blurring",
+     "mean_abs_shap": 0.29954440694561957,
+     "mean_abs_lo": 0.2955309877693937,
+     "mean_abs_hi": 0.3033571551630346,
+     "mean_shap": -0.05177310737331697,
+     "direction_rank_corr": 0.8708796516084937
+    },
+    {
+     "rank": 9,
+     "feature": "muscle stiffness",
+     "mean_abs_shap": 0.21642290201861958,
+     "mean_abs_lo": 0.21022927849396525,
+     "mean_abs_hi": 0.2223068443670403,
+     "mean_shap": -0.015749499819834107,
+     "direction_rank_corr": -0.8488029594067017
+    },
+    {
+     "rank": 10,
+     "feature": "sudden weight loss",
+     "mean_abs_shap": 0.2076121926711935,
+     "mean_abs_lo": 0.20640397428513335,
+     "mean_abs_hi": 0.208820411057252,
+     "mean_shap": -0.017639988436466025,
+     "direction_rank_corr": 0.8582515878472929
+    },
+    {
+     "rank": 11,
+     "feature": "Age",
+     "mean_abs_shap": 0.17508450491188998,
+     "mean_abs_lo": 0.16354651179103988,
+     "mean_abs_hi": 0.18638891256370085,
+     "mean_shap": 0.018419274049259606,
+     "direction_rank_corr": -0.9993492379766217
+    },
+    {
+     "rank": 12,
+     "feature": "Polyphagia",
+     "mean_abs_shap": 0.15495049218088136,
+     "mean_abs_lo": 0.15253881136872716,
+     "mean_abs_hi": 0.15760334107425011,
+     "mean_shap": 0.013776726639428524,
+     "direction_rank_corr": 0.8653340352129019
+    },
+    {
+     "rank": 13,
+     "feature": "delayed healing",
+     "mean_abs_shap": 0.14078583202281994,
+     "mean_abs_lo": 0.13943016681316261,
+     "mean_abs_hi": 0.14214149723247543,
+     "mean_shap": -0.012065420365942112,
+     "direction_rank_corr": -0.8672761122203159
+    },
+    {
+     "rank": 14,
+     "feature": "Alopecia",
+     "mean_abs_shap": 0.08943739896995274,
+     "mean_abs_lo": 0.08745122757393604,
+     "mean_abs_hi": 0.09164119524847293,
+     "mean_shap": 0.002332351061434102,
+     "direction_rank_corr": -0.8355179947081591
+    },
+    {
+     "rank": 15,
+     "feature": "Obesity",
+     "mean_abs_shap": 0.07254286506607749,
+     "mean_abs_lo": 0.06718585349196693,
+     "mean_abs_hi": 0.07723862052400833,
+     "mean_shap": -0.0029017146026430606,
+     "direction_rank_corr": 0.6762740028355514
+    },
+    {
+     "rank": 16,
+     "feature": "weakness",
+     "mean_abs_shap": 0.04367696242964252,
+     "mean_abs_lo": 0.04270361034956541,
+     "mean_abs_hi": 0.04465153119981976,
+     "mean_shap": 0.0004955246953120102,
+     "direction_rank_corr": 0.8427857106321814
+    }
+   ],
+   "stability": {
+    "second_seed": 20261204,
+    "importance_rank_corr": 1.0,
+    "top5_same_set": true,
+    "max_abs_importance_change": 0.035226178556006904
+   }
+  }
+ ]
+}

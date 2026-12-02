@@ -1,0 +1,480 @@
+{
+ "status": "EXPLANATIONS (WP3, decision #39), development rows only. They describe what the model uses, not causes or clinical risk. Research prototype.",
+ "caveat": null,
+ "limits": [
+  "Explains the model's score on the margin (log-odds) scale, not disease risk.",
+  "Associations the model uses, not causes.",
+  "Features are varied independently of each other (interventional values). With correlated features the credit can be split between them or given to unrealistic combinations.",
+  "Computed on development rows, which the model was fitted on. They describe the model, not its test performance.",
+  "Sampling estimate; stability across seeds is reported."
+ ],
+ "created_utc": "2026-12-02T23:13:46+00:00",
+ "git": {
+  "commit": "bf0176689a862eb7cdc787d90927177d058e530a",
+  "dirty": false
+ },
+ "environment": {
+  "python": "3.14.10",
+  "scikit_learn": "1.9.1",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "diabetes_ml": "0.1.0"
+ },
+ "dataset": {
+  "id": "cdc_binary",
+  "file": "cdc/diabetes_binary_health_indicators_BRFSS2015.csv",
+  "sha256": "19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0",
+  "target": "Diabetes_binary",
+  "rows": "development only",
+  "development_rows": 202944
+ },
+ "split": {
+  "seed": 20261130,
+  "n_dev": 202944,
+  "n_test": 50736,
+  "dev_fingerprint": "e4eb4e46c5d12407614198a42d16e04a70196e446891be3efe9694b22db15f49",
+  "test_fingerprint": "ea6f15b1ee913f50aef713ad3532f56f2f806b29348ecab3a8c8f55669dd9690",
+  "group_duplicates": false,
+  "split_file": "split_seed20261130.json"
+ },
+ "d5_record": "cdc_binary-final-20261202T215029Z",
+ "coding": {
+  "mapped": [],
+  "note": "Values as in the source file. Age = _AGEG5YR codes 1-13 (verified, W1). Other ordinal codes (e.g. GenHlth, Education, Income, Sex) TO_VERIFY in the BRFSS 2015 codebook before reading a direction."
+ },
+ "method": {
+  "estimator": "interventional Shapley values, antithetic permutation sampling, full background",
+  "score_scale": "margin (log-odds / decision value)",
+  "n_perm": 16,
+  "n_background": 100,
+  "n_explain_max": 1000,
+  "seed": 20261203,
+  "bootstrap_resamples": 1000,
+  "per_row_values_saved": false
+ },
+ "models": [
+  {
+   "model": "hist_gb",
+   "role": "CV-selected",
+   "best_params": {
+    "class_weight": null,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 31
+   },
+   "n_explained": 1000,
+   "n_background": 100,
+   "n_perm": 16,
+   "base_value": -2.556977943397063,
+   "max_additivity_error": 3.552713678800501e-15,
+   "seconds": 102.2,
+   "features": [
+    {
+     "rank": 1,
+     "feature": "GenHlth",
+     "mean_abs_shap": 0.5484425940230767,
+     "mean_abs_lo": 0.5288231855915961,
+     "mean_abs_hi": 0.5684730915285043,
+     "mean_shap": 0.013769898140324123,
+     "direction_rank_corr": 0.954967752387794
+    },
+    {
+     "rank": 2,
+     "feature": "Age",
+     "mean_abs_shap": 0.39227255892978113,
+     "mean_abs_lo": 0.37285298391065275,
+     "mean_abs_hi": 0.41095159233877593,
+     "mean_shap": -0.08550162831823019,
+     "direction_rank_corr": 0.9473613518086498
+    },
+    {
+     "rank": 3,
+     "feature": "BMI",
+     "mean_abs_shap": 0.39156781758472126,
+     "mean_abs_lo": 0.375051171526112,
+     "mean_abs_hi": 0.40800863960851375,
+     "mean_shap": 0.05981548930675867,
+     "direction_rank_corr": 0.9880489601635435
+    },
+    {
+     "rank": 4,
+     "feature": "HighBP",
+     "mean_abs_shap": 0.3646179261666181,
+     "mean_abs_lo": 0.36068449529313507,
+     "mean_abs_hi": 0.3681914407968742,
+     "mean_shap": -0.04614004152635168,
+     "direction_rank_corr": 0.8528151776872446
+    },
+    {
+     "rank": 5,
+     "feature": "HighChol",
+     "mean_abs_shap": 0.280178945563538,
+     "mean_abs_lo": 0.27609855528135707,
+     "mean_abs_hi": 0.28438578102683476,
+     "mean_shap": 0.002758668952845264,
+     "direction_rank_corr": 0.862025952677031
+    },
+    {
+     "rank": 6,
+     "feature": "Sex",
+     "mean_abs_shap": 0.12537577734332145,
+     "mean_abs_lo": 0.12184497847570407,
+     "mean_abs_hi": 0.1286265589011744,
+     "mean_shap": -0.0021749575511180092,
+     "direction_rank_corr": 0.8586767362201784
+    },
+    {
+     "rank": 7,
+     "feature": "Income",
+     "mean_abs_shap": 0.10986774123558724,
+     "mean_abs_lo": 0.10483695250399555,
+     "mean_abs_hi": 0.11457686050912737,
+     "mean_shap": 0.003534733209053325,
+     "direction_rank_corr": -0.9599556425659299
+    },
+    {
+     "rank": 8,
+     "feature": "HvyAlcoholConsump",
+     "mean_abs_shap": 0.09191094568544582,
+     "mean_abs_lo": 0.08595713763285955,
+     "mean_abs_hi": 0.0979986287745475,
+     "mean_shap": 0.04053443765342735,
+     "direction_rank_corr": -0.4081141587315571
+    },
+    {
+     "rank": 9,
+     "feature": "CholCheck",
+     "mean_abs_shap": 0.06806298485709474,
+     "mean_abs_lo": 0.05819944908464423,
+     "mean_abs_hi": 0.07898445077318263,
+     "mean_shap": 0.010874038625556526,
+     "direction_rank_corr": 0.2906494185046387
+    },
+    {
+     "rank": 10,
+     "feature": "HeartDiseaseorAttack",
+     "mean_abs_shap": 0.06052457706520571,
+     "mean_abs_lo": 0.05659370689208689,
+     "mean_abs_hi": 0.06478279732399202,
+     "mean_shap": -0.018285204321672296,
+     "direction_rank_corr": 0.4589904254689967
+    },
+    {
+     "rank": 11,
+     "feature": "MentHlth",
+     "mean_abs_shap": 0.05088495198395175,
+     "mean_abs_lo": 0.049036782296838645,
+     "mean_abs_hi": 0.05288657088317992,
+     "mean_shap": -0.0009612671926004839,
+     "direction_rank_corr": -0.7740156422847213
+    },
+    {
+     "rank": 12,
+     "feature": "Education",
+     "mean_abs_shap": 0.048089673851428816,
+     "mean_abs_lo": 0.04617461812386052,
+     "mean_abs_hi": 0.04987746315381306,
+     "mean_shap": 0.00505453349594616,
+     "direction_rank_corr": -0.845619378081004
+    },
+    {
+     "rank": 13,
+     "feature": "DiffWalk",
+     "mean_abs_shap": 0.03572881610402358,
+     "mean_abs_lo": 0.0331112686910623,
+     "mean_abs_hi": 0.03816086291145103,
+     "mean_shap": 0.0041664141568651695,
+     "direction_rank_corr": 0.6444628890265255
+    },
+    {
+     "rank": 14,
+     "feature": "PhysActivity",
+     "mean_abs_shap": 0.01653569220301527,
+     "mean_abs_lo": 0.015560004342468198,
+     "mean_abs_hi": 0.017487872378001028,
+     "mean_shap": 0.0018601289590241962,
+     "direction_rank_corr": -0.7413749083880063
+    },
+    {
+     "rank": 15,
+     "feature": "Stroke",
+     "mean_abs_shap": 0.015563792556925155,
+     "mean_abs_lo": 0.012989953372017842,
+     "mean_abs_hi": 0.018389700952132878,
+     "mean_shap": 0.004018815600483885,
+     "direction_rank_corr": 0.36656941276262306
+    },
+    {
+     "rank": 16,
+     "feature": "Fruits",
+     "mean_abs_shap": 0.014381667691642945,
+     "mean_abs_lo": 0.01368627515546258,
+     "mean_abs_hi": 0.015125975477095177,
+     "mean_shap": 0.00027855494889549514,
+     "direction_rank_corr": -0.7161135271593749
+    },
+    {
+     "rank": 17,
+     "feature": "PhysHlth",
+     "mean_abs_shap": 0.01031950420604519,
+     "mean_abs_lo": 0.00953912760480927,
+     "mean_abs_hi": 0.011157565998557585,
+     "mean_shap": -0.0004024731475914025,
+     "direction_rank_corr": 0.3763448180465312
+    },
+    {
+     "rank": 18,
+     "feature": "Veggies",
+     "mean_abs_shap": 0.008261068686348091,
+     "mean_abs_lo": 0.007747260126411861,
+     "mean_abs_hi": 0.008781999324015775,
+     "mean_shap": -0.0006426648253097173,
+     "direction_rank_corr": -0.6348749239032274
+    },
+    {
+     "rank": 19,
+     "feature": "Smoker",
+     "mean_abs_shap": 0.006310843485983348,
+     "mean_abs_lo": 0.005871585145766729,
+     "mean_abs_hi": 0.006756088303121871,
+     "mean_shap": 0.0013717616697983509,
+     "direction_rank_corr": -0.43637577894138757
+    },
+    {
+     "rank": 20,
+     "feature": "AnyHealthcare",
+     "mean_abs_shap": 0.002196106842768766,
+     "mean_abs_lo": 0.0019081604069362459,
+     "mean_abs_hi": 0.0025064009101306746,
+     "mean_shap": 0.00013247192344810474,
+     "direction_rank_corr": 0.1999306940960113
+    },
+    {
+     "rank": 21,
+     "feature": "NoDocbcCost",
+     "mean_abs_shap": 0.0020213205237118712,
+     "mean_abs_lo": 0.0016707471739727507,
+     "mean_abs_hi": 0.0025342268323080676,
+     "mean_shap": -2.2523392661628735e-05,
+     "direction_rank_corr": 0.12464584030203109
+    }
+   ],
+   "stability": {
+    "second_seed": 20261204,
+    "importance_rank_corr": 0.987012987012987,
+    "top5_same_set": true,
+    "max_abs_importance_change": 0.03884192131200031
+   }
+  },
+  {
+   "model": "logreg",
+   "role": "baseline",
+   "best_params": {
+    "C": 0.01,
+    "class_weight": null
+   },
+   "n_explained": 1000,
+   "n_background": 100,
+   "n_perm": 16,
+   "base_value": -2.3840189004234102,
+   "max_additivity_error": 3.1086244689504383e-15,
+   "seconds": 18.5,
+   "features": [
+    {
+     "rank": 1,
+     "feature": "GenHlth",
+     "mean_abs_shap": 0.46964542661879133,
+     "mean_abs_lo": 0.45011367049078016,
+     "mean_abs_hi": 0.48927336324634746,
+     "mean_shap": 0.010013312280626081,
+     "direction_rank_corr": 0.9595058805139052
+    },
+    {
+     "rank": 2,
+     "feature": "HighBP",
+     "mean_abs_shap": 0.37562113629865324,
+     "mean_abs_lo": 0.37462254631252073,
+     "mean_abs_hi": 0.3764684247717343,
+     "mean_shap": -0.050686006871847544,
+     "direction_rank_corr": 0.857112425049288
+    },
+    {
+     "rank": 3,
+     "feature": "Age",
+     "mean_abs_shap": 0.3126168241996442,
+     "mean_abs_lo": 0.2979465694120477,
+     "mean_abs_hi": 0.32618420647771507,
+     "mean_shap": -0.0780398801108955,
+     "direction_rank_corr": 0.9952021539807316
+    },
+    {
+     "rank": 4,
+     "feature": "BMI",
+     "mean_abs_shap": 0.2992101907024266,
+     "mean_abs_lo": 0.2791737076390007,
+     "mean_abs_hi": 0.3191554552529892,
+     "mean_shap": 0.05393524149936748,
+     "direction_rank_corr": 0.9980190956817712
+    },
+    {
+     "rank": 5,
+     "feature": "HighChol",
+     "mean_abs_shap": 0.28513492543711577,
+     "mean_abs_lo": 0.28340753291629495,
+     "mean_abs_hi": 0.28691989770863424,
+     "mean_shap": 0.0011515950138817504,
+     "direction_rank_corr": 0.8658355310813319
+    },
+    {
+     "rank": 6,
+     "feature": "HvyAlcoholConsump",
+     "mean_abs_shap": 0.13204210597534,
+     "mean_abs_lo": 0.12360223855436521,
+     "mean_abs_hi": 0.13991931556824733,
+     "mean_shap": 0.05398473755757831,
+     "direction_rank_corr": -0.40866218228046663
+    },
+    {
+     "rank": 7,
+     "feature": "Sex",
+     "mean_abs_shap": 0.1298828150144335,
+     "mean_abs_lo": 0.12909325382893475,
+     "mean_abs_hi": 0.13069869490611416,
+     "mean_shap": -0.003947805927490333,
+     "direction_rank_corr": 0.8592290135840965
+    },
+    {
+     "rank": 8,
+     "feature": "Income",
+     "mean_abs_shap": 0.08261972496873365,
+     "mean_abs_lo": 0.0792115066276309,
+     "mean_abs_hi": 0.08600410926899268,
+     "mean_shap": -4.440892098500626e-18,
+     "direction_rank_corr": -0.9743969420307725
+    },
+    {
+     "rank": 9,
+     "feature": "CholCheck",
+     "mean_abs_shap": 0.07983427744657724,
+     "mean_abs_lo": 0.06881935014441055,
+     "mean_abs_hi": 0.0919506974789619,
+     "mean_shap": 0.013170021774330479,
+     "direction_rank_corr": 0.291098375122057
+    },
+    {
+     "rank": 10,
+     "feature": "PhysHlth",
+     "mean_abs_shap": 0.04568406212787325,
+     "mean_abs_lo": 0.043190104682467464,
+     "mean_abs_hi": 0.048670820399083395,
+     "mean_shap": 0.0016741112443340487,
+     "direction_rank_corr": -0.873735356647142
+    },
+    {
+     "rank": 11,
+     "feature": "HeartDiseaseorAttack",
+     "mean_abs_shap": 0.042881175591575435,
+     "mean_abs_lo": 0.040344244907439916,
+     "mean_abs_hi": 0.04573522261122883,
+     "mean_shap": -0.014094059356310888,
+     "direction_rank_corr": 0.4594381331209791
+    },
+    {
+     "rank": 12,
+     "feature": "Education",
+     "mean_abs_shap": 0.03165982249544609,
+     "mean_abs_lo": 0.03027919775414217,
+     "mean_abs_hi": 0.032991438223598527,
+     "mean_shap": -0.0007759760415550507,
+     "direction_rank_corr": -0.9422301810785835
+    },
+    {
+     "rank": 13,
+     "feature": "DiffWalk",
+     "mean_abs_shap": 0.03148328700794844,
+     "mean_abs_lo": 0.029474334970141274,
+     "mean_abs_hi": 0.03331754756420646,
+     "mean_shap": 0.0031541517501797764,
+     "direction_rank_corr": 0.6448889451619865
+    },
+    {
+     "rank": 14,
+     "feature": "Fruits",
+     "mean_abs_shap": 0.02006087564770378,
+     "mean_abs_lo": 0.019624922514104717,
+     "mean_abs_hi": 0.020469054347790953,
+     "mean_shap": 0.0010547253232230998,
+     "direction_rank_corr": -0.8335925690421668
+    },
+    {
+     "rank": 15,
+     "feature": "PhysActivity",
+     "mean_abs_shap": 0.01797885926292244,
+     "mean_abs_lo": 0.017214231810021307,
+     "mean_abs_hi": 0.018772514239498383,
+     "mean_shap": 0.0011125531722105534,
+     "direction_rank_corr": -0.7421865943370309
+    },
+    {
+     "rank": 16,
+     "feature": "MentHlth",
+     "mean_abs_shap": 0.0172443994712243,
+     "mean_abs_lo": 0.01594941232506012,
+     "mean_abs_hi": 0.018570303490389666,
+     "mean_shap": -0.0003935816328420731,
+     "direction_rank_corr": -0.8168131496114173
+    },
+    {
+     "rank": 17,
+     "feature": "Veggies",
+     "mean_abs_shap": 0.010214404810513278,
+     "mean_abs_lo": 0.009716950030780536,
+     "mean_abs_hi": 0.010691961399056805,
+     "mean_shap": -0.0006632730396437244,
+     "direction_rank_corr": -0.6660102270766988
+    },
+    {
+     "rank": 18,
+     "feature": "Stroke",
+     "mean_abs_shap": 0.009653983015217206,
+     "mean_abs_lo": 0.008063639628240228,
+     "mean_abs_hi": 0.011244326402194242,
+     "mean_shap": 0.0022124253337650703,
+     "direction_rank_corr": 0.36714908460969475
+    },
+    {
+     "rank": 19,
+     "feature": "AnyHealthcare",
+     "mean_abs_shap": 0.00775346194711158,
+     "mean_abs_lo": 0.006909025497426231,
+     "mean_abs_hi": 0.008597898396797097,
+     "mean_shap": 0.0014393803119638019,
+     "direction_rank_corr": 0.3478116809316182
+    },
+    {
+     "rank": 20,
+     "feature": "Smoker",
+     "mean_abs_shap": 0.005587631164674439,
+     "mean_abs_lo": 0.0055669617522281,
+     "mean_abs_hi": 0.005609634087601291,
+     "mean_shap": 0.0008556692249312687,
+     "direction_rank_corr": -0.8623313838954494
+    },
+    {
+     "rank": 21,
+     "feature": "NoDocbcCost",
+     "mean_abs_shap": 0.004032530202441484,
+     "mean_abs_lo": 0.003608584599181032,
+     "mean_abs_hi": 0.004414611177379929,
+     "mean_shap": 0.00037852286005395487,
+     "direction_rank_corr": 0.5083331588222335
+    }
+   ],
+   "stability": {
+    "second_seed": 20261204,
+    "importance_rank_corr": 0.9922077922077923,
+    "top5_same_set": true,
+    "max_abs_importance_change": 0.05365018425440678
+   }
+  }
+ ]
+}
