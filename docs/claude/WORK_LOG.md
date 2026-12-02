@@ -238,3 +238,30 @@ This supersedes the "CI on this branch: not run" note in the entry above.
   - Both small_cnn runs were rerun from scratch. No partial run was kept.
 
 **Proposed for the 5-fold CV (needs approval):** resnet18 lr 3e-4, max 15 epochs, patience 3; small_cnn lr 3e-4, max 20, patience 4; resnet18_frozen lr 3e-3, max 10, patience 3. About 28 h CPU in the worst case. Limitation: fold 0 is reused in the CV.
+
+## 2026-12-02 — D5 code: one-time diabetes test evaluation (no test row scored yet)
+
+**Branch:** `feat/diabetes-d5`. Worked on in a separate git worktree, so the running dermatology CV (main worktree) keeps clean provenance.
+
+- Alice closed #18 with option A: the scikit-learn MLP is the tabular neural network, and the dermatology CNNs carry the title's "deep learning". She also gave the D5 go-ahead (decisions #30, #31; supervisor sign-off pending).
+- New `diabetes_ml/final_eval.py`. Its docstring is the pre-registered protocol:
+  - Development rows only: grid search with inner CV (same as nested CV) → refit → `max_f1` and `recall_0.80` thresholds from out-of-fold scores.
+  - Then the test rows are scored once per model: default rule plus both policies, 95% percentile bootstrap (2000 resamples, cluster over duplicate groups), test ECE.
+  - Paired comparisons: each learned model minus logreg, on PR-AUC and ROC-AUC.
+  - The CV-selected model comes from the pinned CV records of 2026-11-30.
+  - Per-row test scores are saved (`final_test_scores_seed20261130.csv.gz`), so later analyses never need to rescore the test set.
+- Safeguards:
+  - Refuses to run on uncommitted code (untracked package code counts).
+  - Refuses a missing or mismatching frozen split (it never creates one) and a mismatching checksum.
+  - Refuses if a final record already exists.
+- 8 new tests on synthetic data, including:
+  - test rows never reach fitting;
+  - all fitting happens before any scoring;
+  - write-once;
+  - dirty code is refused;
+  - the default threshold matches `predict`;
+  - cluster bootstrap for grouped data.
+- Full diabetes suite: 73 passed.
+- Environment: the diabetes pins (scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1.1, joblib 1.6.0) are identical in the dermatology venv, which is reused.
+
+**Next:** merge, then run `final_eval --dataset all` once from the merged commit (low priority, 2–3 jobs, alongside the dermatology CV), then a results PR.
