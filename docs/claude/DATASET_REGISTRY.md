@@ -175,3 +175,33 @@ sources_dataset_column: {vidir_molemax: 495, vidir_modern: 414, external: 316, r
 role: one-time external hold-out (decision #22). NOT opened for any modelling; only the integrity and duplicate audit has read it
 research_status: held out
 ```
+
+## COVID-19 acquisition record (observed 2026-12-02)
+
+Approved as decision #35 (W3 data source). Downloaded once, 2026-12-02T22:22:13Z, directly from WHO's public dashboard file. Stored at `data/raw/who_covid/` (git-ignored); SHA-256 also in `data/raw/SHA256SUMS`. Used by `machine-learning/covid` (decisions #33, #34, #37), which refuses any other file version.
+
+```yaml
+dataset_id: who_covid_weekly
+title: "WHO COVID-19 dashboard — weekly COVID-19 cases and deaths by date reported to WHO"
+source_page: "https://data.who.int/dashboards/covid19/more-resources"
+download_url: "https://srhdpeuwpubsa.blob.core.windows.net/whdh/COVID/WHO-COVID-19-global-data.csv"
+downloaded_utc: "2026-12-02T22:22:13Z"
+local_path: "data/raw/who_covid/WHO-COVID-19-global-data.csv"
+sha256: "fcea1e8b168c99b69aa611ca46e486c51f04a88e27e92c1d7b07f033ab9951ce"
+bytes: 3986709
+lines: 85921  # including header
+columns: [Date_reported, Country_code, Country, WHO_region, New_cases, Cumulative_cases, New_deaths, Cumulative_deaths]
+granularity: "one row per country per week; every Date_reported is a Sunday"
+license: "CC BY 4.0, with WHO's additional terms on the dashboard"
+required_citation: "World Health Organization 2023 data.who.int, WHO Coronavirus (COVID-19) dashboard > More resources [Dashboard]."
+personal_data: none  # national aggregates
+target_used: "log(1 + New_cases) per country (forecast); New_deaths described only"
+quality_notes:
+  - "Empty cells mean not reported; never treated as 0 except before a country's first report."
+  - "Country code 'NA' is Namibia, so it is read as text, not as missing."
+  - "Negative weekly values are retrospective corrections: 18 rows of New_cases and 13 of New_deaths in this version, none for GR/IT/PT/BG, and none inside the analysed windows for MK. Checked per analysed series and refused there."
+  - "BG has a missing New_cases week (2022-08-28) inside the primary window, so BG was replaced by MK (completeness rule; see covid_ml/run.py)."
+  - "WHO revises past weeks, so results hold for this file version only."
+  - "Counts reflect testing and reporting policy; from August 2023 many countries reported less often."
+research_status: approved_for_W2_W3
+```
