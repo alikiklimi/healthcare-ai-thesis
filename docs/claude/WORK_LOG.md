@@ -265,3 +265,23 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - Environment: the diabetes pins (scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1.1, joblib 1.6.0) are identical in the dermatology venv, which is reused.
 
 **Next:** merge, then run `final_eval --dataset all` once from the merged commit (low priority, 2–3 jobs, alongside the dermatology CV), then a results PR.
+
+## 2026-12-03 — WP9 survey: COVID-19, anonymous analytics and forecasting
+
+**Branch:** `feat/wp9-survey` (separate worktree, while the dermatology CV and D5 run in the background). New `docs/claude/COVID_ANALYTICS_SURVEY.md`. Desk research only: nothing downloaded or analysed.
+
+- Verified on the publishers' pages:
+  - WHO COVID-19 dashboard data: CC BY 4.0 with a required citation; weekly reporting since August 2023.
+  - Our World in Data: CC BY 4.0; GitHub repository archived on 24 March 2026, with its last update there on 19 August 2024.
+  - iMEdD Lab: CC BY-NC; no age data.
+- Not verifiable (pages returned 403/404): the Mexican DGE open data and the Israeli tested-individuals data. Both are marked TO_VERIFY.
+- Verified locally: the CDC BRFSS 2015 file has no survey weights, so only unweighted sample proportions are possible.
+- Alice approved W1–W7 (decisions #32–#38; supervisor pending):
+  - age/BMI sample statistics from development rows;
+  - WHO weekly cases for descriptive analytics and forecasting with rolling-origin CV against naive baselines;
+  - a single checksummed WHO download;
+  - individual-level COVID classification deferred with justification;
+  - minimal dependencies;
+  - an optional aggregate-only app page.
+
+**Next:** W1 age/BMI statistics (no download needed), then W2/W3 after the WHO download.
