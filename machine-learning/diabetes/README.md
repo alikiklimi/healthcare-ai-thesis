@@ -31,10 +31,30 @@ PYTHONPATH=src python -m diabetes_ml.benchmark --dataset early_stage
 PYTHONPATH=src python -m diabetes_ml.benchmark --dataset cdc_binary --n-jobs 8   # slow: hours
 ```
 
+## Final test evaluation (D5, one time only)
+
+```bash
+PYTHONPATH=src python -m diabetes_ml.final_eval --dataset all --n-jobs 3
+```
+
+The protocol is fixed in the docstring of `src/diabetes_ml/final_eval.py` and was committed before any test row was scored. In short:
+
+- Hyperparameters, refit and thresholds come from development rows only.
+- Every model is fitted before the test rows are touched.
+- Each model is scored once, with 95% bootstrap intervals and predeclared paired comparisons against logistic regression.
+
+It refuses to run if:
+
+- the code is uncommitted;
+- the data or the frozen split don't match;
+- a `final_test_seed20261130.json` record already exists.
+
+Anything evaluated on the test set after that record exists must be labelled exploratory.
+
 ## How an experiment is run
 
 1. **Load and validate.** Check the checksum, columns, row count and allowed values, then apply fixed category mappings (Yes/No → 1/0). These mappings are lookups, not learned from data, so they can't leak.
-2. **Freeze the final test set.** One stratified fold (~20%) is held out with seed `20261130` and written to `results/<dataset>/split_seed20261130.json`. Later runs verify that file instead of overwriting it. **Test rows are never passed to any model in this package.**
+2. **Freeze the final test set.** One stratified fold (~20%) is held out with seed `20261130` and written to `results/<dataset>/split_seed20261130.json`. Later runs verify that file instead of overwriting it. **Test rows are never passed to any model, except once by the final evaluation below (D5).**
 3. **Group duplicates where needed.** Identical feature rows share a group, so copies never sit on both sides of a split. This is on for `early_stage`, where 269 of 520 rows are duplicates.
 4. **Nested cross-validation on development rows.** The outer loop is repeated stratified group k-fold and estimates performance. The inner loop runs a grid search that picks hyperparameters using PR-AUC (*proposed* selection metric).
 5. **Keep all learned preprocessing inside the pipeline.** That covers zero→missing (Pima), median imputation and scaling, so each is fitted on training folds only and reproduced exactly at inference.
