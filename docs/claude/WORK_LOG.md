@@ -224,3 +224,17 @@ This supersedes the "CI on this branch: not run" note in the entry above.
   - The provenance dirty check ignored untracked files, so new uncommitted code reported `dirty: False`. Untracked files under the package's `src/` and `scripts/` now count. The diabetes harness has the same blind spot; its code was fully committed when its results were produced, so those records are unaffected.
 
 **Next:** commit, then launch `run_fold0_selection.sh` on the clean commit (6 runs, about 7 h CPU, `nice 10`).
+
+## 2026-12-02 — Dermatology fold-0 grid
+
+**Branch:** `feat/derm-fold0-grid`. Six fold-0 run records (JSON, no weights) and the summary `machine-learning/dermatology/results/ham10000/fold0_selection.md`.
+
+- All runs came from clean commit `52fa08a` and validated on all 2,003 fold-0 images. The hold-out was not used.
+- Best validation balanced accuracy per model: resnet18 lr 3e-4 0.780, small_cnn lr 3e-4 0.606, resnet18_frozen lr 3e-3 0.576. These are for selection only, not results.
+- Measured epoch times: 6.4 min (resnet18), 10.8 min (small_cnn, slower than the probe's 5.3 min because of its double-convolution blocks), and 2.5 min (frozen).
+- Interruptions:
+  - 01:10 UTC: the PC froze (suspend/resume plus errors on an unrelated HDD).
+  - 09:24 UTC: the assistant's tooling stopped a relaunched run.
+  - Both small_cnn runs were rerun from scratch. No partial run was kept.
+
+**Proposed for the 5-fold CV (needs approval):** resnet18 lr 3e-4, max 15 epochs, patience 3; small_cnn lr 3e-4, max 20, patience 4; resnet18_frozen lr 3e-3, max 10, patience 3. About 28 h CPU in the worst case. Limitation: fold 0 is reused in the CV.
