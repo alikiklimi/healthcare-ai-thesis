@@ -44,6 +44,21 @@ Writes `results/<dataset>/descriptive_dev_seed20261130.{json,md}`.
 - **Anonymity:** bands with fewer than 10 rows are suppressed, and no minimum or maximum values are reported.
 - **CDC coding:** age bands are BRFSS `_AGEG5YR`, and BMI bands follow `_BMI5CAT`. Both were verified in the CDC 2015 calculated-variables document.
 
+## Model explanations (WP3, decision #39)
+
+```bash
+PYTHONPATH=src python -m diabetes_ml.explain --dataset all
+```
+
+Writes `results/<dataset>/shap_dev_seed20261130.{json,md}`. Run it from a clean commit; it refuses uncommitted code.
+
+- **Models:** the D5 CV-selected model and logistic regression, rebuilt with the hyperparameters in the D5 record and refit on development rows.
+- **Rows:** development rows only; the frozen split is verified and test rows are never explained.
+- **Method:** interventional Shapley values by antithetic permutation sampling with the whole background set (100 rows). They are exact for additive models, and each row's values add up to its score. Implemented with numpy, so no `shap` dependency.
+- **Scale:** the model's margin (log-odds or SVM decision value), not probability or risk.
+- **Reported:** aggregates only (mean |SHAP| with a bootstrap interval, mean SHAP, direction, stability across seeds). Per-row values are not saved.
+- **Limits:** these show what the model uses, not causes. With correlated features the credit can be shared or misplaced.
+
 ## Final test evaluation (D5, one time only)
 
 ```bash
@@ -81,6 +96,6 @@ The matrix: `dummy`, `logreg`, `tree`, `random_forest`, `hist_gb`, `svm`, `mlp` 
 
 ## Not done yet
 
-- Final test evaluation (one run, after the protocol is approved; `bootstrap.py` provides its 95% intervals but is not yet wired into a CLI), probability recalibration (if the D4 assessment shows it is needed), SHAP and model cards.
+- Model cards. (The final test evaluation ran once in D5, without recalibration (decision #19); explanations are above.)
 - CDC target choice is pending (D1). `cdc_binary` uses the Kaggle binary file, in which prediabetes is negative.
 - The MLP is scikit-learn's `MLPClassifier`; a Keras variant is optional and needs a recorded decision.
