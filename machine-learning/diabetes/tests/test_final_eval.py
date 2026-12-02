@@ -123,3 +123,19 @@ def test_grouped_dataset_uses_cluster_bootstrap(early_root, tmp_path):
     assert rec["results"][0]["bootstrap"]["resampling"] == "cluster"
     assert rec["dataset"]["test_groups"] < rec["dataset"]["test_rows"]  # duplicates move together
     assert rec["caveat"] is None
+
+
+def test_git_state_detects_untracked_package_code(tmp_path):
+    """Regression: the untracked-code check once pointed at a non-existent path."""
+    import subprocess
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    git("-c", "user.email=t@example.invalid", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "init")
+    assert final_eval.git_state(tmp_path)["dirty"] is False
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "new.py").write_text("x = 1\n")
+    assert final_eval.git_state(tmp_path)["dirty"] is True
+    assert final_eval.ML_ROOT.name == "diabetes" and (final_eval.ML_ROOT / "src").is_dir()

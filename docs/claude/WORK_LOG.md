@@ -285,3 +285,17 @@ This supersedes the "CI on this branch: not run" note in the entry above.
   - an optional aggregate-only app page.
 
 **Next:** W1 age/BMI statistics (no download needed), then W2/W3 after the WHO download.
+
+## 2026-12-03 — W1: descriptive age/BMI statistics (development rows)
+
+**Branch:** `feat/wp9-age-bmi`. New `diabetes_ml/descriptive.py` and `tests/test_descriptive.py` (7 tests, synthetic data), README section, and records `results/<dataset>/descriptive_dev_seed20261130.{json,md}`.
+
+- Development rows only: the frozen split is verified and never created, and test rows are excluded even from description.
+- Method: unweighted sample proportions with 95% Wilson intervals. Bands with fewer than 10 rows are suppressed, and no minimum or maximum values are reported. Each summary carries a note on its sample.
+- CDC coding verified in CDC's "Calculated Variables in the 2015 Data File of the BRFSS": `Age` = `_AGEG5YR` codes 1–13 (18–24, then 5-year bands to 80+; code 14, missing, is absent from the file), and BMI bands = `_BMI5CAT` cut-offs 18.5/25/30. The file stores BMI as whole numbers, so band edges are approximate.
+- Main sample shares (development rows; not prevalence):
+  - CDC: 13.9% overall, rising from 1.4% (18–24) to 21.9% (70–74); 5.7% at BMI 18.5–<25 vs 23.5% at ≥ 30.
+  - Pima: 34.9% overall.
+  - Early Stage: 61.5% overall, reflecting how the sample was collected.
+- **Bug fixed** in `final_eval.git_state` (merged in PR #26): the untracked-code check pointed at a non-existent path (`diabetes/diabetes/src`), so new untracked package code was not flagged. Edits to tracked files were always detected. D5 is unaffected: its worktree contained only committed code (verified, nothing untracked outside `results/`). A regression test now uses a real temporary git repository.
+- Full diabetes suite: 81 passed.

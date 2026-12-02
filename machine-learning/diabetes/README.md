@@ -31,6 +31,19 @@ PYTHONPATH=src python -m diabetes_ml.benchmark --dataset early_stage
 PYTHONPATH=src python -m diabetes_ml.benchmark --dataset cdc_binary --n-jobs 8   # slow: hours
 ```
 
+## Descriptive age/BMI statistics (W1, decision #32)
+
+```bash
+PYTHONPATH=src python -m diabetes_ml.descriptive --dataset all
+```
+
+Writes `results/<dataset>/descriptive_dev_seed20261130.{json,md}`.
+
+- **Development rows only:** the frozen split is verified, and test rows are excluded.
+- **What the numbers are:** unweighted sample proportions with 95% Wilson intervals. They are not population prevalence and not individual risk.
+- **Anonymity:** bands with fewer than 10 rows are suppressed, and no minimum or maximum values are reported.
+- **CDC coding:** age bands are BRFSS `_AGEG5YR`, and BMI bands follow `_BMI5CAT`. Both were verified in the CDC 2015 calculated-variables document.
+
 ## Final test evaluation (D5, one time only)
 
 ```bash
