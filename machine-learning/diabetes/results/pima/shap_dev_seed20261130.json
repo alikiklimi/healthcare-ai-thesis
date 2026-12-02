@@ -1,0 +1,151 @@
+{
+ "status": "EXPLANATIONS (WP3, decision #39), development rows only. They describe what the model uses, not causes or clinical risk. Research prototype.",
+ "caveat": "Test rows were inspected in Experiment 0 (decision #20); not confirmatory evidence.",
+ "limits": [
+  "Explains the model's score on the margin (log-odds) scale, not disease risk.",
+  "Associations the model uses, not causes.",
+  "Features are varied independently of each other (interventional values). With correlated features the credit can be split between them or given to unrealistic combinations.",
+  "Computed on development rows, which the model was fitted on. They describe the model, not its test performance.",
+  "Sampling estimate; stability across seeds is reported."
+ ],
+ "created_utc": "2026-12-02T23:06:52+00:00",
+ "git": {
+  "commit": "bf0176689a862eb7cdc787d90927177d058e530a",
+  "dirty": false
+ },
+ "environment": {
+  "python": "3.14.10",
+  "scikit_learn": "1.9.1",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "diabetes_ml": "0.1.0"
+ },
+ "dataset": {
+  "id": "pima",
+  "file": "pima/pima-indians-diabetes.csv",
+  "sha256": "c1e0f7d59d2e366cff1ab9fee1796e1e381ea5da64c6d96ef4baabf1eda5f238",
+  "target": "Outcome",
+  "rows": "development only",
+  "development_rows": 614
+ },
+ "split": {
+  "seed": 20261130,
+  "n_dev": 614,
+  "n_test": 154,
+  "dev_fingerprint": "ed1c04c06bf2d3c1e8fbda9a0e541e280a89e71a4915cada8336e6cee7545c2a",
+  "test_fingerprint": "bd68667c54f6dfa324a4b6a03bc410a1ade79f7dc36e5629eab268047bcf0062",
+  "group_duplicates": true,
+  "split_file": "split_seed20261130.json"
+ },
+ "d5_record": "pima-final-20261202T214827Z",
+ "coding": {
+  "mapped": [],
+  "note": "Numeric measurements; 0 in Glucose, BloodPressure, SkinThickness, Insulin and BMI means not measured and is imputed inside the model."
+ },
+ "method": {
+  "estimator": "interventional Shapley values, antithetic permutation sampling, full background",
+  "score_scale": "margin (log-odds / decision value)",
+  "n_perm": 16,
+  "n_background": 100,
+  "n_explain_max": 1000,
+  "seed": 20261203,
+  "bootstrap_resamples": 1000,
+  "per_row_values_saved": false
+ },
+ "models": [
+  {
+   "model": "logreg",
+   "role": "CV-selected",
+   "best_params": {
+    "C": 10.0,
+    "class_weight": "balanced"
+   },
+   "n_explained": 614,
+   "n_background": 100,
+   "n_perm": 16,
+   "base_value": -0.5379885803328203,
+   "max_additivity_error": 2.6645352591003757e-15,
+   "seconds": 4.9,
+   "features": [
+    {
+     "rank": 1,
+     "feature": "Glucose",
+     "mean_abs_shap": 1.0058908257509573,
+     "mean_abs_lo": 0.9463072865236152,
+     "mean_abs_hi": 1.068003939763424,
+     "mean_shap": 0.13435229112864427,
+     "direction_rank_corr": 0.9878247362814616
+    },
+    {
+     "rank": 2,
+     "feature": "BMI",
+     "mean_abs_shap": 0.5392969629738684,
+     "mean_abs_lo": 0.505031190612358,
+     "mean_abs_hi": 0.5737553857097628,
+     "mean_shap": 0.11195484365842524,
+     "direction_rank_corr": 0.9829542112314448
+    },
+    {
+     "rank": 3,
+     "feature": "Pregnancies",
+     "mean_abs_shap": 0.3830160522355894,
+     "mean_abs_lo": 0.35992511355512546,
+     "mean_abs_hi": 0.4059550297453597,
+     "mean_shap": 0.07240557178675767,
+     "direction_rank_corr": 0.9937343160015775
+    },
+    {
+     "rank": 4,
+     "feature": "DiabetesPedigreeFunction",
+     "mean_abs_shap": 0.27083936068515185,
+     "mean_abs_lo": 0.2541484316370544,
+     "mean_abs_hi": 0.2901316178063735,
+     "mean_shap": -0.03091755998628275,
+     "direction_rank_corr": 0.999996487730239
+    },
+    {
+     "rank": 5,
+     "feature": "BloodPressure",
+     "mean_abs_shap": 0.12283660028826877,
+     "mean_abs_lo": 0.11485527679854125,
+     "mean_abs_hi": 0.13157361461231484,
+     "mean_shap": -0.005403735559925662,
+     "direction_rank_corr": -0.9245535703314114
+    },
+    {
+     "rank": 6,
+     "feature": "Age",
+     "mean_abs_shap": 0.07156263910089312,
+     "mean_abs_lo": 0.0670997454009709,
+     "mean_abs_hi": 0.07579391813098452,
+     "mean_shap": 0.004880272146385515,
+     "direction_rank_corr": 0.9987982639451175
+    },
+    {
+     "rank": 7,
+     "feature": "Insulin",
+     "mean_abs_shap": 0.0690172786179934,
+     "mean_abs_lo": 0.05993425959043494,
+     "mean_abs_hi": 0.07897785106754315,
+     "mean_shap": -0.013938987377308573,
+     "direction_rank_corr": -0.33275648019439613
+    },
+    {
+     "rank": 8,
+     "feature": "SkinThickness",
+     "mean_abs_shap": 0.03715037732463138,
+     "mean_abs_lo": 0.03419710093490663,
+     "mean_abs_hi": 0.04016577002021972,
+     "mean_shap": 0.0034613748276536567,
+     "direction_rank_corr": 0.571434464941564
+    }
+   ],
+   "stability": {
+    "second_seed": 20261204,
+    "importance_rank_corr": 0.9761904761904765,
+    "top5_same_set": true,
+    "max_abs_importance_change": 0.008041542049121997
+   }
+  }
+ ]
+}

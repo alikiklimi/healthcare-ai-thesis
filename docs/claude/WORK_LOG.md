@@ -338,3 +338,26 @@ This supersedes the "CI on this branch: not run" note in the entry above.
   - Ties with `naive` are now labelled "identical to naive" instead of "0% better".
 
 **Next:** commit code → regenerate `results/who_weekly/` from the clean commit → PR. Then WP3 SHAP explanations and model cards.
+
+## 2026-12-03 — WP3: SHAP-style explanations of the D5 models (development rows only)
+
+**Branch:** `feat/wp3-shap`. New `diabetes_ml/explain.py`, `tests/test_explain.py` (6 tests, synthetic data), README section, decision #39 (proposed). Records `results/<dataset>/shap_dev_seed20261130.{json,md}` to be generated from the clean commit and committed separately.
+
+- **Models:** the D5 CV-selected model plus logreg, rebuilt with the D5-recorded hyperparameters and refit on development rows with the D5 seed:
+  - CDC: `hist_gb` + `logreg`;
+  - Early Stage: `svm` + `logreg`;
+  - Pima: `logreg`.
+- **Rows:** the frozen split is verified; test rows are never explained.
+- **Method:** interventional Shapley values by antithetic permutation sampling with the whole background (100 rows), implemented with numpy, so no `shap` dependency and no pin change.
+  - Exact for linear models and additive per row; both properties are tested.
+  - Margin (log-odds) scale.
+  - Aggregates only; per-row values are not saved.
+- **Stability:** a second permutation seed and background give rank correlations of 0.93–1.00, with the same top 5 in every case.
+- **Preview (development rows; descriptions of the models, not causes):**
+  - CDC: both models rely most on GenHlth, Age, BMI, HighBP and HighChol. The direction of ordinal CDC codes other than Age is TO_VERIFY against the BRFSS codebook.
+  - Early Stage: Polyuria, Polydipsia, Gender and Itching lead; logreg also gives weight to partial paresis and Irritability.
+  - Pima (Experiment 0 caveat): Glucose, BMI, Pregnancies.
+- **Runtime:** about 6.5 minutes in total at `nice 15`, alongside the dermatology CV (CDC 294 s).
+- The diabetes README's "Not done yet" list was stale; it now says D5 has run and only model cards remain.
+
+**Next:** model cards (rest of WP3).
