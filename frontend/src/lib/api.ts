@@ -1,5 +1,5 @@
 import { isPimaModelParams, type PimaModelParams, scorePima } from './pimaModel'
-import type { ApiInfo, DiabetesInput, DiabetesPrediction, HealthStatus } from './types'
+import type { ApiInfo, DermatologyAnalysis, DiabetesInput, DiabetesPrediction, HealthStatus } from './types'
 
 export class ApiError extends Error {
   readonly status: number | undefined
@@ -16,15 +16,17 @@ export function apiUrl(path: string, base = import.meta.env.VITE_API_BASE_URL ??
 }
 
 async function errorMessage(response: Response): Promise<string> {
-  if (response.status === 422) return 'Some values are outside the accepted range.'
   try {
     const body: unknown = await response.json()
+    // A string detail is a message written for users (e.g. why an image was rejected).
     if (body && typeof body === 'object' && 'detail' in body && typeof body.detail === 'string') {
       return body.detail
     }
   } catch {
     // Non-JSON error body: fall through to the generic message.
   }
+  // FastAPI's own 422 has a list of field errors, not a sentence.
+  if (response.status === 422) return 'Some values are outside the accepted range.'
   return `Request failed with ${response.status}`
 }
 
@@ -76,6 +78,18 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
+      signal,
+    })
+  },
+  /** Sends the raw image bytes (not a form) for one request; the backend does not store them. */
+  analyzeSkinImage: async (image: Blob, signal?: AbortSignal): Promise<DermatologyAnalysis> => {
+    if (isStaticDemo()) {
+      throw new ApiError('Image analysis needs the research backend and is not available in this static demo.')
+    }
+    return requestJson<DermatologyAnalysis>('/api/v1/dermatology/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': image.type },
+      body: image,
       signal,
     })
   },
