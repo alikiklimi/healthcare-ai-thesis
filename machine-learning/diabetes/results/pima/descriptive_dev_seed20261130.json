@@ -1,0 +1,168 @@
+{
+ "status": "DESCRIPTIVE (W1, decision #32). Unweighted sample proportions on development rows; not population prevalence, not individual risk. Research prototype.",
+ "created_utc": "2026-12-02T22:17:44+00:00",
+ "git": {
+  "commit": "c60cfa191ec19f9ea34da445e71c9d78fc91ab79",
+  "dirty": false
+ },
+ "dataset": {
+  "id": "pima",
+  "file": "pima/pima-indians-diabetes.csv",
+  "sha256": "c1e0f7d59d2e366cff1ab9fee1796e1e381ea5da64c6d96ef4baabf1eda5f238",
+  "target": "Outcome",
+  "positive_label": "1",
+  "rows_described": 614,
+  "rows": "development only"
+ },
+ "split": {
+  "seed": 20261130,
+  "n_dev": 614,
+  "n_test": 154,
+  "dev_fingerprint": "ed1c04c06bf2d3c1e8fbda9a0e541e280a89e71a4915cada8336e6cee7545c2a",
+  "test_fingerprint": "bd68667c54f6dfa324a4b6a03bc410a1ade79f7dc36e5629eab268047bcf0062",
+  "group_duplicates": true,
+  "split_file": "split_seed20261130.json"
+ },
+ "method": {
+  "proportion": "unweighted sample proportion",
+  "interval": "95% Wilson score",
+  "min_cell": 10,
+  "bmi_bands": [
+   "<18.5",
+   "18.5-<25",
+   "25-<30",
+   ">=30"
+  ],
+  "age_bands": [
+   "<30",
+   "30-39",
+   "40-49",
+   "50-59",
+   "60+"
+  ]
+ },
+ "tables": {
+  "overall": {
+   "band": "all",
+   "n": 614,
+   "positives": 214,
+   "proportion": 0.3485342019543974,
+   "lo": 0.3118909566899929,
+   "hi": 0.38706093890628557
+  },
+  "by_age": [
+   {
+    "band": "<30",
+    "n": 314,
+    "positives": 66,
+    "proportion": 0.21019108280254778,
+    "lo": 0.16876391383176997,
+    "hi": 0.2586235620649073
+   },
+   {
+    "band": "30-39",
+    "n": 139,
+    "positives": 67,
+    "proportion": 0.48201438848920863,
+    "lo": 0.40055403923543487,
+    "hi": 0.5644421177537177
+   },
+   {
+    "band": "40-49",
+    "n": 94,
+    "positives": 50,
+    "proportion": 0.5319148936170213,
+    "lo": 0.4317826374815637,
+    "hi": 0.6295410597764227
+   },
+   {
+    "band": "50-59",
+    "n": 43,
+    "positives": 25,
+    "proportion": 0.5813953488372093,
+    "lo": 0.4332857738696422,
+    "hi": 0.7161544907215082
+   },
+   {
+    "band": "60+",
+    "n": 24,
+    "positives": 6,
+    "proportion": 0.25,
+    "lo": 0.11999366228595004,
+    "hi": 0.44899444005154004
+   }
+  ],
+  "by_bmi": [
+   {
+    "band": "<18.5",
+    "n": "<10",
+    "positives": null,
+    "proportion": null,
+    "lo": null,
+    "hi": null,
+    "suppressed": true
+   },
+   {
+    "band": "18.5-<25",
+    "n": 85,
+    "positives": 5,
+    "proportion": 0.058823529411764705,
+    "lo": 0.025385160033412506,
+    "hi": 0.13041438450839762
+   },
+   {
+    "band": "25-<30",
+    "n": 140,
+    "positives": 32,
+    "proportion": 0.22857142857142856,
+    "lo": 0.16681621731086882,
+    "hi": 0.30482429146109824
+   },
+   {
+    "band": ">=30",
+    "n": 379,
+    "positives": 176,
+    "proportion": 0.46437994722955145,
+    "lo": 0.41477823140237463,
+    "hi": 0.5146964914158623
+   }
+  ],
+  "bmi_missing": 7,
+  "age_by_outcome": {
+   "negative": {
+    "n": 400,
+    "mean": 31.1875,
+    "sd": 11.53299043704852,
+    "median": 27.0,
+    "q1": 23.0,
+    "q3": 37.0
+   },
+   "positive": {
+    "n": 214,
+    "mean": 36.62149532710281,
+    "sd": 10.672315359114497,
+    "median": 36.0,
+    "q1": 28.0,
+    "q3": 43.75
+   }
+  },
+  "bmi_by_outcome": {
+   "negative": {
+    "n": 394,
+    "mean": 30.840862944162435,
+    "sd": 6.59121014395911,
+    "median": 30.1,
+    "q1": 25.4,
+    "q3": 35.375
+   },
+   "positive": {
+    "n": 213,
+    "mean": 35.61643192488263,
+    "sd": 6.761081919206516,
+    "median": 34.4,
+    "q1": 31.0,
+    "q3": 39.1
+   }
+  }
+ }
+}

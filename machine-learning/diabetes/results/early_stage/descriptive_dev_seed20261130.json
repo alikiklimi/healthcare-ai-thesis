@@ -1,0 +1,132 @@
+{
+ "status": "DESCRIPTIVE (W1, decision #32). Unweighted sample proportions on development rows; not population prevalence, not individual risk. Research prototype.",
+ "created_utc": "2026-12-02T22:17:45+00:00",
+ "git": {
+  "commit": "c60cfa191ec19f9ea34da445e71c9d78fc91ab79",
+  "dirty": false
+ },
+ "dataset": {
+  "id": "early_stage",
+  "file": "early_stage/diabetes_data_upload.csv",
+  "sha256": "7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137",
+  "target": "class",
+  "positive_label": "1",
+  "rows_described": 416,
+  "rows": "development only"
+ },
+ "split": {
+  "seed": 20261130,
+  "n_dev": 416,
+  "n_test": 104,
+  "dev_fingerprint": "54ed5302ecfef0609f7cf05dbac40ba19d6c9b790aec3d3f10c1cc4f81ce2908",
+  "test_fingerprint": "f5f08c6995475b23a181f69e874ccd1b311b73a4728ea28224cabdd92ac00d2e",
+  "group_duplicates": true,
+  "split_file": "split_seed20261130.json"
+ },
+ "method": {
+  "proportion": "unweighted sample proportion",
+  "interval": "95% Wilson score",
+  "min_cell": 10,
+  "bmi_bands": [
+   "<18.5",
+   "18.5-<25",
+   "25-<30",
+   ">=30"
+  ],
+  "age_bands": [
+   "<30",
+   "30-39",
+   "40-49",
+   "50-59",
+   "60+"
+  ]
+ },
+ "tables": {
+  "overall": {
+   "band": "all",
+   "n": 416,
+   "positives": 256,
+   "proportion": 0.6153846153846154,
+   "lo": 0.5677805731649245,
+   "hi": 0.6608771689019438
+  },
+  "by_age": [
+   {
+    "band": "<30",
+    "n": 19,
+    "positives": 8,
+    "proportion": 0.42105263157894735,
+    "lo": 0.23141891282454238,
+    "hi": 0.6372409646574496
+   },
+   {
+    "band": "30-39",
+    "n": 83,
+    "positives": 56,
+    "proportion": 0.6746987951807228,
+    "lo": 0.5681352168462454,
+    "hi": 0.7658066629174022
+   },
+   {
+    "band": "40-49",
+    "n": 129,
+    "positives": 74,
+    "proportion": 0.5736434108527132,
+    "lo": 0.48738825942367625,
+    "hi": 0.6556393779470162
+   },
+   {
+    "band": "50-59",
+    "n": 105,
+    "positives": 65,
+    "proportion": 0.6190476190476191,
+    "lo": 0.5235170112840923,
+    "hi": 0.7061748751613577
+   },
+   {
+    "band": "60+",
+    "n": 80,
+    "positives": 53,
+    "proportion": 0.6625,
+    "lo": 0.5535652339817697,
+    "hi": 0.756543873919184
+   }
+  ],
+  "by_obesity_symptom": [
+   {
+    "band": "no",
+    "n": 338,
+    "positives": 200,
+    "proportion": 0.591715976331361,
+    "lo": 0.5385708213265527,
+    "hi": 0.6427998064898962
+   },
+   {
+    "band": "yes",
+    "n": 78,
+    "positives": 56,
+    "proportion": 0.717948717948718,
+    "lo": 0.6096907122939889,
+    "hi": 0.8057466527032598
+   }
+  ],
+  "age_by_outcome": {
+   "negative": {
+    "n": 160,
+    "mean": 47.875,
+    "sd": 11.771274063658574,
+    "median": 46.0,
+    "q1": 40.0,
+    "q3": 57.0
+   },
+   "positive": {
+    "n": 256,
+    "mean": 49.265625,
+    "sd": 12.184518866167839,
+    "median": 48.0,
+    "q1": 39.75,
+    "q3": 57.25
+   }
+  }
+ }
+}

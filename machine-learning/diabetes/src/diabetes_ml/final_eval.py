@@ -100,14 +100,17 @@ def record_path(out_dir: Path, dataset_id: str, seed: int = SPLIT_SEED) -> Path:
 
 
 def git_state(root: Path = ML_ROOT) -> dict:
-    """Commit and dirty flag; new untracked package code counts as dirty."""
+    """Commit and dirty flag; new untracked package code (``root/src``) counts as dirty.
+
+    ``root`` is the diabetes package directory (``ML_ROOT``).
+    """
     def run(*args):
         try:
             return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
         except (OSError, subprocess.CalledProcessError):
             return None
     tracked = run("status", "--porcelain", "--untracked-files=no")
-    new_code = run("status", "--porcelain", "--untracked-files=all", "--", str(root / "diabetes" / "src"))
+    new_code = run("status", "--porcelain", "--untracked-files=all", "--", str(root / "src"))
     dirty = None if tracked is None or new_code is None else bool(tracked or new_code)
     return {"commit": run("rev-parse", "HEAD"), "dirty": dirty}
 
