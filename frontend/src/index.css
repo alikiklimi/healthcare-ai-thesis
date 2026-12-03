@@ -72,7 +72,8 @@ select {
   cursor: pointer;
 }
 
-:focus-visible {
+/* Headings that only receive focus after a page change (tabindex -1) are not controls: no ring. */
+:focus-visible:not([tabindex='-1']) {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }

@@ -165,6 +165,15 @@ test.describe('pages and navigation', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Dermatology' })).toBeVisible()
   })
 
+  test('the heading that receives focus after a page change shows no focus box', async ({ page }) => {
+    await openApp(page)
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Diabetes' }).focus()
+    await page.keyboard.press('Enter') // keyboard use makes the browser show focus rings
+    const heading = page.getByRole('heading', { level: 1, name: 'Diabetes' })
+    await expect(heading).toBeFocused()
+    await expect(heading).toHaveCSS('outline-style', 'none')
+  })
+
   test('an unknown address shows the not-found page', async ({ page }) => {
     await page.goto('/#/nowhere')
     await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()

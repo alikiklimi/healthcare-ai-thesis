@@ -26,9 +26,11 @@ Hash URLs, so every page works on GitHub Pages and can be linked: `#/` (home), `
 
 ## Fonts and layout
 
-- **Fonts are self-hosted.** Inter (text) and Source Serif 4 (headings) come from the `@fontsource-variable` npm packages (SIL Open Font License 1.1). They are bundled into `dist/`, with Greek subsets included. No request goes to a third-party font server, so visitors' IP addresses are not sent elsewhere. An e2e test checks that every request stays on the site.
+- **Fonts are self-hosted.** Geologica (headings; the chunky highlighter words use weight 900 and its `CRSV`/`SHRP` axes), Commissioner (text) and Fira Code (labels, menu) come from the `@fontsource-variable` npm packages (SIL Open Font License 1.1). They are bundled into `dist/`, with Greek subsets included. No request goes to a third-party font server, so visitors' IP addresses are not sent elsewhere. An e2e test checks that every request stays on the site.
+- **Look:** grid-paper background, dark plum ink and colour-coded topics (diabetes green, dermatology salmon, analytics blue). Text on coloured blocks is always the dark ink. Tokens live in `src/index.css`.
+- **Motion** uses the [Motion](https://motion.dev) library (MIT) through `LazyMotion` + `m.*` (`src/motion/`): `Reveal` (fade and rise on first view, with a 1.5 s fallback), `CountUp`, `Highlight`, the sliding menu indicator, page cross-fades and the home product-card scene. With the system's *reduce motion* setting, everything appears at once (own `usePrefersReducedMotion` hook; an e2e test checks it).
 - **Phones:** every page fits 360 px without sideways scrolling, and an e2e test checks this in both languages. Wide tables scroll inside their own box (`components/TableScroll.tsx`). The box is focusable, so the arrow keys scroll it, and it shows a "scroll sideways" hint on small screens.
-- **Dark mode** follows the system. `color-scheme: light dark` makes native controls (inputs, scrollbars) match.
+- **Light and dark mode.** The theme follows the system until the visitor uses the sun/moon button in the header; the choice is remembered (`localStorage`). An inline script in `index.html` sets the theme before the page draws, so there is no flash. Dark mode is its own palette, not an inversion. axe scans run in both themes.
 
 ## Languages (English / Greek)
 
