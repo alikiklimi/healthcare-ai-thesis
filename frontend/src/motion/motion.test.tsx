@@ -49,6 +49,17 @@ describe('Reveal', () => {
 })
 
 describe('Highlight', () => {
+  it('waits to wipe in until the word is in view', () => {
+    vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} takeRecords() { return [] } })
+    const { container } = render(<Highlight color="yellow">read</Highlight>)
+    expect(container.querySelector('[data-highlight-block]')).not.toHaveAttribute('data-started')
+  })
+
+  it('starts the wipe once the word is in view', () => {
+    const { container } = render(<Highlight color="yellow">read</Highlight>)
+    expect(container.querySelector('[data-highlight-block]')).toHaveAttribute('data-started')
+  })
+
   it('sets the word in the chunky style on a topic colour', () => {
     render(<MotionRoot><p>Can AI <Highlight color="yellow">read</Highlight> health data?</p></MotionRoot>)
     const word = screen.getByText('read')

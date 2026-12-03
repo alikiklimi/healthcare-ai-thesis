@@ -95,7 +95,7 @@ The whole page is a Greek **draft**, written from the repository's records (`DEC
 | out-of-fold scores | βαθμολογίες εκτός fold | draft |
 | paired comparisons | ζευγαρωτές συγκρίσεις | draft |
 | calibrated probabilities | βαθμονομημένες πιθανότητες | draft |
-| AI-assistance disclosure ("How it was built") | «Πώς κατασκευάστηκε» | **wording must match the university's AI policy** |
+| AI-assistance disclosure ("How it was built") | «Πώς κατασκευάστηκε» | removed from the website by Alice (2026-12-03); the disclosure belongs in the dissertation |
 
 ## Redesign (home)
 
@@ -130,6 +130,10 @@ The new home page copy. The headline is a question that the rest of the page ans
 | Drop an image here, or choose a file | Αφήστε μια εικόνα εδώ ή επιλέξτε αρχείο | draft |
 | Totals and forecast checks | Σύνολα και έλεγχοι πρόβλεψης | draft |
 | Bands as a table (was "Show as table") | Ζώνες ως πίνακας | draft |
+
+## Redesign (About & polish)
+
+No new strings. The About method steps reuse the home words (χωρίζουμε / συγκρίνουμε / ελέγχουμε). The "How it was built" / «Πώς κατασκευάστηκε» text was removed from the page.
 
 ## Formats
 

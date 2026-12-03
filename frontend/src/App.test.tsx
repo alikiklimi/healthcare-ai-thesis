@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { en } from './i18n/en'
 import type { ApiInfo } from './lib/types'
 
 const info: ApiInfo = {
@@ -34,6 +35,12 @@ describe('App homepage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Μπορεί η τεχνητή νοημοσύνη να διαβάσει δεδομένα υγείας;' })).toBeInTheDocument()
     expect(screen.getAllByText('10.015').length).toBeGreaterThan(0)
     expect(screen.getByText('ΔΜΣ 28,5')).toBeInTheDocument()
+  })
+
+  it('draws the home card bar as a striped illustration, unlike a real score', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    const { container } = render(<App />)
+    expect(container.querySelector('[data-card-bar]')).toHaveAttribute('data-illustration')
   })
 
   it('offers the two main actions', async () => {
@@ -139,11 +146,11 @@ describe('pages and navigation', () => {
     ['#/dermatology', 'Dermatology', 'dermatology-demo-title'],
     ['#/analytics', 'Analytics', 'analytics-title'],
     ['#/about', 'About & method', 'about-method'],
-  ])('opens %s directly, with its own title and content', (hash, name, sectionId) => {
+  ])('opens %s directly, with its own title and content', async (hash, name, sectionId) => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     window.location.hash = hash
     const { container } = render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument()
     expect(container.querySelector(`#${sectionId}`)).not.toBeNull()
     expect(document.title).toBe(`${name} · Αλικάντζαρος`)
     expect(screen.getByRole('link', { name, current: 'page' })).toBeInTheDocument()
@@ -163,26 +170,42 @@ describe('pages and navigation', () => {
     expect(within(menu).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
   })
 
-  it('does not move focus on first load, even under StrictMode', () => {
+  it('does not move focus on first load, even under StrictMode', async () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     window.location.hash = '#/diabetes'
     render(<StrictMode><App /></StrictMode>)
-    expect(screen.getByRole('heading', { level: 1, name: 'Diabetes' })).not.toHaveFocus()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Diabetes' })).not.toHaveFocus()
     expect(document.body).toHaveFocus()
   })
 
-  it('about page states the limits, the data and the AI-assistance disclosure in both languages', async () => {
+  it('about page states the limits and the data in both languages, without a "How it was built" section', async () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     window.location.hash = '#/about'
     render(<App />)
-    expect(screen.getByRole('heading', { level: 2, name: 'Limits' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Limits' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Datasets used by the prototype' })).toHaveTextContent('253,680 rows')
-    expect(screen.getByText(/assisted by an AI coding assistant/)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'How it was built' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/AI coding assistant/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /How to reproduce/ })).toHaveAttribute('href', expect.stringContaining('REPRODUCE.md'))
     await userEvent.click(screen.getByRole('button', { name: /Ελληνικά/ }))
     expect(screen.getByRole('heading', { level: 1, name: 'Σχετικά & μέθοδος' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Σύνολα δεδομένων που χρησιμοποιεί το πρωτότυπο' })).toHaveTextContent('253.680 γραμμές')
-    expect(screen.getByText(/βοηθού προγραμματισμού τεχνητής νοημοσύνης/)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Πώς κατασκευάστηκε' })).not.toBeInTheDocument()
+  })
+
+  it('about page uses the new layout with the same facts', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    window.location.hash = '#/about'
+    render(<App />)
+    expect((await screen.findByRole('heading', { level: 1, name: 'About & method' })).closest('.bg-topic-yellow')).not.toBeNull()
+    const method = screen.getByRole('region', { name: en.about.methodTitle })
+    for (const word of ['split', 'compare', 'check']) expect(within(method).getByText(word)).toBeInTheDocument()
+    const steps = within(method).getAllByRole('listitem')
+    expect(steps.map((li) => li.textContent)).toEqual(en.about.method.map((m, i) => `${i + 1}${m.title}${m.body}`))
+    const cards = screen.getByRole('list', { name: en.about.dataCaption })
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(5)
+    expect(within(cards).getAllByRole('listitem')[0]).toHaveTextContent(en.about.datasets.pima.name)
+    expect(within(cards).getAllByRole('listitem')[0]).toHaveTextContent('768')
   })
 
   it('shows a not-found page for an unknown address, in both languages', async () => {
@@ -200,15 +223,16 @@ describe('pages and navigation', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     window.location.hash = '#/analytics'
     render(<App />)
+    await screen.findByRole('heading', { level: 1, name: 'Analytics' })
     await userEvent.click(screen.getByRole('link', { name: 'Skip to main content' }))
     expect(document.getElementById('main')).toHaveFocus()
     expect(window.location.hash).toBe('#/analytics')
   })
 
-  it('gives inner pages a header in their topic colour', () => {
+  it('gives inner pages a header in their topic colour', async () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     window.location.hash = '#/diabetes'
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Diabetes' }).closest('.bg-topic-green')).not.toBeNull()
+    expect((await screen.findByRole('heading', { level: 1, name: 'Diabetes' })).closest('.bg-topic-green')).not.toBeNull()
   })
 })

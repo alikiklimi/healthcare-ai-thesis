@@ -174,6 +174,14 @@ test.describe('pages and navigation', () => {
     await expect(heading).toHaveCSS('outline-style', 'none')
   })
 
+  test('pages loaded on demand still receive focus after a page change', async ({ page }) => {
+    await openApp(page)
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Analytics' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { level: 1, name: 'Analytics' })).toBeFocused()
+    await expect(page).toHaveTitle(/ · Αλικάντζαρος$/)
+  })
+
   test('an unknown address shows the not-found page', async ({ page }) => {
     await page.goto('/#/nowhere')
     await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
@@ -245,6 +253,19 @@ test.describe('home page', () => {
       expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform)
       await expect(page.locator('[data-card-bar]')).toHaveCSS('transform', 'none')
     })
+  })
+})
+
+test.describe('about page', () => {
+  test('about: datasets are cards on phones and a table on wide screens', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await openApp(page, '/about')
+    const cards = page.getByRole('list', { name: 'Datasets used by the prototype' })
+    await expect(cards).toBeVisible()
+    await expect(page.locator('main table')).toBeHidden()
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(cards).toBeHidden()
+    await expect(page.locator('main table')).toBeVisible()
   })
 })
 

@@ -131,6 +131,24 @@ describe('DermatologyDemo', () => {
       expect(zone()).not.toHaveAttribute('data-dragging')
     })
 
+    it('keeps the highlight while the pointer crosses its own text', () => {
+      render(<DermatologyDemo />)
+      const text = screen.getByText('Drop an image here, or choose a file')
+      fireEvent.dragEnter(zone(), { dataTransfer: { files: [] } })
+      fireEvent.dragEnter(text, { dataTransfer: { files: [] } }) // pointer moves onto the zone's text
+      fireEvent.dragLeave(zone()) // …which leaves the zone element itself
+      expect(zone()).toHaveAttribute('data-dragging')
+      fireEvent.dragLeave(text) // pointer leaves the zone
+      expect(zone()).not.toHaveAttribute('data-dragging')
+    })
+
+    it('shows a disabled check button as clearly inactive, not faded', () => {
+      render(<DermatologyDemo />)
+      expect(submit()).toBeDisabled()
+      expect(submit().className).toContain('disabled:bg-sunken')
+      expect(submit().className).not.toContain('disabled:opacity-50')
+    })
+
     it('ignores drops in the static demo', () => {
       vi.stubEnv('VITE_DEMO_MODE', 'static')
       const fetchMock = vi.fn()

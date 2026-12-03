@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n/core'
+import { primaryPill } from './buttons'
 import { translateServer } from '../i18n/server'
 import { api } from '../lib/api'
 import { DEMO_DEFAULTS, type Field, FIELDS, validateField } from '../lib/diabetesForm'
@@ -89,7 +90,7 @@ export function DiabetesDemo() {
         <button
           type="submit"
           disabled={loading || !valid}
-          className="mt-6 rounded-full border-2 border-on-topic bg-topic-yellow px-6 py-2.5 font-medium text-on-topic shadow-[3px_3px_0_var(--color-on-topic)] transition-transform duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0.5 disabled:opacity-50 disabled:shadow-none"
+          className={`mt-6 ${primaryPill}`}
         >
           {loading ? d.running : d.run}
         </button>

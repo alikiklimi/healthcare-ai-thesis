@@ -22,7 +22,7 @@ In development, the Vite dev server proxies `/api` and `/health` to the FastAPI 
 
 ## Pages
 
-Hash URLs, so every page works on GitHub Pages and can be linked: `#/` (home), `#/diabetes`, `#/dermatology`, `#/analytics`, `#/about` (About & method: data, method, limits, reproducibility, AI-assistance disclosure). Unknown addresses show a not-found page. The router is `src/lib/router.ts` (no dependency); the pages are in `src/pages/`, and the layout with the menu is in `App.tsx`. To add a page, add its path to `ROUTES`, a menu item in `components/MainNav.tsx`, its `nav`/`pages` text in both dictionaries, and its case in `App.tsx`. Every page starts with an `h1` that has `id="page-title"` (focus moves there after navigation).
+Hash URLs, so every page works on GitHub Pages and can be linked: `#/` (home), `#/diabetes`, `#/dermatology`, `#/analytics`, `#/about` (About & method: data, method, limits, reproducibility, credits). Unknown addresses show a not-found page. The router is `src/lib/router.ts` (no dependency); the pages are in `src/pages/`, and the layout with the menu is in `App.tsx`. To add a page, add its path to `ROUTES`, a menu item in `components/MainNav.tsx`, its `nav`/`pages` text in both dictionaries, and its case in `App.tsx`. Every page starts with an `h1` that has `id="page-title"` (focus moves there after navigation).
 
 ## Fonts and layout
 
@@ -32,6 +32,8 @@ Hash URLs, so every page works on GitHub Pages and can be linked: `#/` (home), `
 - **Inner pages** open with a header block in their topic colour and something to try. Long tables, intervals and method notes sit in `components/Disclosure.tsx` ("Show details", starts closed; the button name says what is inside). Required caveats are never inside a disclosure.
 - **Upload** uses `components/DropZone.tsx`: the drop area is also the file input's label, so dropping and choosing a file share the same validation. A breathing border runs only while a file is held over it.
 - **Charts** draw in the first time they are visible (`charts/useChartEntrance.ts`: line, then area, then peak; dots and intervals grow). Under reduced motion they are drawn at once (`data-chart-drawn`, checked by e2e). Chart colours: `#257de0` light / `#338ced` dark, validated against the card surfaces.
+- **About & method** uses the same language: the six method steps sit under the home page's three words (split, compare, check), and the datasets are cards on phones and a table on wider screens.
+- **Loading:** the Diabetes, Analytics and About pages (which carry the committed records) and Motion's animation features load on demand, so the first download is smaller. Focus still moves to the new page's `h1` after a page change, even when the page arrives a moment later.
 - **Phones:** every page fits 360 px without sideways scrolling, and an e2e test checks this in both languages. Wide tables scroll inside their own box (`components/TableScroll.tsx`). The box is focusable, so the arrow keys scroll it, and it shows a "scroll sideways" hint on small screens.
 - **Light and dark mode.** The theme follows the system until the visitor uses the sun/moon button in the header; the choice is remembered (`localStorage`). An inline script in `index.html` sets the theme before the page draws, so there is no flash. Dark mode is its own palette, not an inversion. axe scans run in both themes.
 
