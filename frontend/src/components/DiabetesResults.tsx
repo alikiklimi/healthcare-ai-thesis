@@ -1,103 +1,103 @@
 import { useState } from 'react'
-import {
-  type DatasetResults,
-  diabetesResults,
-  directionLabel,
-  formatInterval,
-  MODEL_LABELS,
-  POLICY_LABELS,
-} from '../lib/diabetesResults'
+import { useI18n } from '../i18n/core'
+import { type DatasetResults, diabetesResults, direction } from '../lib/diabetesResults'
 
 function DatasetPanel({ d }: { d: DatasetResults }) {
+  const { t, fmt, tx } = useI18n()
+  const r = t.results
+  const model = (id: string) => r.models[id] ?? id
   return (
     <div role="tabpanel" id={`results-${d.id}`} aria-labelledby={`tab-${d.id}`} className="mt-6">
-      <p className="text-sm text-muted">{d.role}</p>
+      <p className="text-sm text-muted">{tx(d.role)}</p>
       {d.caveat && (
         <p className="mt-2 rounded-lg border border-warn-line bg-warn-bg px-3 py-2 text-sm text-warn-ink">
-          <strong className="font-semibold">Caveat:</strong> {d.caveat}
+          <strong className="font-semibold">{r.caveat}</strong> {tx(d.caveat)}
         </p>
       )}
       <p className="mt-3 text-sm">
-        Held-out test set: {d.test_rows.toLocaleString('en')} rows, evaluated once; positive share{' '}
-        {d.test_prevalence.toFixed(3)} (a model with no skill has PR-AUC ≈ {d.dummy_pr_auc.toFixed(3)}).
+        {r.heldOut(fmt.int(d.test_rows), fmt.num(d.test_prevalence), fmt.num(d.dummy_pr_auc))}
       </p>
 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left text-sm">
-          <caption className="sr-only">{d.title}: test performance by model, with 95% intervals</caption>
+          <caption className="sr-only">{r.tableCaption(tx(d.title))}</caption>
           <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
             <tr>
-              <th scope="col" className="py-2 pr-3">Model</th>
-              <th scope="col" className="py-2 pr-3">PR-AUC [95% CI]</th>
-              <th scope="col" className="py-2 pr-3">ROC-AUC [95% CI]</th>
-              <th scope="col" className="py-2">PR-AUC minus logistic regression</th>
+              <th scope="col" className="py-2 pr-3">{r.colModel}</th>
+              <th scope="col" className="py-2 pr-3">{r.colPrAuc}</th>
+              <th scope="col" className="py-2 pr-3">{r.colRocAuc}</th>
+              <th scope="col" className="py-2">{r.colDiff}</th>
             </tr>
           </thead>
           <tbody>
             {d.models.map((m) => (
               <tr key={m.model} className={`border-b border-line ${m.selected ? 'font-semibold' : ''}`}>
                 <th scope="row" className="py-2 pr-3 font-normal">
-                  <span className={m.selected ? 'font-semibold' : ''}>{MODEL_LABELS[m.model] ?? m.model}</span>
+                  <span className={m.selected ? 'font-semibold' : ''}>{model(m.model)}</span>
                   {m.selected && (
                     <span className="ml-2 rounded-full bg-sunken px-2 py-0.5 text-[11px] font-medium text-accent">
-                      selected by CV
+                      {r.selected}
                     </span>
                   )}
                 </th>
-                <td className="py-2 pr-3 tabular-nums">{formatInterval(m.pr_auc)}</td>
-                <td className="py-2 pr-3 tabular-nums">{formatInterval(m.roc_auc)}</td>
-                <td className="py-2 tabular-nums">{m.model === 'logreg' ? 'baseline' : formatInterval(m.pr_auc_vs_logreg, true)}</td>
+                <td className="py-2 pr-3 tabular-nums">{fmt.interval(m.pr_auc)}</td>
+                <td className="py-2 pr-3 tabular-nums">{fmt.interval(m.roc_auc)}</td>
+                <td className="py-2 tabular-nums">{m.model === 'logreg' ? r.baseline : fmt.interval(m.pr_auc_vs_logreg, true)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p className="mt-2 text-xs text-muted">
-        An interval for the difference that contains 0 means this test set does not distinguish the two models.
+        {r.diffNote}
       </p>
 
       <h3 className="mt-6 text-sm font-semibold">
-        Decision rules for the selected model ({MODEL_LABELS[d.selected] ?? d.selected})
+        {r.rulesTitle(model(d.selected))}
       </h3>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left text-sm">
-          <caption className="sr-only">Recall, specificity and precision of each decision rule on the test set</caption>
+          <caption className="sr-only">{r.rulesCaption}</caption>
           <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
             <tr>
-              <th scope="col" className="py-2 pr-3">Rule (threshold fixed before testing)</th>
-              <th scope="col" className="py-2 pr-3">Recall</th>
-              <th scope="col" className="py-2 pr-3">Specificity</th>
-              <th scope="col" className="py-2">Precision</th>
+              <th scope="col" className="py-2 pr-3">{r.colRule}</th>
+              <th scope="col" className="py-2 pr-3">{r.colRecall}</th>
+              <th scope="col" className="py-2 pr-3">{r.colSpecificity}</th>
+              <th scope="col" className="py-2">{r.colPrecision}</th>
             </tr>
           </thead>
           <tbody>
-            {d.thresholds.map((t) => (
-              <tr key={t.policy} className="border-b border-line">
-                <th scope="row" className="py-2 pr-3 font-normal">{POLICY_LABELS[t.policy] ?? t.policy}</th>
-                <td className="py-2 pr-3 tabular-nums">{formatInterval(t.recall)}</td>
-                <td className="py-2 pr-3 tabular-nums">{formatInterval(t.specificity)}</td>
-                <td className="py-2 tabular-nums">{formatInterval(t.precision)}</td>
+            {d.thresholds.map((p) => (
+              <tr key={p.policy} className="border-b border-line">
+                <th scope="row" className="py-2 pr-3 font-normal">{r.policies[p.policy] ?? p.policy}</th>
+                <td className="py-2 pr-3 tabular-nums">{fmt.interval(p.recall)}</td>
+                <td className="py-2 pr-3 tabular-nums">{fmt.interval(p.specificity)}</td>
+                <td className="py-2 tabular-nums">{fmt.interval(p.precision)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <h3 className="mt-6 text-sm font-semibold">What the selected model relies on most</h3>
+      <h3 className="mt-6 text-sm font-semibold">{r.featuresTitle}</h3>
       <p className="mt-1 text-xs text-muted">
-        SHAP-style explanations on development rows. They describe the model, not causes of diabetes.
+        {r.featuresNote}
       </p>
       <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
         {d.top_features.map((f) => (
           <li key={f.feature}>
             <span className="font-medium">{f.feature}</span>{' '}
-            <span className="text-muted">({directionLabel(f.direction)})</span>
+            <span className="text-muted">({r[direction(f.direction)]})</span>
           </li>
         ))}
       </ol>
-      {d.coding_note && <p className="mt-2 text-xs text-muted">Coding: {d.coding_note}</p>}
+      {d.coding_note && (
+        <p className="mt-2 text-xs text-muted">
+          {r.coding} {tx(d.coding_note)}
+        </p>
+      )}
       <p className="mt-4 text-xs text-muted">
-        Model card: <code className="rounded bg-sunken px-1 py-0.5 font-mono">{d.model_card}</code> · D5 record{' '}
+        {r.modelCard} <code className="rounded bg-sunken px-1 py-0.5 font-mono">{d.model_card}</code> · {r.d5Record}{' '}
         <code className="rounded bg-sunken px-1 py-0.5 font-mono">{d.records.d5}</code>
       </p>
     </div>
@@ -105,6 +105,7 @@ function DatasetPanel({ d }: { d: DatasetResults }) {
 }
 
 export function DiabetesResults({ data = diabetesResults }: { data?: typeof diabetesResults }) {
+  const { t, tx } = useI18n()
   const [active, setActive] = useState(data.datasets[0]?.id)
   const current = data.datasets.find((d) => d.id === active) ?? data.datasets[0]
 
@@ -123,14 +124,13 @@ export function DiabetesResults({ data = diabetesResults }: { data?: typeof diab
   return (
     <section className="mt-12 rounded-2xl border border-line p-6" aria-labelledby="diabetes-results-title">
       <h2 id="diabetes-results-title" className="text-2xl font-bold">
-        Diabetes results: final test (D5)
+        {t.results.title}
       </h2>
       <p className="mt-2 text-sm text-muted">
-        Each dataset is a different task with its own target and population, so scores must not be compared across
-        datasets. {data.status}
+        {t.results.intro} {tx(data.status)}
       </p>
 
-      <div role="tablist" aria-label="Dataset" className="mt-5 flex flex-wrap gap-2" onKeyDown={onTabKey}>
+      <div role="tablist" aria-label={t.results.datasetTabs} className="mt-5 flex flex-wrap gap-2" onKeyDown={onTabKey}>
         {data.datasets.map((d) => (
           <button
             key={d.id}
@@ -143,7 +143,7 @@ export function DiabetesResults({ data = diabetesResults }: { data?: typeof diab
             onClick={() => setActive(d.id)}
             className="rounded-full border border-line px-3 py-1.5 text-sm aria-selected:border-accent aria-selected:font-semibold aria-selected:text-accent"
           >
-            {d.title}
+            {tx(d.title)}
           </button>
         ))}
       </div>

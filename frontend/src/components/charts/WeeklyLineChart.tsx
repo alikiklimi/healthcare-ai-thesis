@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
-import { compact, formatDate, niceMax, type WeeklyPoint } from '../../lib/analytics'
+import { useI18n } from '../../i18n/core'
+import { niceMax, type WeeklyPoint } from '../../lib/analytics'
 
 const W = 480
 const H = 210
@@ -13,6 +14,8 @@ const t = (iso: string) => Date.parse(`${iso}T00:00:00Z`)
  */
 export function WeeklyLineChart({ title, points, summary }: { title: string; points: WeeklyPoint[]; summary: string }) {
   const [active, setActive] = useState<number | null>(null)
+  const { t: msg, fmt } = useI18n()
+  const { compact } = fmt
   const titleId = useId()
   const descId = useId()
   if (points.length < 2) return null
@@ -47,7 +50,7 @@ export function WeeklyLineChart({ title, points, summary }: { title: string; poi
         {title}
       </figcaption>
       <p id={descId} className="sr-only">
-        {summary} Use the left and right arrow keys to read individual weeks.
+        {summary} {msg.analytics.chartKeys}
       </p>
       <svg
         viewBox={`0 0 ${W} ${H}`}
@@ -104,7 +107,7 @@ export function WeeklyLineChart({ title, points, summary }: { title: string; poi
           textAnchor={peakRight ? 'end' : 'start'}
           className="fill-ink text-[11px] font-medium"
         >
-          Peak {compact(points[peak].cases)}
+          {msg.analytics.peak(compact(points[peak].cases))}
         </text>
         {a && (
           <g pointerEvents="none">
@@ -114,7 +117,7 @@ export function WeeklyLineChart({ title, points, summary }: { title: string; poi
         )}
       </svg>
       <div aria-live="polite" className="sr-only">
-        {a ? `Week ending ${formatDate(a.week)}: about ${a.cases.toLocaleString('en')} reported cases` : ''}
+        {a ? msg.analytics.weekReadout(fmt.date(a.week), fmt.int(a.cases)) : ''}
       </div>
       {a && (
         <div
@@ -122,8 +125,8 @@ export function WeeklyLineChart({ title, points, summary }: { title: string; poi
           className="pointer-events-none absolute top-6 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs shadow-sm"
           style={sx(a.week) > W / 2 ? { right: `${((W - sx(a.week)) / W) * 100 + 2}%` } : { left: `${(sx(a.week) / W) * 100 + 2}%` }}
         >
-          <div className="font-semibold tabular-nums text-ink">≈ {a.cases.toLocaleString('en')}</div>
-          <div className="text-muted">week ending {formatDate(a.week)}</div>
+          <div className="font-semibold tabular-nums text-ink">≈ {fmt.int(a.cases)}</div>
+          <div className="text-muted">{msg.analytics.weekEnding(fmt.date(a.week))}</div>
         </div>
       )}
     </figure>

@@ -66,3 +66,13 @@ def test_committed_app_summary_matches_the_records():
     for d in committed["datasets"]:
         assert sum(m["selected"] for m in d["models"]) == 1
         assert "intercept" not in json.dumps(d) and "coef" not in json.dumps(d)  # no fitted parameters
+
+
+def test_app_text_is_bilingual():
+    """Every sentence the app shows exists in English and Greek; a missing Greek version fails."""
+    summary = export_app.summary(DEFAULT_RESULTS)
+    texts = [summary["status"]] + [d[k] for d in summary["datasets"] for k in ("title", "role", "caveat", "coding_note")]
+    for t in filter(None, texts):
+        assert set(t) == {"en", "el"} and t["en"] and t["el"] and t["en"] != t["el"]
+    with pytest.raises(export_app.ExportError, match="No Greek version"):
+        export_app.bilingual("A sentence nobody translated.")

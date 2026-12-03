@@ -1,24 +1,8 @@
 import { useState } from 'react'
-import {
-  analytics,
-  type AnalyticsData,
-  type Band,
-  compact,
-  FORECAST_MODEL_LABELS,
-  formatDate,
-  pct,
-  verdict,
-} from '../lib/analytics'
+import { useI18n } from '../i18n/core'
+import { analytics, type AnalyticsData, type Band, verdict } from '../lib/analytics'
 import { ShareDotChart } from './charts/ShareDotChart'
 import { WeeklyLineChart } from './charts/WeeklyLineChart'
-
-const VERDICT_TEXT = {
-  baseline: 'baseline',
-  identical: 'identical to naive',
-  better: 'better than naive',
-  worse: 'worse than naive',
-  'not distinguishable': 'not distinguishable',
-} as const
 
 function Choice<T extends { id: string; label: string }>({
   items,
@@ -49,23 +33,25 @@ function Choice<T extends { id: string; label: string }>({
 }
 
 function BandTable({ caption, bands }: { caption: string; bands: Band[] }) {
+  const { t, fmt } = useI18n()
+  const a = t.analytics
   return (
     <table className="mt-2 w-full text-left text-sm">
       <caption className="text-left text-xs text-muted">{caption}</caption>
       <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
         <tr>
-          <th scope="col" className="py-1.5 pr-3">Band</th>
-          <th scope="col" className="py-1.5 pr-3">Rows</th>
-          <th scope="col" className="py-1.5">Share labelled positive [95% CI]</th>
+          <th scope="col" className="py-1.5 pr-3">{a.colBand}</th>
+          <th scope="col" className="py-1.5 pr-3">{a.colRows}</th>
+          <th scope="col" className="py-1.5">{a.colShare}</th>
         </tr>
       </thead>
       <tbody>
         {bands.map((b) => (
           <tr key={b.band} className="border-b border-line">
             <th scope="row" className="py-1.5 pr-3 font-normal tabular-nums">{b.band}</th>
-            <td className="py-1.5 pr-3 tabular-nums">{b.suppressed ? 'fewer than the minimum' : b.n.toLocaleString('en')}</td>
+            <td className="py-1.5 pr-3 tabular-nums">{b.suppressed ? a.fewerThanMin : fmt.int(b.n)}</td>
             <td className="py-1.5 tabular-nums">
-              {b.suppressed ? 'suppressed' : `${pct(b.share)} [${pct(b.lo)}, ${pct(b.hi)}]`}
+              {b.suppressed ? a.suppressed : `${fmt.pct(b.share)} [${fmt.pct(b.lo)}, ${fmt.pct(b.hi)}]`}
             </td>
           </tr>
         ))}
@@ -75,26 +61,31 @@ function BandTable({ caption, bands }: { caption: string; bands: Band[] }) {
 }
 
 function CovidSection({ covid }: { covid: AnalyticsData['covid'] }) {
-  const [country, setCountry] = useState(covid.countries[0].code)
-  const selected = covid.countries.find((c) => c.code === country) ?? covid.countries[0]
+  const { t, fmt } = useI18n()
+  const a = t.analytics
+  const [code, setCode] = useState(covid.countries[0].code)
+  const selected = covid.countries.find((c) => c.code === code) ?? covid.countries[0]
+  const name = (c: { code: string; country: string }) => a.countries[c.code] ?? c.country
   const models = [...new Set(selected.forecast.map((r) => r.model))]
   const cell = (model: string, h: number) => selected.forecast.find((r) => r.model === model && r.h === h)
 
   return (
     <div className="mt-6">
-      <h3 className="text-lg font-semibold">COVID-19: weekly reported cases (WHO)</h3>
-      <p className="mt-1 text-sm text-muted">
-        Cases reported to WHO each week, which depend on testing and reporting policy; they are not infections. Each
-        panel has its own scale. Lines start at the first week that was forecast (after {covid.min_train_weeks} weeks of
-        history) and show counts rounded to 3 significant figures; totals and peaks below are exact.
-      </p>
+      <h3 className="text-lg font-semibold">{a.covidTitle}</h3>
+      <p className="mt-1 text-sm text-muted">{a.covidIntro(fmt.int(covid.min_train_weeks))}</p>
       <div className="mt-4 grid gap-6 sm:grid-cols-2">
         {covid.countries.map((c) => (
           <WeeklyLineChart
             key={c.code}
-            title={c.country}
+            title={name(c)}
             points={c.weekly_cases_approx}
-            summary={`Weekly reported COVID-19 cases in ${c.country}, ${formatDate(c.weekly_cases_approx[0].week)} to ${formatDate(c.end)}. Highest week: ${formatDate(c.peak_week)}, ${c.peak_cases.toLocaleString('en')} cases.`}
+            summary={a.chartSummary(
+              name(c),
+              fmt.date(c.weekly_cases_approx[0].week),
+              fmt.date(c.end),
+              fmt.date(c.peak_week),
+              fmt.int(c.peak_cases),
+            )}
           />
         ))}
       </div>
@@ -102,27 +93,29 @@ function CovidSection({ covid }: { covid: AnalyticsData['covid'] }) {
       <div className="mt-6 overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left text-sm">
           <caption className="text-left text-xs text-muted">
-            {formatDate(covid.window[0])} to {formatDate(covid.window[1])} (exact totals from the report)
+            {a.totalsCaption(fmt.date(covid.window[0]), fmt.date(covid.window[1]))}
           </caption>
           <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
             <tr>
-              <th scope="col" className="py-2 pr-3">Country</th>
-              <th scope="col" className="py-2 pr-3">Reported cases</th>
-              <th scope="col" className="py-2 pr-3">Reported deaths</th>
-              <th scope="col" className="py-2">Highest week</th>
+              <th scope="col" className="py-2 pr-3">{a.colCountry}</th>
+              <th scope="col" className="py-2 pr-3">{a.colCases}</th>
+              <th scope="col" className="py-2 pr-3">{a.colDeaths}</th>
+              <th scope="col" className="py-2">{a.colPeak}</th>
             </tr>
           </thead>
           <tbody>
             {covid.countries.map((c) => (
               <tr key={c.code} className="border-b border-line">
-                <th scope="row" className="py-2 pr-3 font-normal">{c.country}</th>
-                <td className="py-2 pr-3 tabular-nums">{c.total_cases.toLocaleString('en')}</td>
+                <th scope="row" className="py-2 pr-3 font-normal">{name(c)}</th>
+                <td className="py-2 pr-3 tabular-nums">{fmt.int(c.total_cases)}</td>
                 <td className="py-2 pr-3 tabular-nums">
-                  {c.total_deaths_reported.toLocaleString('en')}
-                  {c.deaths_missing_weeks > 0 && <span className="text-muted"> ({c.deaths_missing_weeks} weeks missing)</span>}
+                  {fmt.int(c.total_deaths_reported)}
+                  {c.deaths_missing_weeks > 0 && (
+                    <span className="text-muted"> {a.weeksMissing(fmt.int(c.deaths_missing_weeks))}</span>
+                  )}
                 </td>
                 <td className="py-2 tabular-nums">
-                  {formatDate(c.peak_week)} ({compact(c.peak_cases)})
+                  {fmt.date(c.peak_week)} ({fmt.compact(c.peak_cases)})
                 </td>
               </tr>
             ))}
@@ -130,32 +123,28 @@ function CovidSection({ covid }: { covid: AnalyticsData['covid'] }) {
         </table>
       </div>
 
-      <h4 className="mt-8 text-sm font-semibold">Can simple models forecast these counts better than “same as last week”?</h4>
-      <p className="mt-1 text-xs text-muted">
-        Rolling-origin evaluation on log(1 + cases). Δ = mean absolute error minus that of the naive forecast (negative
-        is better), with a 95% moving-block bootstrap interval. A model counts as better or worse only when the
-        interval excludes 0.
-      </p>
+      <h4 className="mt-8 text-sm font-semibold">{a.forecastTitle}</h4>
+      <p className="mt-1 text-xs text-muted">{a.forecastIntro}</p>
       <Choice
-        label="Country"
-        items={covid.countries.map((c) => ({ id: c.code, label: c.country }))}
+        label={a.countryGroup}
+        items={covid.countries.map((c) => ({ id: c.code, label: name(c) }))}
         active={selected.code}
-        onSelect={setCountry}
+        onSelect={setCode}
       />
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left text-sm">
-          <caption className="sr-only">Forecast errors relative to naive for {selected.country}</caption>
+          <caption className="sr-only">{a.forecastCaption(name(selected))}</caption>
           <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
             <tr>
-              <th scope="col" className="py-2 pr-3">Model</th>
-              <th scope="col" className="py-2 pr-3">1 week ahead: Δ [95% CI]</th>
-              <th scope="col" className="py-2">4 weeks ahead: Δ [95% CI]</th>
+              <th scope="col" className="py-2 pr-3">{a.colForecastModel}</th>
+              <th scope="col" className="py-2 pr-3">{a.colH1}</th>
+              <th scope="col" className="py-2">{a.colH4}</th>
             </tr>
           </thead>
           <tbody>
             {models.map((m) => (
               <tr key={m} className="border-b border-line">
-                <th scope="row" className="py-2 pr-3 font-normal">{FORECAST_MODEL_LABELS[m] ?? m}</th>
+                <th scope="row" className="py-2 pr-3 font-normal">{a.forecastModels[m] ?? m}</th>
                 {[1, 4].map((h) => {
                   const r = cell(m, h)
                   if (!r) return <td key={h}>—</td>
@@ -163,12 +152,11 @@ function CovidSection({ covid }: { covid: AnalyticsData['covid'] }) {
                   return (
                     <td key={h} className="py-2 pr-3 tabular-nums">
                       {v === 'baseline' || v === 'identical' ? (
-                        VERDICT_TEXT[v]
+                        a.verdicts[v]
                       ) : (
                         <>
-                          {r.diff_vs_naive! > 0 ? '+' : ''}
-                          {r.diff_vs_naive!.toFixed(3)} [{r.lo!.toFixed(3)}, {r.hi!.toFixed(3)}]{' '}
-                          <span className={v === 'better' ? 'font-semibold' : 'text-muted'}>· {VERDICT_TEXT[v]}</span>
+                          {fmt.interval({ point: r.diff_vs_naive!, lo: r.lo, hi: r.hi }, true)}{' '}
+                          <span className={v === 'better' ? 'font-semibold' : 'text-muted'}>· {a.verdicts[v]}</span>
                         </>
                       )}
                     </td>
@@ -179,52 +167,53 @@ function CovidSection({ covid }: { covid: AnalyticsData['covid'] }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-muted">
-        Data: {covid.citation} (file sha256 {covid.data_sha256}…, code {covid.code}).
-      </p>
+      <p className="mt-3 text-xs text-muted">{a.dataSource(covid.citation, covid.data_sha256, covid.code)}</p>
     </div>
   )
 }
 
 function AgeBmiSection({ datasets }: { datasets: AnalyticsData['age_bmi'] }) {
+  const { t, fmt, tx } = useI18n()
+  const a = t.analytics
   const [id, setId] = useState(datasets[0].id)
   const d = datasets.find((x) => x.id === id) ?? datasets[0]
-  const note = `Share of development rows labelled positive in each band; bands with fewer than ${d.min_cell} rows are suppressed. A description of this sample, not prevalence or anyone's risk.`
+  const note = a.ageBmiNote(fmt.int(d.min_cell))
   return (
     <div className="mt-12">
-      <h3 className="text-lg font-semibold">Diabetes datasets: share labelled positive by age and BMI</h3>
-      <p className="mt-1 text-sm text-muted">
-        Development rows only (the held-out test rows are never described). Datasets have different targets and samples,
-        so their shares are not comparable.
-      </p>
-      <Choice label="Dataset" items={datasets.map((x) => ({ id: x.id, label: x.title }))} active={d.id} onSelect={setId} />
-      <p className="mt-3 text-sm">
-        {d.rows.toLocaleString('en')} development rows; {pct(d.overall_share)} labelled positive overall.
-      </p>
+      <h3 className="text-lg font-semibold">{a.ageBmiTitle}</h3>
+      <p className="mt-1 text-sm text-muted">{a.ageBmiIntro}</p>
+      <Choice
+        label={a.datasetGroup}
+        items={datasets.map((x) => ({ id: x.id, label: tx(x.title) }))}
+        active={d.id}
+        onSelect={setId}
+      />
+      <p className="mt-3 text-sm">{a.ageBmiRows(fmt.int(d.rows), fmt.pct(d.overall_share))}</p>
       <div className="mt-4 grid gap-6 sm:grid-cols-2">
-        <ShareDotChart title="By age band" bands={d.by_age} overall={d.overall_share} note={note} />
+        <ShareDotChart title={a.byAge} bands={d.by_age} overall={d.overall_share} note={note} />
         {d.by_bmi ? (
-          <ShareDotChart title="By BMI band (kg/m²)" bands={d.by_bmi} overall={d.overall_share} note={note} />
+          <ShareDotChart title={a.byBmi} bands={d.by_bmi} overall={d.overall_share} note={note} />
         ) : (
-          <p className="text-sm text-muted">This dataset has no BMI variable.</p>
+          <p className="text-sm text-muted">{a.noBmi}</p>
         )}
       </div>
       <details className="mt-4 text-sm">
-        <summary className="cursor-pointer text-accent">Show as table</summary>
-        <BandTable caption="By age band" bands={d.by_age} />
-        {d.by_bmi && <BandTable caption="By BMI band" bands={d.by_bmi} />}
+        <summary className="cursor-pointer text-accent">{a.showTable}</summary>
+        <BandTable caption={a.byAge} bands={d.by_age} />
+        {d.by_bmi && <BandTable caption={a.byBmi} bands={d.by_bmi} />}
       </details>
     </div>
   )
 }
 
 export function AnalyticsPage({ data = analytics }: { data?: AnalyticsData }) {
+  const { t, tx } = useI18n()
   return (
     <section className="mt-12 rounded-2xl border border-line p-6" aria-labelledby="analytics-title">
       <h2 id="analytics-title" className="text-2xl font-bold">
-        Analytics (aggregates only)
+        {t.analytics.title}
       </h2>
-      <p className="mt-2 text-sm text-muted">{data.status}</p>
+      <p className="mt-2 text-sm text-muted">{tx(data.status)}</p>
       <CovidSection covid={data.covid} />
       <AgeBmiSection datasets={data.age_bmi} />
     </section>

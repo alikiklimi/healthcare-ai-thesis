@@ -1,6 +1,8 @@
 """W7 analytics export: built only from committed records."""
 import json
 
+import pytest
+
 from covid_ml import export_app
 
 
@@ -36,3 +38,11 @@ def test_three_significant_figures():
     assert export_app._sig3(6884) == 6880
     assert export_app._sig3(12.6) == 13
     assert export_app._sig3(0) == 0
+
+
+def test_app_text_is_bilingual():
+    data = export_app.build()
+    for t in [data["status"]] + [d["title"] for d in data["age_bmi"]]:
+        assert set(t) == {"en", "el"} and t["en"] != t["el"] and t["el"]
+    with pytest.raises(ValueError, match="No Greek version"):
+        export_app.bilingual("Untranslated")

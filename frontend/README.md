@@ -20,6 +20,20 @@ In development, the Vite dev server proxies `/api` and `/health` to the FastAPI 
 | `npm run build` | Type-check and production build to `dist/` |
 | `npm run e2e` | End-to-end tests (Playwright + axe) against the real backend |
 
+## Languages (English / Greek)
+
+All text on screen comes from `src/i18n/en.ts` (the source of truth) and `src/i18n/el.ts` (same keys; TypeScript fails if one is missing). Read it with `const { t, fmt, tx } = useI18n()`:
+- `t` is the active dictionary.
+- `fmt` holds the language-aware number, percentage, date and interval formats (Greek uses `0,732` and `3 Δεκ 2026`).
+- `tx` picks a language from generated `{ "en": …, "el": … }` text.
+
+The app opens in the saved choice, otherwise in Greek for Greek browsers, otherwise in English. The ΕΛ/EN switch sets `<html lang>`.
+
+- **Server messages** arrive in English and are mapped in `src/i18n/server.ts`. A test reads the backend source and fails if a message has no Greek version.
+- **Generated JSON** (`src/results/*.json`) carries both languages. Its Greek text lives in the generators (`export_app.EL`).
+- **Review:** Greek text stays a draft until Alice reviews it in `docs/TRANSLATION_REVIEW.md`.
+- **Adding text:** add it to `en.ts` and `el.ts`. `src/i18n/i18n.test.ts` fails on missing, empty or untranslated Greek text, and `App.test.tsx` fails on English sentences left on the Greek page.
+
 ## End-to-end tests (WP10)
 
 `e2e/` drives the real app (Vite dev server, port 5174) against the real FastAPI backend (port 8765) in headless Chromium.

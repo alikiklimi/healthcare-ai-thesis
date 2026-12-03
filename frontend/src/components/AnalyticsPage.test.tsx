@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { analytics, compact, type ForecastRow, verdict } from '../lib/analytics'
+import { formatters } from '../i18n/core'
+import { analytics, type ForecastRow, verdict } from '../lib/analytics'
+
+const { compact } = formatters('en')
 import { AnalyticsPage } from './AnalyticsPage'
 
 const row = (diff: number | null, lo: number | null, hi: number | null): ForecastRow => ({
@@ -65,7 +68,7 @@ describe('AnalyticsPage', () => {
     render(<AnalyticsPage />)
     const group = screen.getByRole('group', { name: 'Dataset' })
     for (const d of analytics.age_bmi) {
-      await userEvent.click(within(group).getByRole('button', { name: d.title }))
+      await userEvent.click(within(group).getByRole('button', { name: d.title.en }))
       expect(screen.getByText(new RegExp(`${d.rows.toLocaleString('en')} development rows`))).toBeInTheDocument()
       const suppressed = [...d.by_age, ...(d.by_bmi ?? [])].filter((b) => b.suppressed)
       for (const b of suppressed) expect(screen.getAllByLabelText(new RegExp(`^${b.band}: suppressed`)).length).toBeGreaterThan(0)
