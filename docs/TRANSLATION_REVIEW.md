@@ -120,6 +120,17 @@ The new home page copy. The headline is a question that the rest of the page ans
 | What you can try / Try it / Upload / See | Τι μπορείτε να δοκιμάσετε / Δοκιμάστε / Ανεβάστε / Δείτε | draft |
 | Dark mode (theme button) | Σκούρο θέμα | draft |
 
+## Redesign (inner pages)
+
+| English | Greek draft | Status |
+|---|---|---|
+| Show details / Hide details | Περισσότερα / Λιγότερα | draft |
+| Selected model: … · PR-AUC … (no-skill …) | Επιλεγμένο μοντέλο: … · PR-AUC … (χωρίς ικανότητα …) | draft — "no-skill" is the PR-AUC of a model that guesses |
+| Test results, decision rules and explanations | Αποτελέσματα ελέγχου, κανόνες απόφασης και επεξηγήσεις | draft |
+| Drop an image here, or choose a file | Αφήστε μια εικόνα εδώ ή επιλέξτε αρχείο | draft |
+| Totals and forecast checks | Σύνολα και έλεγχοι πρόβλεψης | draft |
+| Bands as a table (was "Show as table") | Ζώνες ως πίνακας | draft |
+
 ## Formats
 
 In Greek, numbers use a decimal comma and a thousands dot (`0,732`, `253.680`, `34,8%`), dates use Greek month names (`3 Δεκ 2026`), and compact numbers use `χιλ.` and `εκ.` (`241 χιλ.`). In English, numbers stay `0.732`, `253,680` and `241K`.
