@@ -1,0 +1,9 @@
+[project]
+name = "thesis-report"
+version = "0.1.0"
+description = "WP11: reproducibility audit, re-run checks and dissertation tables/figures from committed records"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,101 @@
+{
+ "created_utc": "2026-12-03T15:40:58+00:00",
+ "code": "a42ffc49b63ef97b9bce6359383c3a749ecf0d79",
+ "python": "3.14.10",
+ "datasets": [
+  "pima",
+  "early_stage"
+ ],
+ "covid": true,
+ "checks": [
+  {
+   "check": "pima: frozen split",
+   "committed": "machine-learning/diabetes/results/pima/split_seed20261130.json",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": []
+  },
+  {
+   "check": "pima: development CV",
+   "committed": "machine-learning/diabetes/results/pima/pima-20261130T174204Z.json",
+   "committed_code": "24da7673b8",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": []
+  },
+  {
+   "check": "pima: D5 final test",
+   "committed": "machine-learning/diabetes/results/pima/final_test_seed20261130.json",
+   "committed_code": "8cef615f27",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": [],
+   "test_scores_identical": true
+  },
+  {
+   "check": "pima: descriptive (dev rows)",
+   "committed": "machine-learning/diabetes/results/pima/descriptive_dev_seed20261130.json",
+   "committed_code": "c60cfa191e",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": []
+  },
+  {
+   "check": "pima: SHAP (dev rows)",
+   "committed": "machine-learning/diabetes/results/pima/shap_dev_seed20261130.json",
+   "committed_code": "bf0176689a",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": []
+  },
+  {
+   "check": "early_stage: frozen split",
+   "committed": "machine-learning/diabetes/results/early_stage/split_seed20261130.json",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": []
+  },
+  {
+   "check": "early_stage: development CV",
+   "committed": "machine-learning/diabetes/results/early_stage/early_stage-20261130T174324Z.json",
+   "committed_code": "24da7673b8",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": []
+  },
+  {
+   "check": "early_stage: D5 final test",
+   "committed": "machine-learning/diabetes/results/early_stage/final_test_seed20261130.json",
+   "committed_code": "8cef615f27",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": [],
+   "test_scores_identical": true
+  },
+  {
+   "check": "early_stage: descriptive (dev rows)",
+   "committed": "machine-learning/diabetes/results/early_stage/descriptive_dev_seed20261130.json",
+   "committed_code": "c60cfa191e",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": []
+  },
+  {
+   "check": "early_stage: SHAP (dev rows)",
+   "committed": "machine-learning/diabetes/results/early_stage/shap_dev_seed20261130.json",
+   "committed_code": "bf0176689a",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": []
+  },
+  {
+   "check": "covid: WHO forecasting",
+   "committed": "machine-learning/covid/results/who_weekly/who_weekly_report.json",
+   "committed_code": "ea34c84390",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": [],
+   "forecasts_identical": true
+  }
+ ]
+}

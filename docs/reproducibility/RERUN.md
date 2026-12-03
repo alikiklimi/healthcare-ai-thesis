@@ -1,0 +1,21 @@
+# Re-execution checks (generated)
+
+Each section is one run of `python -m thesis_report.rerun`; the JSON next to this file has the details.
+
+## Re-run 2026-12-03 (code `a42ffc49b6`)
+
+Datasets: pima, early_stage; COVID: yes. Python 3.14.10. Numbers must match exactly; only run ids, timestamps, code commit and timings (fields ending in `seconds`) are ignored.
+
+| Check | Committed record (code) | Result |
+|---|---|---|
+| pima: frozen split | `split_seed20261130.json` (``) | identical |
+| pima: development CV | `pima-20261130T174204Z.json` (`24da7673b8`) | identical |
+| pima: D5 final test | `final_test_seed20261130.json` (`8cef615f27`) | identical |
+| pima: descriptive (dev rows) | `descriptive_dev_seed20261130.json` (`c60cfa191e`) | identical |
+| pima: SHAP (dev rows) | `shap_dev_seed20261130.json` (`bf0176689a`) | identical |
+| early_stage: frozen split | `split_seed20261130.json` (``) | identical |
+| early_stage: development CV | `early_stage-20261130T174324Z.json` (`24da7673b8`) | identical |
+| early_stage: D5 final test | `final_test_seed20261130.json` (`8cef615f27`) | identical |
+| early_stage: descriptive (dev rows) | `descriptive_dev_seed20261130.json` (`c60cfa191e`) | identical |
+| early_stage: SHAP (dev rows) | `shap_dev_seed20261130.json` (`bf0176689a`) | identical |
+| covid: WHO forecasting | `who_weekly_report.json` (`ea34c84390`) | identical |

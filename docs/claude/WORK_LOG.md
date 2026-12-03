@@ -481,3 +481,12 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 
 **Next:** milestone 2 (pages + navigation).
 
+## 2026-12-03 — WP11 (part A): reproducibility audit and re-execution check
+
+**Branch:** `feat/wp11-repro-audit`. Alice chose to re-run the small experiments now (CDC after the dermatology CV) and to add matplotlib figures in a follow-up PR.
+
+- **Audit** (`machine-learning/reporting`, `thesis_report.audit`, records only, standard library): 19 diabetes/COVID records checked for commit in merged history, clean tree, library versions, dataset checksum listed in the registry, frozen split fingerprints, and links (CV → D5 → SHAP → model card → app summary). All pass; no cross-record problems. Earlier CV records not used by D5 are labelled superseded. Known gap: the descriptive (age/BMI) records do not store library versions. Output `docs/reproducibility/AUDIT.md`, kept in sync by a test; new CI job `reporting` (full git history).
+- **Re-execution** (`thesis_report.rerun`, from clean commit `a42ffc4`, into a scratch folder only): Pima and Early Stage (frozen split, development CV, D5 including the per-row test-score file, descriptive, SHAP) and the COVID forecasting report and forecasts file. **11/11 identical**: every number equal; only run ids, timestamps, code commit and wall-clock timings differ. The D5 re-run repeated the frozen procedure for reproduction only; nothing was selected or changed. Record: `docs/reproducibility/rerun-20261203T154058Z.json`, summary `RERUN.md`.
+- **Guide:** `docs/reproducibility/REPRODUCE.md` (environment, data paths and SHA-256, commands in order, outputs).
+- **Remaining:** CDC re-run (~1 h) after the dermatology CV; dermatology audit/re-run after its final evaluation; tables and figures (part B).
+
