@@ -9,6 +9,23 @@ if (!window.matchMedia) {
        addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false }) as MediaQueryList
 }
 
+// jsdom has no IntersectionObserver (scroll-in animations); report every element as visible at once.
+class VisibleObserver {
+  private callback: IntersectionObserverCallback
+  constructor(callback: IntersectionObserverCallback) {
+    this.callback = callback
+  }
+  observe(target: Element) {
+    this.callback([{ isIntersecting: true, target, intersectionRatio: 1 } as IntersectionObserverEntry], this as never)
+  }
+  unobserve() {}
+  disconnect() {}
+  takeRecords() { return [] }
+}
+if (typeof window.IntersectionObserver === 'undefined') {
+  window.IntersectionObserver = VisibleObserver as unknown as typeof IntersectionObserver
+}
+
 // jsdom has no layout; page changes call scrollTo.
 window.scrollTo = () => {}
 
