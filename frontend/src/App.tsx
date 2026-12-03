@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, type MouseEvent } from 'react'
 import { LanguageSwitch } from './components/LanguageSwitch'
 import { MainNav } from './components/MainNav'
 import { StatusPill } from './components/StatusPill'
@@ -12,9 +12,13 @@ import { MotionRoot } from './motion/MotionRoot'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { ThemeToggle } from './components/ThemeToggle'
 import { href, useRoute, type Route } from './lib/router'
-import { AboutPage } from './pages/AboutPage'
 import { HomePage } from './pages/HomePage'
-import { AnalyticsRoute, DermatologyPage, DiabetesPage, NotFoundPage } from './pages/Pages'
+import { DermatologyPage, NotFoundPage } from './pages/Pages'
+
+// The pages that carry the committed result and analytics records load on demand.
+const DiabetesPage = lazy(() => import('./pages/DiabetesPage').then((mod) => ({ default: mod.DiabetesPage })))
+const AnalyticsRoute = lazy(() => import('./pages/AnalyticsRoute').then((mod) => ({ default: mod.AnalyticsRoute })))
+const AboutPage = lazy(() => import('./pages/AboutPage').then((mod) => ({ default: mod.AboutPage })))
 
 const TITLE_KEY = {
   '/': null,
@@ -44,7 +48,20 @@ function Shell() {
     if (shown.current === route) return
     shown.current = route
     window.scrollTo(0, 0)
-    document.getElementById('page-title')?.focus()
+    const focusTitle = () => {
+      const title = document.getElementById('page-title')
+      title?.focus()
+      return title !== null
+    }
+    if (focusTitle()) return
+    // A page loaded on demand is not there yet: focus its heading as soon as it appears.
+    const main = document.getElementById('main')
+    if (!main) return
+    const watcher = new MutationObserver(() => {
+      if (focusTitle()) watcher.disconnect()
+    })
+    watcher.observe(main, { childList: true, subtree: true })
+    return () => watcher.disconnect()
   }, [route])
 
   // The skip link must not change the hash: the hash is the page address.
@@ -83,12 +100,15 @@ function Shell() {
         {route !== '/' && <Notice className="mb-10" />}
         {/* A quick entrance for each page; focus still moves to the new h1 (effect above). */}
         <m.div key={route ?? 'not-found'} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
-          {route === '/' && <HomePage backend={backend} />}
-          {route === '/diabetes' && <DiabetesPage />}
-          {route === '/dermatology' && <DermatologyPage />}
-          {route === '/analytics' && <AnalyticsRoute />}
-          {route === '/about' && <AboutPage />}
-          {route === null && <NotFoundPage />}
+          {/* Fallback keeps the space so the footer does not jump while a page loads. */}
+          <Suspense fallback={<div className="min-h-[60vh]" />}>
+            {route === '/' && <HomePage backend={backend} />}
+            {route === '/diabetes' && <DiabetesPage />}
+            {route === '/dermatology' && <DermatologyPage />}
+            {route === '/analytics' && <AnalyticsRoute />}
+            {route === '/about' && <AboutPage />}
+            {route === null && <NotFoundPage />}
+          </Suspense>
         </m.div>
       </main>
 

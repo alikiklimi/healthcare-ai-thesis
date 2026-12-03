@@ -174,6 +174,14 @@ test.describe('pages and navigation', () => {
     await expect(heading).toHaveCSS('outline-style', 'none')
   })
 
+  test('pages loaded on demand still receive focus after a page change', async ({ page }) => {
+    await openApp(page)
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Analytics' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { level: 1, name: 'Analytics' })).toBeFocused()
+    await expect(page).toHaveTitle(/ · Αλικάντζαρος$/)
+  })
+
   test('an unknown address shows the not-found page', async ({ page }) => {
     await page.goto('/#/nowhere')
     await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
