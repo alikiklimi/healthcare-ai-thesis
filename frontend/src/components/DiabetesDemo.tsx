@@ -52,8 +52,8 @@ export function DiabetesDemo() {
   }
 
   return (
-    <section className="mt-12 rounded-2xl border border-line p-6" aria-labelledby="diabetes-demo-title">
-      <h2 id="diabetes-demo-title" className="mb-2 text-2xl font-bold">
+    <section className="mt-12 rounded-2xl border border-line bg-surface p-4 sm:p-6" aria-labelledby="diabetes-demo-title">
+      <h2 id="diabetes-demo-title" className="mb-2 font-display text-2xl font-semibold tracking-tight">
         {d.title}
       </h2>
 

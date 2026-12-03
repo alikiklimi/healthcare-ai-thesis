@@ -518,3 +518,28 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **API:** unchanged.
 
 **Next:** milestone 3 (visual polish, mobile layout, self-hosted fonts).
+
+## 2026-12-03 — Frontend milestone 3: visual polish, phone layout, self-hosted fonts
+
+**Branch:** `feat/visual-polish` (from `main` after PR #40).
+
+- **Fonts:**
+  - Removed the Google Fonts `@import`, which sent every visitor's IP address to Google.
+  - Inter and Source Serif 4 now come from `@fontsource-variable/inter@5.3.0` and `@fontsource-variable/source-serif-4@5.3.1`, pinned exactly (OFL-1.1, `npm audit`: 0 vulnerabilities). The build bundles them, Greek subsets included.
+- **Phone layout:** screenshots of every page at 360 px (EL) and 1280 px (EN) found three problems:
+  - The diabetes page was 499 px wide because of an unbroken model-card path. It now wraps with `break-all`.
+  - Wide tables were cut off. They now sit in `TableScroll`: a named, focusable scroll box with a bilingual "scroll sideways" hint on small screens. Interval values stay on one line.
+  - The menu's last item was cut off. Tighter spacing on phones makes all four items fit in Greek at 360 px.
+  - Section cards use smaller padding on phones.
+- **Polish:**
+  - Section headings use the serif display font, like page titles.
+  - Cards use the surface colour.
+  - The active menu item has an accent underline, not only a background.
+  - `color-scheme: light dark` (CSS and meta) and `theme-color` for both modes.
+- **Tests:**
+  - unit 80, all pass (one new dictionary key);
+  - e2e 40 (10 new): no request leaves the site; both fonts load, Greek included; every page at 360 px in EN and EL has no page-level sideways scroll and the whole menu visible; table boxes scroll with the keyboard;
+  - lint, typecheck and build pass. Screenshots re-checked, including dark mode.
+- **API:** unchanged.
+
+**Next:** milestone 4 (About & method page).

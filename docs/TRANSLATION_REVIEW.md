@@ -81,6 +81,7 @@ Variable names from the datasets (Glucose, GenHlth, BMI, …), metric names (PR-
 | Explore the research | Εξερευνήστε την έρευνα | draft |
 | Page not found / Go to the home page | Η σελίδα δεν βρέθηκε / Μετάβαση στην αρχική σελίδα | draft |
 | one-time final test (D5) | μοναδικός τελικός έλεγχος (D5) | draft |
+| Scroll sideways to see the whole table. | Σύρετε οριζόντια για να δείτε όλο τον πίνακα. | draft |
 
 ## Formats
 
