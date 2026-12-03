@@ -1,46 +1,86 @@
 @import 'tailwindcss';
 
-@theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+/* Themes: light is the default; dark applies with <html data-theme="dark"> (set before first paint
+   in index.html, then kept in sync by ThemeProvider). Text on topic colours is always dark ink. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-  --color-canvas: #fafaf9;
+@theme {
+  --font-sans: 'Commissioner Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Geologica Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Fira Code Variable', ui-monospace, monospace;
+
+  --color-canvas: #f6f7f2;
   --color-surface: #ffffff;
-  --color-sunken: #f5f5f4;
-  --color-ink: #1c1917;
-  --color-muted: #57534e;
-  --color-line: #e7e5e4;
-  --color-accent: #0f766e;
-  --color-warn-bg: #fffbeb;
-  --color-warn-line: #fde68a;
-  --color-warn-ink: #78350f;
-  /* Chart series colour (dataviz reference slot 1; validated vs #ffffff / #1c1917) */
+  --color-sunken: #efeee8;
+  --color-ink: #2b141a;
+  --color-muted: #6b5a5d;
+  --color-line: #e4e0da;
+  --color-accent: #0b6b3a;
+  --color-grid: rgba(43, 20, 26, 0.045);
+
+  /* Topic colours (same in both themes); text on them uses --color-on-topic. */
+  --color-topic-yellow: #f8de5a;
+  --color-topic-green: #3ccf7f;
+  --color-topic-salmon: #ffb39a;
+  --color-topic-blue: #a8d8f0;
+  --color-topic-pink: #ff8ccf;
+  --color-on-topic: #2b141a;
+
+  --color-warn-bg: #ffb39a;
+  --color-warn-line: #ffb39a;
+  --color-warn-ink: #2b141a;
+
+  /* Chart series colour (dataviz reference slot 1; validated per theme) */
   --color-series-1: #257de0;
   --color-danger: #b91c1c;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-canvas: #0c0a09;
-    --color-surface: #1c1917;
-    --color-sunken: #292524;
-    --color-ink: #fafaf9;
-    --color-muted: #a8a29e;
-    --color-line: #292524;
-    --color-accent: #5eead4;
-    --color-warn-bg: #2a1d05;
-    --color-warn-line: #713f12;
-    --color-warn-ink: #fde68a;
-    --color-series-1: #338ced;
-    --color-danger: #fca5a5;
-  }
+:root {
+  color-scheme: light;
 }
 
-/* Native controls (inputs, scrollbars) follow the light/dark theme. */
-:root {
-  color-scheme: light dark;
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #16110f;
+  --color-surface: #211a18;
+  --color-sunken: #2a2220;
+  --color-ink: #f5eee8;
+  --color-muted: #b8aaa4;
+  --color-line: #3a302d;
+  --color-accent: #3ccf7f;
+  --color-grid: rgba(245, 238, 232, 0.05);
+  --color-series-1: #338ced;
+  --color-danger: #fca5a5;
 }
 
 body {
-  @apply bg-canvas font-sans antialiased;
+  @apply bg-canvas font-sans text-ink antialiased;
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Everything clickable shows the hand cursor (Tailwind v4 no longer sets it on buttons). */
+a[href],
+button:not(:disabled),
+[role='tab'],
+summary,
+input[type='file'],
+label[for],
+select {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Chunky highlighter words: Geologica at full weight with its playful axes. */
+.chunky {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variation-settings: 'CRSV' 1, 'SHRP' 100;
+  letter-spacing: -0.02em;
 }

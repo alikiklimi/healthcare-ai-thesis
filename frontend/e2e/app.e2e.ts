@@ -94,8 +94,22 @@ test.describe('privacy and fonts', () => {
     const loaded = await page.evaluate<string[]>(
       `[...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replaceAll('"', ''))`,
     )
-    expect(loaded).toContain('Inter Variable')
-    expect(loaded).toContain('Source Serif 4 Variable')
+    for (const family of ['Geologica Variable', 'Commissioner Variable', 'Fira Code Variable']) expect(loaded).toContain(family)
+  })
+
+  test('everything clickable shows the hand cursor', async ({ page }) => {
+    const offenders: string[] = []
+    for (const path of PAGES) {
+      await openApp(page, path)
+      offenders.push(
+        ...(await page.evaluate<string[]>(
+          `[...document.querySelectorAll('a[href], button:not([disabled]), [role=tab], summary, input[type=file], label[for]')]
+             .filter((el) => getComputedStyle(el).cursor !== 'pointer')
+             .map((el) => el.outerHTML.slice(0, 80))`,
+        )),
+      )
+    }
+    expect(offenders).toEqual([])
   })
 })
 

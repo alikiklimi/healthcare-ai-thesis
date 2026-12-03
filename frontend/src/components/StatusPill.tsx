@@ -3,13 +3,13 @@ import { useI18n } from '../i18n/core'
 import { isStaticDemo } from '../lib/api'
 
 const DOTS = {
-  loading: 'bg-stone-400 animate-pulse',
+  loading: 'bg-stone-400 motion-safe:animate-pulse',
   online: 'bg-emerald-500',
   offline: 'bg-rose-500',
 } as const
 
 const pill =
-  'inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted'
+  'inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-mono text-xs text-muted'
 
 export function StatusPill({ state }: { state: BackendState }) {
   const { t } = useI18n()
