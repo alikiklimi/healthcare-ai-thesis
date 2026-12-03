@@ -7,7 +7,7 @@ import { ProductCard } from './ProductCard'
 export const STEPS_HEADING_ID = 'how-it-works-title'
 
 const pill =
-  'group inline-flex items-center gap-2 rounded-full border-2 border-on-topic px-5 py-2.5 font-medium transition-[transform,box-shadow] duration-150 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0.5'
+  'group inline-flex items-center gap-2 rounded-full border-2 px-5 py-2.5 font-medium transition-[transform,box-shadow] duration-150 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0.5'
 
 export function Hero() {
   const { t } = useI18n()
@@ -29,7 +29,7 @@ export function Hero() {
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted text-pretty">{h.lead}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href={href('/diabetes')} className={`${pill} bg-topic-yellow text-on-topic shadow-[3px_3px_0_var(--color-on-topic)] hover:shadow-[4px_5px_0_var(--color-on-topic)]`}>
+          <a href={href('/diabetes')} className={`${pill} border-on-topic bg-topic-yellow text-on-topic shadow-[3px_3px_0_var(--color-on-topic)] hover:shadow-[4px_5px_0_var(--color-on-topic)]`}>
             {h.tryModel}
             <span aria-hidden className="inline-block transition-transform duration-150 motion-safe:group-hover:translate-x-1">
               →

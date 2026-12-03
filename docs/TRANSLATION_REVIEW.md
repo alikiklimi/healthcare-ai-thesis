@@ -131,6 +131,10 @@ The new home page copy. The headline is a question that the rest of the page ans
 | Totals and forecast checks | Σύνολα και έλεγχοι πρόβλεψης | draft |
 | Bands as a table (was "Show as table") | Ζώνες ως πίνακας | draft |
 
+## Redesign (About & polish)
+
+No new strings. The About method steps reuse the home words (χωρίζουμε / συγκρίνουμε / ελέγχουμε). The "How it was built" / «Πώς κατασκευάστηκε» text was removed from the page.
+
 ## Formats
 
 In Greek, numbers use a decimal comma and a thousands dot (`0,732`, `253.680`, `34,8%`), dates use Greek month names (`3 Δεκ 2026`), and compact numbers use `χιλ.` and `εκ.` (`241 χιλ.`). In English, numbers stay `0.732`, `253,680` and `241K`.

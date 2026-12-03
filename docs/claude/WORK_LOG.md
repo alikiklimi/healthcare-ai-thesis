@@ -597,3 +597,16 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **API:** unchanged.
 
 **Next:** redesign PR 3 (About & method restyle, final motion and spacing pass).
+
+## 2026-12-03 — Frontend redesign PR 3: About & polish
+
+**Branch:** `feat/redesign-about` (from `main` after PR #44). Plan: `docs/superpowers/plans/2026-12-03-redesign-pr3-about-polish.md`.
+
+- **Alice's request:** the "How it was built" section (AI-assistance note) is removed from the public About page. The disclosure itself belongs in the dissertation, per university policy.
+- **About & method:** yellow header; the six method steps grouped under split (1) / compare (2–4) / check (5–6), numbers kept; datasets as cards on phones and a table on wide screens; same wording, the Pima note stays visible.
+- **Polish (minors deferred from PR 1–2):** no drop-zone flicker over its own text; "Show details" always controls an existing element; disabled main buttons are plainly grey (muted on sunken 5.57:1 light, 6.92:1 dark); the home card's bar is striped so it cannot be read as a real score; the headline highlighter starts when seen; the "How it works" button border is visible in dark mode.
+- **Smaller first load:** main JS **151.0 → 117.6 kB gzip** (data-heavy pages and Motion features load on demand).
+- **Tests:** unit 118 · e2e 59 (new: About cards/table by width; focus after a change to a page loaded on demand — fails if the focus retry is removed). typecheck, lint, build pass; `npm audit --omit=dev`: 0 vulnerabilities. Screenshots of all six pages at 360/1280 px, light/dark, EN/EL; no horizontal overflow.
+- **API:** unchanged.
+
+**Next:** the redesign is complete. Remaining project work: dermatology CV results, CDC re-run, WP11 part B.
