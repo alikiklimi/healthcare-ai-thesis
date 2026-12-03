@@ -45,7 +45,7 @@ describe('App homepage', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(info))))
     const { unmount } = render(<App />)
     const group = screen.getByRole('group', { name: 'Language' })
-    await userEvent.click(within(group).getByRole('button', { name: 'Ελληνικά' }))
+    await userEvent.click(within(group).getByRole('button', { name: /Ελληνικά/ }))
     expect(document.documentElement.lang).toBe('el')
     expect(screen.getByLabelText('Αποποίηση ευθύνης')).toHaveTextContent(/όχι για ιατρική χρήση/i)
     expect(await screen.findByText('Ταξινόμηση διαβήτη')).toBeInTheDocument()
@@ -55,7 +55,7 @@ describe('App homepage', () => {
     unmount()
     render(<App />) // a new visit keeps the saved choice
     expect(screen.getByRole('group', { name: 'Γλώσσα' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'English' }))
+    await userEvent.click(screen.getByRole('button', { name: /English/ }))
     expect(document.documentElement.lang).toBe('en')
     expect(screen.getByLabelText('Disclaimer')).toBeInTheDocument()
   })
@@ -85,6 +85,24 @@ describe('App homepage', () => {
 })
 
 describe('pages and navigation', () => {
+  it('the compact language switch keeps its visible text in the accessible name (WCAG 2.5.3)', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    render(<App />)
+    const greek = screen.getByRole('button', { name: /Ελληνικά/ })
+    expect(greek).toHaveTextContent(/^ΕΛ/)
+    expect(greek).toHaveAccessibleName(expect.stringContaining('ΕΛ'))
+    expect(screen.getByRole('button', { name: /English/ })).toHaveAccessibleName(expect.stringContaining('EN'))
+  })
+
+  it('marks the current page in the menu with a sliding indicator', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    window.location.hash = '#/analytics'
+    render(<App />)
+    const current = within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { current: 'page' })
+    expect(current).toHaveTextContent('Analytics')
+    expect(current.querySelector('[data-nav-indicator]')).not.toBeNull()
+  })
+
   it.each([
     ['#/diabetes', 'Diabetes', 'diabetes-demo-title'],
     ['#/dermatology', 'Dermatology', 'dermatology-demo-title'],
@@ -130,7 +148,7 @@ describe('pages and navigation', () => {
     expect(screen.getByRole('region', { name: 'Datasets used by the prototype' })).toHaveTextContent('253,680 rows')
     expect(screen.getByText(/assisted by an AI coding assistant/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /How to reproduce/ })).toHaveAttribute('href', expect.stringContaining('REPRODUCE.md'))
-    await userEvent.click(screen.getByRole('button', { name: 'Ελληνικά' }))
+    await userEvent.click(screen.getByRole('button', { name: /Ελληνικά/ }))
     expect(screen.getByRole('heading', { level: 1, name: 'Σχετικά & μέθοδος' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Σύνολα δεδομένων που χρησιμοποιεί το πρωτότυπο' })).toHaveTextContent('253.680 γραμμές')
     expect(screen.getByText(/βοηθού προγραμματισμού τεχνητής νοημοσύνης/)).toBeInTheDocument()
@@ -142,7 +160,7 @@ describe('pages and navigation', () => {
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
     expect(document.title).toBe('Page not found · Αλικάντζαρος')
-    await userEvent.click(screen.getByRole('button', { name: 'Ελληνικά' }))
+    await userEvent.click(screen.getByRole('button', { name: /Ελληνικά/ }))
     expect(screen.getByRole('heading', { level: 1, name: 'Η σελίδα δεν βρέθηκε' })).toBeInTheDocument()
     expect(document.title).toBe('Η σελίδα δεν βρέθηκε · Αλικάντζαρος')
   })

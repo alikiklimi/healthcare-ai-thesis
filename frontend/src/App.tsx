@@ -5,6 +5,9 @@ import { StatusPill } from './components/StatusPill'
 import { useBackendInfo } from './hooks/useBackendInfo'
 import { useI18n } from './i18n/core'
 import { I18nProvider } from './i18n/I18nProvider'
+import { m } from 'motion/react'
+import { Logo } from './components/Logo'
+import { Notice } from './components/Notice'
 import { MotionRoot } from './motion/MotionRoot'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { ThemeToggle } from './components/ThemeToggle'
@@ -59,39 +62,40 @@ function Shell() {
       >
         {t.skipLink}
       </a>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-4 sm:px-6">
-          <a href={href('/')} className="font-display text-lg font-semibold tracking-tight">
-            Αλικάντζαρος
+      <header className="border-b border-line bg-canvas/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 sm:px-6">
+          <a href={href('/')} className="flex items-center gap-2">
+            <Logo />
+            <span className="chunky text-xl lowercase">Αλικάντζαρος</span>
           </a>
-          <div className="flex items-center gap-3">
-            <StatusPill state={backend} />
+          <div className="order-last w-full md:order-none md:w-auto">
+            <MainNav current={route} />
+          </div>
+          <div className="ml-auto flex items-center gap-3">
             <LanguageSwitch />
             <ThemeToggle />
-          </div>
-          <div className="w-full">
-            <MainNav current={route} />
           </div>
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 focus:outline-none sm:px-6 sm:py-16">
-        <aside
-          aria-label={t.disclaimerLabel}
-          className="mb-10 max-w-2xl rounded-xl border border-warn-line bg-warn-bg px-4 py-3 text-sm text-warn-ink"
-        >
-          <strong className="font-semibold">{t.disclaimerLead}</strong> {t.disclaimer}
-        </aside>
-        {route === '/' && <HomePage backend={backend} />}
-        {route === '/diabetes' && <DiabetesPage />}
-        {route === '/dermatology' && <DermatologyPage />}
-        {route === '/analytics' && <AnalyticsRoute />}
-        {route === '/about' && <AboutPage />}
-        {route === null && <NotFoundPage />}
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 focus:outline-none sm:px-6 sm:py-14">
+        <Notice className="mb-10" />
+        {/* A quick entrance for each page; focus still moves to the new h1 (effect above). */}
+        <m.div key={route ?? 'not-found'} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
+          {route === '/' && <HomePage backend={backend} />}
+          {route === '/diabetes' && <DiabetesPage />}
+          {route === '/dermatology' && <DermatologyPage />}
+          {route === '/analytics' && <AnalyticsRoute />}
+          {route === '/about' && <AboutPage />}
+          {route === null && <NotFoundPage />}
+        </m.div>
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto max-w-5xl px-4 py-6 text-xs text-muted sm:px-6">{t.footer}</div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:px-6">
+          <span>{t.footer}</span>
+          <StatusPill state={backend} />
+        </div>
       </footer>
     </div>
   )

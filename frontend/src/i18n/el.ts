@@ -6,6 +6,7 @@ import type { Messages } from './en'
  */
 export const el: Messages = {
   langName: 'Ελληνικά',
+  langShort: 'ΕΛ',
   switchLabel: 'Γλώσσα',
   skipLink: 'Μετάβαση στο κύριο περιεχόμενο',
   theme: { dark: 'Σκούρο θέμα' },

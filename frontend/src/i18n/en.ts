@@ -5,6 +5,7 @@
  */
 export const en = {
   langName: 'English',
+  langShort: 'EN',
   switchLabel: 'Language',
   skipLink: 'Skip to main content',
   theme: { dark: 'Dark mode' },

@@ -117,7 +117,7 @@ test.describe('privacy and fonts', () => {
 
   test('uses the self-hosted fonts, Greek included', async ({ page }) => {
     await openApp(page)
-    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'Ελληνικά' }).click()
+    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: /Ελληνικά/ }).click()
     await page.evaluate('document.fonts.ready')
     const loaded = await page.evaluate<string[]>(
       `[...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replaceAll('"', ''))`,
@@ -318,7 +318,7 @@ test.describe('Greek (browser set to Greek)', () => {
     })
     await derm.getByRole('button', { name: 'Έλεγχος εικόνας' }).click()
     await expect(derm.getByRole('alert')).toHaveText('Το αρχείο δεν μπόρεσε να διαβαστεί ως εικόνα.')
-    await page.getByRole('group', { name: 'Γλώσσα' }).getByRole('button', { name: 'English' }).click()
+    await page.getByRole('group', { name: 'Γλώσσα' }).getByRole('button', { name: /English/ }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     const dermEn = page.getByRole('region', { name: /Dermoscopic image demo/ }) // the section name follows the language
     await expect(dermEn.getByRole('alert')).toHaveText('The file could not be read as an image.')
