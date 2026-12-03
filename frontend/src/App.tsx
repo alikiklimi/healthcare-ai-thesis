@@ -2,6 +2,7 @@ import { ModuleGrid } from './components/ModuleGrid'
 import { StatusPill } from './components/StatusPill'
 import { useBackendInfo } from './hooks/useBackendInfo'
 import { DiabetesDemo } from './components/DiabetesDemo'
+import { DiabetesResults } from './components/DiabetesResults'
 import { DermatologyDemo } from './components/DermatologyDemo'
 import { isStaticDemo } from './lib/api'
 
@@ -63,8 +64,9 @@ export default function App() {
           </div>
         </section>
 
-        {/* Our First Machine Learning Demo */}
+        {/* Diabetes: formal D5 model demo and the committed final-test results */}
         <DiabetesDemo />
+        <DiabetesResults />
 
         {/* Dermatology upload pipeline: validation only, placeholder model */}
         <DermatologyDemo />

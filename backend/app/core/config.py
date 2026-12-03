@@ -9,6 +9,8 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # backend/models/diabetes_model.joblib — the location the PoC service always used.
 DEFAULT_DIABETES_MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "diabetes_model.joblib"
+# backend/models/pima_d5_logreg.json — D5 Pima logistic regression as plain JSON parameters (WP4).
+DEFAULT_DIABETES_D5_PARAMS_PATH = Path(__file__).resolve().parents[2] / "models" / "pima_d5_logreg.json"
 
 
 class Settings(BaseSettings):
@@ -28,6 +30,9 @@ class Settings(BaseSettings):
     # Trusted, locally trained Experiment 0 artifact (never committed to Git).
     # Relative paths resolve against the server's working directory.
     diabetes_model_path: Path = DEFAULT_DIABETES_MODEL_PATH
+    # D5 model parameters exported by machine-learning/diabetes (export_app params); JSON, never pickle.
+    # Fitted parameters count as weights: git-ignored, never committed.
+    diabetes_d5_params_path: Path = DEFAULT_DIABETES_D5_PARAMS_PATH
     # Upper bound for one dermatology image upload, in bytes (held in memory only, never stored).
     dermatology_max_upload_bytes: int = Field(default=5 * 1024 * 1024, gt=0, le=20 * 1024 * 1024)
 

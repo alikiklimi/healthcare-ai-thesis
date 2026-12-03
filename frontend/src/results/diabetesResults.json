@@ -1,0 +1,641 @@
+{
+ "status": "Aggregate results from committed records (D5 one-time test; explanations on development rows). Research prototype; not for medical use.",
+ "datasets": [
+  {
+   "id": "cdc_binary",
+   "title": "CDC BRFSS 2015 health indicators",
+   "role": "Primary evidence: large survey dataset.",
+   "caveat": null,
+   "test_rows": 50736,
+   "test_prevalence": 0.1393,
+   "dummy_pr_auc": 0.1393,
+   "selected": "hist_gb",
+   "models": [
+    {
+     "model": "logreg",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.4059,
+      "lo": 0.3946,
+      "hi": 0.4179
+     },
+     "roc_auc": {
+      "point": 0.8218,
+      "lo": 0.8168,
+      "hi": 0.8266
+     },
+     "pr_auc_vs_logreg": null
+    },
+    {
+     "model": "tree",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.3985,
+      "lo": 0.387,
+      "hi": 0.4095
+     },
+     "roc_auc": {
+      "point": 0.8154,
+      "lo": 0.8106,
+      "hi": 0.8204
+     },
+     "pr_auc_vs_logreg": {
+      "point": -0.0075,
+      "lo": -0.0142,
+      "hi": -0.0009
+     }
+    },
+    {
+     "model": "random_forest",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.4296,
+      "lo": 0.4176,
+      "hi": 0.4418
+     },
+     "roc_auc": {
+      "point": 0.8271,
+      "lo": 0.8221,
+      "hi": 0.8319
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.0237,
+      "lo": 0.0177,
+      "hi": 0.0298
+     }
+    },
+    {
+     "model": "hist_gb",
+     "selected": true,
+     "pr_auc": {
+      "point": 0.4327,
+      "lo": 0.4211,
+      "hi": 0.4451
+     },
+     "roc_auc": {
+      "point": 0.8293,
+      "lo": 0.8245,
+      "hi": 0.834
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.0268,
+      "lo": 0.0209,
+      "hi": 0.0325
+     }
+    },
+    {
+     "model": "svm",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.4061,
+      "lo": 0.3947,
+      "hi": 0.4181
+     },
+     "roc_auc": {
+      "point": 0.8225,
+      "lo": 0.8175,
+      "hi": 0.8273
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.0002,
+      "lo": -0.0014,
+      "hi": 0.0016
+     }
+    },
+    {
+     "model": "mlp",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.4304,
+      "lo": 0.4192,
+      "hi": 0.4427
+     },
+     "roc_auc": {
+      "point": 0.8288,
+      "lo": 0.824,
+      "hi": 0.8336
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.0245,
+      "lo": 0.0188,
+      "hi": 0.0301
+     }
+    }
+   ],
+   "thresholds": [
+    {
+     "policy": "default",
+     "recall": {
+      "point": 0.16,
+      "lo": 0.151,
+      "hi": 0.1685
+     },
+     "specificity": {
+      "point": 0.9815,
+      "lo": 0.9803,
+      "hi": 0.9828
+     },
+     "precision": {
+      "point": 0.5839,
+      "lo": 0.5622,
+      "hi": 0.6052
+     }
+    },
+    {
+     "policy": "max_f1",
+     "recall": {
+      "point": 0.6026,
+      "lo": 0.5915,
+      "hi": 0.6137
+     },
+     "specificity": {
+      "point": 0.8439,
+      "lo": 0.8404,
+      "hi": 0.8472
+     },
+     "precision": {
+      "point": 0.3845,
+      "lo": 0.3755,
+      "hi": 0.3937
+     }
+    },
+    {
+     "policy": "recall_0.80",
+     "recall": {
+      "point": 0.8022,
+      "lo": 0.7928,
+      "hi": 0.811
+     },
+     "specificity": {
+      "point": 0.6984,
+      "lo": 0.6941,
+      "hi": 0.7027
+     },
+     "precision": {
+      "point": 0.301,
+      "lo": 0.2945,
+      "hi": 0.3078
+     }
+    }
+   ],
+   "top_features": [
+    {
+     "feature": "GenHlth",
+     "mean_abs_shap": 0.5484,
+     "direction": 0.95
+    },
+    {
+     "feature": "Age",
+     "mean_abs_shap": 0.3923,
+     "direction": 0.95
+    },
+    {
+     "feature": "BMI",
+     "mean_abs_shap": 0.3916,
+     "direction": 0.99
+    },
+    {
+     "feature": "HighBP",
+     "mean_abs_shap": 0.3646,
+     "direction": 0.85
+    },
+    {
+     "feature": "HighChol",
+     "mean_abs_shap": 0.2802,
+     "direction": 0.86
+    }
+   ],
+   "coding_note": "Verified against the BRFSS 2015 codebook and UCI metadata (DATASET_REGISTRY.md): binary features 0 = no, 1 = yes; Sex 0 = female, 1 = male; GenHlth 1 = excellent ... 5 = poor (higher = worse self-rated health); MentHlth/PhysHlth = days not good in the past 30 (0-30); Education 1-6 and Income 1-8 (higher = more); Age = _AGEG5YR codes 1-13 (18-24 ... 80+).",
+   "model_card": "machine-learning/diabetes/results/cdc_binary/model_card_seed20261130.md",
+   "records": {
+    "d5": "cdc_binary-final-20261202T215029Z",
+    "d5_code": "8cef615f27",
+    "explanations_code": "008171f25b"
+   }
+  },
+  {
+   "id": "early_stage",
+   "title": "Early Stage Diabetes Risk Prediction",
+   "role": "Secondary evidence: small symptom questionnaire with many duplicate rows.",
+   "caveat": null,
+   "test_rows": 104,
+   "test_prevalence": 0.6154,
+   "dummy_pr_auc": 0.6154,
+   "selected": "svm",
+   "models": [
+    {
+     "model": "logreg",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.9732,
+      "lo": 0.924,
+      "hi": 0.9988
+     },
+     "roc_auc": {
+      "point": 0.957,
+      "lo": 0.8531,
+      "hi": 0.9976
+     },
+     "pr_auc_vs_logreg": null
+    },
+    {
+     "model": "tree",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.9712,
+      "lo": 0.9253,
+      "hi": 0.9967
+     },
+     "roc_auc": {
+      "point": 0.958,
+      "lo": 0.8713,
+      "hi": 0.9965
+     },
+     "pr_auc_vs_logreg": {
+      "point": -0.002,
+      "lo": -0.0384,
+      "hi": 0.0377
+     }
+    },
+    {
+     "model": "random_forest",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.9882,
+      "lo": 0.958,
+      "hi": 1.0
+     },
+     "roc_auc": {
+      "point": 0.9805,
+      "lo": 0.9138,
+      "hi": 1.0
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.015,
+      "lo": -0.0004,
+      "hi": 0.0444
+     }
+    },
+    {
+     "model": "hist_gb",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.9808,
+      "lo": 0.9425,
+      "hi": 1.0
+     },
+     "roc_auc": {
+      "point": 0.9676,
+      "lo": 0.8761,
+      "hi": 1.0
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.0076,
+      "lo": -0.0108,
+      "hi": 0.0352
+     }
+    },
+    {
+     "model": "svm",
+     "selected": true,
+     "pr_auc": {
+      "point": 0.9805,
+      "lo": 0.9413,
+      "hi": 0.9997
+     },
+     "roc_auc": {
+      "point": 0.966,
+      "lo": 0.8656,
+      "hi": 0.9997
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.0073,
+      "lo": -0.0146,
+      "hi": 0.0369
+     }
+    },
+    {
+     "model": "mlp",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.9531,
+      "lo": 0.8785,
+      "hi": 0.9965
+     },
+     "roc_auc": {
+      "point": 0.927,
+      "lo": 0.7704,
+      "hi": 0.994
+     },
+     "pr_auc_vs_logreg": {
+      "point": -0.0201,
+      "lo": -0.0606,
+      "hi": 0.0062
+     }
+    }
+   ],
+   "thresholds": [
+    {
+     "policy": "default",
+     "recall": {
+      "point": 0.8438,
+      "lo": 0.6667,
+      "hi": 0.9773
+     },
+     "specificity": {
+      "point": 0.975,
+      "lo": 0.8696,
+      "hi": 1.0
+     },
+     "precision": {
+      "point": 0.9818,
+      "lo": 0.9362,
+      "hi": 1.0
+     }
+    },
+    {
+     "policy": "max_f1",
+     "recall": {
+      "point": 0.7969,
+      "lo": 0.6092,
+      "hi": 0.9459
+     },
+     "specificity": {
+      "point": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "precision": {
+      "point": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     }
+    },
+    {
+     "policy": "recall_0.80",
+     "recall": {
+      "point": 0.6875,
+      "lo": 0.4909,
+      "hi": 0.8571
+     },
+     "specificity": {
+      "point": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "precision": {
+      "point": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     }
+    }
+   ],
+   "top_features": [
+    {
+     "feature": "Polyuria",
+     "mean_abs_shap": 0.4325,
+     "direction": 0.87
+    },
+    {
+     "feature": "Gender",
+     "mean_abs_shap": 0.2292,
+     "direction": -0.84
+    },
+    {
+     "feature": "Polydipsia",
+     "mean_abs_shap": 0.2128,
+     "direction": 0.86
+    },
+    {
+     "feature": "Itching",
+     "mean_abs_shap": 0.1945,
+     "direction": -0.86
+    },
+    {
+     "feature": "visual blurring",
+     "mean_abs_shap": 0.1129,
+     "direction": 0.83
+    }
+   ],
+   "coding_note": null,
+   "model_card": "machine-learning/diabetes/results/early_stage/model_card_seed20261130.md",
+   "records": {
+    "d5": "early_stage-final-20261202T214855Z",
+    "d5_code": "8cef615f27",
+    "explanations_code": "bf0176689a"
+   }
+  },
+  {
+   "id": "pima",
+   "title": "Pima Indians Diabetes",
+   "role": "Not confirmatory: its test rows were seen in Experiment 0.",
+   "caveat": "Test rows were inspected in Experiment 0 (decision #20); not confirmatory evidence.",
+   "test_rows": 154,
+   "test_prevalence": 0.3506,
+   "dummy_pr_auc": 0.3506,
+   "selected": "logreg",
+   "models": [
+    {
+     "model": "logreg",
+     "selected": true,
+     "pr_auc": {
+      "point": 0.6718,
+      "lo": 0.5408,
+      "hi": 0.8024
+     },
+     "roc_auc": {
+      "point": 0.8083,
+      "lo": 0.7349,
+      "hi": 0.8734
+     },
+     "pr_auc_vs_logreg": null
+    },
+    {
+     "model": "tree",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.6395,
+      "lo": 0.5143,
+      "hi": 0.7814
+     },
+     "roc_auc": {
+      "point": 0.7996,
+      "lo": 0.7261,
+      "hi": 0.8716
+     },
+     "pr_auc_vs_logreg": {
+      "point": -0.0324,
+      "lo": -0.1239,
+      "hi": 0.0574
+     }
+    },
+    {
+     "model": "random_forest",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.7427,
+      "lo": 0.6225,
+      "hi": 0.8441
+     },
+     "roc_auc": {
+      "point": 0.8341,
+      "lo": 0.7684,
+      "hi": 0.8942
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.0709,
+      "lo": 0.0056,
+      "hi": 0.1295
+     }
+    },
+    {
+     "model": "hist_gb",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.6911,
+      "lo": 0.5642,
+      "hi": 0.8275
+     },
+     "roc_auc": {
+      "point": 0.8137,
+      "lo": 0.7415,
+      "hi": 0.8798
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.0193,
+      "lo": -0.0418,
+      "hi": 0.0911
+     }
+    },
+    {
+     "model": "svm",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.7027,
+      "lo": 0.5763,
+      "hi": 0.8193
+     },
+     "roc_auc": {
+      "point": 0.8176,
+      "lo": 0.7454,
+      "hi": 0.8803
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.0309,
+      "lo": -0.0524,
+      "hi": 0.1176
+     }
+    },
+    {
+     "model": "mlp",
+     "selected": false,
+     "pr_auc": {
+      "point": 0.7063,
+      "lo": 0.5729,
+      "hi": 0.8312
+     },
+     "roc_auc": {
+      "point": 0.8367,
+      "lo": 0.7695,
+      "hi": 0.8969
+     },
+     "pr_auc_vs_logreg": {
+      "point": 0.0344,
+      "lo": 0.0045,
+      "hi": 0.0669
+     }
+    }
+   ],
+   "thresholds": [
+    {
+     "policy": "default",
+     "recall": {
+      "point": 0.7037,
+      "lo": 0.5714,
+      "hi": 0.82
+     },
+     "specificity": {
+      "point": 0.74,
+      "lo": 0.6471,
+      "hi": 0.8211
+     },
+     "precision": {
+      "point": 0.5938,
+      "lo": 0.4695,
+      "hi": 0.7091
+     }
+    },
+    {
+     "policy": "max_f1",
+     "recall": {
+      "point": 0.7037,
+      "lo": 0.5714,
+      "hi": 0.82
+     },
+     "specificity": {
+      "point": 0.72,
+      "lo": 0.6277,
+      "hi": 0.8061
+     },
+     "precision": {
+      "point": 0.5758,
+      "lo": 0.4493,
+      "hi": 0.6945
+     }
+    },
+    {
+     "policy": "recall_0.80",
+     "recall": {
+      "point": 0.7407,
+      "lo": 0.617,
+      "hi": 0.8571
+     },
+     "specificity": {
+      "point": 0.66,
+      "lo": 0.5697,
+      "hi": 0.7526
+     },
+     "precision": {
+      "point": 0.5405,
+      "lo": 0.425,
+      "hi": 0.6522
+     }
+    }
+   ],
+   "top_features": [
+    {
+     "feature": "Glucose",
+     "mean_abs_shap": 1.0059,
+     "direction": 0.99
+    },
+    {
+     "feature": "BMI",
+     "mean_abs_shap": 0.5393,
+     "direction": 0.98
+    },
+    {
+     "feature": "Pregnancies",
+     "mean_abs_shap": 0.383,
+     "direction": 0.99
+    },
+    {
+     "feature": "DiabetesPedigreeFunction",
+     "mean_abs_shap": 0.2708,
+     "direction": 1.0
+    },
+    {
+     "feature": "BloodPressure",
+     "mean_abs_shap": 0.1228,
+     "direction": -0.92
+    }
+   ],
+   "coding_note": "Numeric measurements; 0 in Glucose, BloodPressure, SkinThickness, Insulin and BMI means not measured and is imputed inside the model.",
+   "model_card": "machine-learning/diabetes/results/pima/model_card_seed20261130.md",
+   "records": {
+    "d5": "pima-final-20261202T214827Z",
+    "d5_code": "8cef615f27",
+    "explanations_code": "bf0176689a"
+   }
+  }
+ ]
+}

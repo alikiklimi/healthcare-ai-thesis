@@ -9,7 +9,11 @@ Research prototype to evaluate: diabetes classification from measurements; dermo
 ## Status
 Early research prototype. **Not for diagnosis or medical decisions; no medical claims verified.**
 
-- **Experiment 0 (historical proof of concept):** a Logistic Regression on the Pima dataset, served by `POST /api/v1/diabetes/predict` and the React demo. Exploratory result only: accuracy 0.7078 on a test set that has since been inspected. See `docs/experiments/EXPERIMENT_000_PIMA_POC.md`.
+- **Diabetes (formal results):**
+  - The app shows the D5 final-test results for CDC, Early Stage and Pima, generated from committed records.
+  - Its demo runs the D5 Pima logistic regression: `POST /api/v1/diabetes/d5/predict`, or in the browser for the static site.
+  - The model is exported as JSON parameters, with no pickle (decision #40).
+- **Experiment 0 (historical proof of concept):** a Logistic Regression on the Pima dataset, still served by `POST /api/v1/diabetes/predict`. Exploratory result only: accuracy 0.7078 on a test set that has since been inspected. See `docs/experiments/EXPERIMENT_000_PIMA_POC.md`.
 - **In progress:** a leakage-safe benchmark harness for the diabetes datasets (`machine-learning/diabetes/`).
 - **Planned:** dermoscopic CNN, explainability, conditional modules (see `docs/claude/MASTER_ROADMAP.md`).
 
@@ -43,20 +47,29 @@ pytest                                # synthetic data only
 python machine-learning/diabetes/training/train_pima.py --data data/raw/pima/pima-indians-diabetes.csv
 ```
 
-The diabetes endpoint returns 503 until a locally trained model exists at `backend/models/diabetes_model.joblib` (or `ALIK_DIABETES_MODEL_PATH`).
+The Experiment 0 endpoint returns 503 until a locally trained model exists at `backend/models/diabetes_model.joblib` (or `ALIK_DIABETES_MODEL_PATH`).
+
+The D5 endpoint returns 503 until its parameters exist at `backend/models/pima_d5_logreg.json` (or `ALIK_DIABETES_D5_PARAMS_PATH`). Export them from development rows only. They are fitted parameters, so they are git-ignored:
+
+```bash
+cd machine-learning/diabetes
+PYTHONPATH=src python -m diabetes_ml.export_app params \
+  --out ../../backend/models/pima_d5_logreg.json --out ../../frontend/public/models/pima-d5-lr.json
+```
 
 ### Static demo (GitHub Pages)
 
-`.github/workflows/pages.yml` publishes a backend-free showcase build (`VITE_DEMO_MODE=static`). The Experiment 0 logistic regression is evaluated in the browser (`frontend/src/lib/pimaModel.ts`); inputs never leave the device. The module list is a build-time snapshot of `/api/v1/info`.
+`.github/workflows/pages.yml` publishes a backend-free showcase build (`VITE_DEMO_MODE=static`). The D5 Pima logistic regression is evaluated in the browser (`frontend/src/lib/pimaModel.ts`); inputs never leave the device. The module list is a build-time snapshot of `/api/v1/info`.
 
 The model parameters count as weights, so they are **not committed**: export them locally and store them as a repository secret.
 
-```bash
-# from the repository root, after training Experiment 0
-python machine-learning/diabetes/training/export_pima_browser.py   # → frontend/public/models/pima-lr.json (git-ignored)
-```
+Export them with the `export_app params` command above; it writes `frontend/public/models/pima-d5-lr.json`, which is git-ignored.
 
-One-time admin setup: Settings → Pages → Source **GitHub Actions**; Settings → Secrets and variables → Actions → secret `PIMA_MODEL_JSON` = the contents of that file. Without the secret the site still deploys and the demo reports the model as unavailable.
+One-time admin setup:
+1. Settings → Pages → Source **GitHub Actions**.
+2. Settings → Secrets and variables → Actions → add the secret `PIMA_D5_MODEL_JSON`, set to the contents of that file.
+
+The older `PIMA_MODEL_JSON` (Experiment 0) is no longer used. Without the secret the site still deploys and the demo reports the model as unavailable.
 
 Local preview of the Pages build: `cd frontend && VITE_DEMO_MODE=static BASE_PATH=/healthcare-ai-thesis/ npm run build && BASE_PATH=/healthcare-ai-thesis/ npm run preview`.
 

@@ -1,13 +1,13 @@
 name: Pages (static demo)
 
-# Builds the frontend as a static demo (no backend; the Experiment 0 model runs
+# Builds the frontend as a static demo (no backend; the D5 Pima model runs
 # in the browser) and deploys it to GitHub Pages.
 #
 # One-time setup by a repository admin:
 #   1. Settings → Pages → Source: "GitHub Actions".
 #   2. Settings → Secrets and variables → Actions → New repository secret
-#      PIMA_MODEL_JSON = contents of frontend/public/models/pima-lr.json
-#      (from machine-learning/diabetes/training/export_pima_browser.py).
+#      PIMA_D5_MODEL_JSON = contents of frontend/public/models/pima-d5-lr.json
+#      (from `python -m diabetes_ml.export_app params` in machine-learning/diabetes).
 #      Without it the site still deploys, but the diabetes demo reports that
 #      the model is unavailable.
 
@@ -54,14 +54,14 @@ jobs:
 
       - name: Add the exported model parameters (never committed)
         env:
-          PIMA_MODEL_JSON: ${{ secrets.PIMA_MODEL_JSON }}
+          PIMA_D5_MODEL_JSON: ${{ secrets.PIMA_D5_MODEL_JSON }}
         run: |
-          if [ -z "$PIMA_MODEL_JSON" ]; then
-            echo "::warning::PIMA_MODEL_JSON secret not set; the diabetes demo will report the model as unavailable."
+          if [ -z "$PIMA_D5_MODEL_JSON" ]; then
+            echo "::warning::PIMA_D5_MODEL_JSON secret not set; the diabetes demo will report the model as unavailable."
           else
             mkdir -p frontend/public/models
-            printf '%s' "$PIMA_MODEL_JSON" > frontend/public/models/pima-lr.json
-            python -c "import json; json.load(open('frontend/public/models/pima-lr.json'))"
+            printf '%s' "$PIMA_D5_MODEL_JSON" > frontend/public/models/pima-d5-lr.json
+            python -c "import json; json.load(open('frontend/public/models/pima-d5-lr.json'))"
           fi
 
       - uses: actions/setup-node@v4

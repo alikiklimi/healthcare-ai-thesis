@@ -52,9 +52,9 @@ export function isStaticDemo(mode = import.meta.env.VITE_DEMO_MODE): boolean {
 
 let staticParams: Promise<PimaModelParams> | null = null
 
-/** Load the exported Experiment 0 parameters (served next to the static site, never committed). */
+/** Load the exported D5 Pima parameters (served next to the static site, never committed). */
 function loadStaticParams(signal?: AbortSignal): Promise<PimaModelParams> {
-  staticParams ??= requestJson<unknown>(`${import.meta.env.BASE_URL}models/pima-lr.json`, { signal })
+  staticParams ??= requestJson<unknown>(`${import.meta.env.BASE_URL}models/pima-d5-lr.json`, { signal })
     .then((value) => {
       if (!isPimaModelParams(value)) throw new ApiError('Demo model file is malformed')
       return value
@@ -72,9 +72,10 @@ export const api = {
   info: (signal?: AbortSignal) =>
     // The static build ships a snapshot of /api/v1/info taken from the backend at build time.
     requestJson<ApiInfo>(isStaticDemo() ? `${import.meta.env.BASE_URL}api-info.json` : '/api/v1/info', { signal }),
+  /** D5 Pima logistic regression (decision #40); Experiment 0 stays on /api/v1/diabetes/predict. */
   predictDiabetes: async (input: DiabetesInput, signal?: AbortSignal): Promise<DiabetesPrediction> => {
     if (isStaticDemo()) return scorePima(await loadStaticParams(signal), input)
-    return requestJson<DiabetesPrediction>('/api/v1/diabetes/predict', {
+    return requestJson<DiabetesPrediction>('/api/v1/diabetes/d5/predict', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),

@@ -36,6 +36,7 @@ datasets/
 *.safetensors
 # Static-demo files generated at build time (model parameters = weights; never commit)
 frontend/public/models/
+backend/models/*.json
 frontend/public/api-info.json
 *.tflite
 mlruns/
