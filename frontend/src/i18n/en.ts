@@ -9,6 +9,7 @@ export const en = {
   switchLabel: 'Language',
   skipLink: 'Skip to main content',
   theme: { dark: 'Dark mode' },
+  details: { show: 'Show details', hide: 'Hide details' },
   tableScrollHint: 'Scroll sideways to see the whole table.',
   disclaimerLabel: 'Disclaimer',
   disclaimerLead: 'Not for medical use.',

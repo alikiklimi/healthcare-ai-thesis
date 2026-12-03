@@ -204,4 +204,11 @@ describe('pages and navigation', () => {
     expect(document.getElementById('main')).toHaveFocus()
     expect(window.location.hash).toBe('#/analytics')
   })
+
+  it('gives inner pages a header in their topic colour', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    window.location.hash = '#/diabetes'
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Diabetes' }).closest('.bg-topic-green')).not.toBeNull()
+  })
 })

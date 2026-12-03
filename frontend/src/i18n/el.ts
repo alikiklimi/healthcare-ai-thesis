@@ -10,6 +10,7 @@ export const el: Messages = {
   switchLabel: 'Γλώσσα',
   skipLink: 'Μετάβαση στο κύριο περιεχόμενο',
   theme: { dark: 'Σκούρο θέμα' },
+  details: { show: 'Περισσότερα', hide: 'Λιγότερα' },
   tableScrollHint: 'Σύρετε οριζόντια για να δείτε όλο τον πίνακα.',
   disclaimerLabel: 'Αποποίηση ευθύνης',
   disclaimerLead: 'Όχι για ιατρική χρήση.',
