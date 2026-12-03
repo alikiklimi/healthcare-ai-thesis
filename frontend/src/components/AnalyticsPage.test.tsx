@@ -1,11 +1,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { formatters } from '../i18n/core'
 import { analytics, type ForecastRow, verdict } from '../lib/analytics'
 
 const { compact } = formatters('en')
 import { AnalyticsPage } from './AnalyticsPage'
+
+const COVID_DETAILS = 'Show details: Totals and forecast checks'
 
 const row = (diff: number | null, lo: number | null, hi: number | null): ForecastRow => ({
   h: 1, model: 'x', n_origins: 10, mae_log: 0.1, mase: 1, diff_vs_naive: diff, lo, hi,
@@ -28,14 +30,17 @@ describe('analytics helpers', () => {
 })
 
 describe('AnalyticsPage', () => {
-  it('shows one chart per country, exact totals and the WHO citation', () => {
+  it('shows the charts and the WHO citation first, totals one click away', async () => {
     render(<AnalyticsPage />)
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getByText(new RegExp(analytics.covid.citation.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))))
+      .toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: COVID_DETAILS }))
+    expect(screen.getAllByRole('table')).toHaveLength(2)
     for (const c of analytics.covid.countries) {
       expect(screen.getByRole('img', { name: c.country })).toBeInTheDocument()
       expect(screen.getAllByText(c.total_cases.toLocaleString('en')).length).toBeGreaterThan(0)
     }
-    expect(screen.getByText(new RegExp(analytics.covid.citation.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))))
-      .toBeInTheDocument()
   })
 
   it('reads weeks with the keyboard and shows a tooltip', () => {
@@ -54,6 +59,7 @@ describe('AnalyticsPage', () => {
 
   it('switches the forecast table between countries', async () => {
     render(<AnalyticsPage />)
+    await userEvent.click(screen.getByRole('button', { name: COVID_DETAILS }))
     const group = screen.getByRole('group', { name: 'Country' })
     for (const c of analytics.covid.countries) {
       const button = within(group).getByRole('button', { name: c.country })
@@ -74,7 +80,19 @@ describe('AnalyticsPage', () => {
       for (const b of suppressed) expect(screen.getAllByLabelText(new RegExp(`^${b.band}: suppressed`)).length).toBeGreaterThan(0)
       if (!d.by_bmi) expect(screen.getByText('This dataset has no BMI variable.')).toBeInTheDocument()
     }
-    expect(screen.getByText('Show as table')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Show details: Bands as a table' }))
+    expect(screen.getAllByRole('table').length).toBeGreaterThan(0)
+  })
+
+  it('draws the charts at once with reduced motion', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((q: string) => ({
+      matches: q.includes('reduce'), media: q, onchange: null,
+      addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false,
+    }) as MediaQueryList)
+    const { container } = render(<AnalyticsPage />)
+    const figures = [...container.querySelectorAll('figure')]
+    expect(figures.length).toBeGreaterThan(0)
+    for (const f of figures) expect(f).toHaveAttribute('data-chart-drawn')
   })
 
   it('makes no claims about individuals', () => {

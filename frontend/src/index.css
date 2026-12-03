@@ -85,3 +85,9 @@ select {
   font-variation-settings: 'CRSV' 1, 'SHRP' 100;
   letter-spacing: -0.02em;
 }
+
+/* Drop zone, only while a file is held over it (and only without reduced motion). */
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 179, 154, 0); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 179, 154, 0.45); }
+}

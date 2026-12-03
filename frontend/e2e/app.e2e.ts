@@ -200,6 +200,7 @@ test.describe('pages and navigation', () => {
   test('wide tables scroll inside their own box and can be reached with the keyboard', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await openApp(page, '/diabetes')
+    await page.getByRole('button', { name: /^Show details: Test results/ }).click()
     const box = page.getByRole('region', { name: /test performance by model/ })
     await box.focus()
     await expect(box).toBeFocused()
@@ -255,6 +256,22 @@ test.describe('diabetes demo (synthetic parameters)', () => {
     await expect(demo.getByText('Model: Synthetic e2e parameters (e2e-0)')).toBeVisible()
     await expect(demo).toContainText('not a probability or a risk estimate')
     await expect(demo).not.toContainText('%')
+    const meter = demo.getByRole('meter')
+    await expect(meter).toBeVisible()
+    const now = Number(await meter.getAttribute('aria-valuenow'))
+    expect(now).toBeGreaterThanOrEqual(0)
+    expect(now).toBeLessThanOrEqual(1)
+  })
+
+  test('diabetes: details open with the keyboard', async ({ page }) => {
+    await openApp(page, '/diabetes')
+    const button = page.getByRole('button', { name: /^Show details: Test results/ })
+    await button.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('table').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Hide details: Test results/ })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('table')).toHaveCount(0)
   })
 
   test('blocks out-of-range input before it reaches the API', async ({ page }) => {
@@ -292,6 +309,23 @@ test.describe('dermatology upload (synthetic images)', () => {
     await expect(demo).toContainText('Stored on the server: no')
   })
 
+  test('dermatology: a dropped image is checked like a chosen one', async ({ page }) => {
+    await openApp(page, '/dermatology')
+    const demo = page.getByRole('region', { name: /Dermoscopic image demo/ })
+    const bytes = [...syntheticPng()]
+    const dataTransfer = await page.evaluateHandle(
+      `(() => { const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array(${JSON.stringify(bytes)})], 'dropped.png', { type: 'image/png' })); return dt })()`,
+    )
+    const zone = demo.locator('label').filter({ hasText: 'Drop an image here, or choose a file' })
+    await zone.dispatchEvent('dragenter', { dataTransfer })
+    await expect(zone).toHaveAttribute('data-dragging', 'true')
+    await zone.dispatchEvent('drop', { dataTransfer })
+    await expect(zone).not.toHaveAttribute('data-dragging')
+    await expect(demo.getByRole('img', { name: /Preview of the selected image/ })).toBeVisible()
+    await demo.getByRole('button', { name: 'Check image' }).click()
+    await expect(demo).toContainText('image/png, 64×48 px')
+  })
+
   test('the server rejects a file that only claims to be a PNG', async ({ page }) => {
     await openApp(page, '/dermatology')
     const demo = page.getByRole('region', { name: /Dermoscopic image demo/ })
@@ -326,6 +360,28 @@ test.describe('results and analytics', () => {
     await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
   })
 
+  test.describe('analytics with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('analytics with reduced motion: charts are fully drawn at once', async ({ page }) => {
+      await page.goto('/#/analytics')
+      const figures = page.locator('main figure')
+      await expect(figures.first()).toBeVisible()
+      const states = await page.evaluate<(string | null)[]>("[...document.querySelectorAll('main figure')].map((f) => f.getAttribute('data-chart-drawn'))")
+      expect(states.length).toBeGreaterThan(0)
+      expect(new Set(states)).toEqual(new Set(['true']))
+      const dash = await page.evaluate<string[]>("[...document.querySelectorAll('main figure path[fill=\"none\"]')].map((p) => getComputedStyle(p).strokeDasharray)")
+      expect(new Set(dash)).toEqual(new Set(['none']))
+    })
+  })
+
+  test('analytics: charts finish drawing when scrolled into view', async ({ page }) => {
+    await openApp(page, '/analytics')
+    const last = page.locator('main figure').last()
+    await last.scrollIntoViewIfNeeded()
+    await expect(last).toHaveAttribute('data-chart-drawn', 'true', { timeout: 4000 })
+  })
+
   test('weekly charts can be read with the keyboard', async ({ page }) => {
     await openApp(page, '/analytics')
     const chart = page.getByRole('img', { name: 'Greece' })
@@ -346,7 +402,7 @@ test.describe('Greek (browser set to Greek)', () => {
     const demo = page.getByRole('region', { name: /Επίδειξη μοντέλου διαβήτη/ })
     await demo.getByRole('button', { name: 'Εκτέλεση ερευνητικού μοντέλου' }).click()
     await expect(demo).toContainText('δεν είναι πιθανότητα ούτε εκτίμηση κινδύνου')
-    await expect(demo).toContainText(/Βαθμολογία μοντέλου: \d,\d\d/) // Greek decimal comma
+    await expect(demo).toContainText(/Βαθμολογία μοντέλου:\s*\d,\d\d/) // Greek decimal comma
     expect(await axeSummary(page)).toEqual([])
   })
 

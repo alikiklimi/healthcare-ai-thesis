@@ -10,7 +10,7 @@ export function DiabetesPage() {
   const { t } = useI18n()
   return (
     <>
-      <PageHeading title={t.nav.diabetes} lead={t.pages.diabetesLead} />
+      <PageHeading title={t.nav.diabetes} lead={t.pages.diabetesLead} color="green" />
       <DiabetesDemo />
       <DiabetesResults />
     </>
@@ -21,7 +21,7 @@ export function DermatologyPage() {
   const { t } = useI18n()
   return (
     <>
-      <PageHeading title={t.nav.dermatology} lead={t.pages.dermatologyLead} />
+      <PageHeading title={t.nav.dermatology} lead={t.pages.dermatologyLead} color="salmon" />
       <DermatologyDemo />
     </>
   )
@@ -31,7 +31,7 @@ export function AnalyticsRoute() {
   const { t } = useI18n()
   return (
     <>
-      <PageHeading title={t.nav.analytics} lead={t.pages.analyticsLead} />
+      <PageHeading title={t.nav.analytics} lead={t.pages.analyticsLead} color="blue" />
       <AnalyticsPage />
     </>
   )

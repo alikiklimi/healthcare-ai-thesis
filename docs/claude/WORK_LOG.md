@@ -581,3 +581,19 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **API:** unchanged.
 
 **Next:** redesign PR 2 (inner pages, "Show details" disclosures, tab and chart animations, drag-and-drop upload).
+
+## 2026-12-03 — Frontend redesign PR 2: inner pages
+
+**Branch:** `feat/redesign-inner` (from `main` after PR #43). Plan: `docs/superpowers/plans/2026-12-03-redesign-pr2-inner-pages.md`.
+
+- **All inner pages:** a coloured header block (Diabetes green, Dermatology salmon, Analytics blue), cards in the PR 1 style, a sliding indicator on dataset and country choices.
+- **Diabetes:** the demo score is an animated bar with its number and "not a probability"; results show a one-line summary per dataset (selected model, PR-AUC with interval, no-skill level). The full tables, decision rules and explanations are behind "Show details" and stay open across dataset tabs. The Pima / Experiment 0 caveat and "do not compare datasets" stay visible.
+- **Dermatology:** large drag-and-drop area that is also the file picker; identical validation for both. The intro (no trained model yet; not a diagnosis) stays visible.
+- **Analytics:** charts first, drawn in on view; totals and forecast checks behind "Show details"; the WHO citation stays visible.
+- **Chart colours re-validated** (dataviz validator): `#257de0` on `#ffffff` and `#338ced` on `#211a18` — all checks PASS.
+- **Tests:** unit 111 · e2e 57 (new: details by keyboard, score meter, dropped image through the API, charts drawn at once with reduced motion, charts finish drawing on scroll). typecheck, lint, build pass; `npm audit --omit=dev`: 0 vulnerabilities.
+- **Bundle:** main JS 481.8 kB, **151.0 kB gzip** (PR 1: 149.3 kB).
+- **For Alice:** check the new Greek strings (`docs/TRANSLATION_REVIEW.md`, "Redesign (inner pages)").
+- **API:** unchanged.
+
+**Next:** redesign PR 3 (About & method restyle, final motion and spacing pass).

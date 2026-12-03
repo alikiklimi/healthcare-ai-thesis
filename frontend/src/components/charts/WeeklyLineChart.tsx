@@ -1,4 +1,6 @@
-import { useId, useState } from 'react'
+import { m } from 'motion/react'
+import { useId, useRef, useState } from 'react'
+import { useChartEntrance } from './useChartEntrance'
 import { useI18n } from '../../i18n/core'
 import { niceMax, type WeeklyPoint } from '../../lib/analytics'
 
@@ -18,6 +20,8 @@ export function WeeklyLineChart({ title, points, summary }: { title: string; poi
   const { compact } = fmt
   const titleId = useId()
   const descId = useId()
+  const ref = useRef<HTMLElement>(null)
+  const entrance = useChartEntrance(ref)
   if (points.length < 2) return null
 
   const x0 = t(points[0].week)
@@ -45,7 +49,7 @@ export function WeeklyLineChart({ title, points, summary }: { title: string; poi
 
   const a = active === null ? null : points[active]
   return (
-    <figure className="relative m-0">
+    <figure ref={ref} data-chart-drawn={entrance.drawn || undefined} className="relative m-0">
       <figcaption id={titleId} className="text-sm font-semibold">
         {title}
       </figcaption>
@@ -90,16 +94,39 @@ export function WeeklyLineChart({ title, points, summary }: { title: string; poi
             </g>
           )
         })}
-        <path d={area} fill="var(--color-series-1)" fillOpacity={0.1} />
-        <path d={line} fill="none" stroke="var(--color-series-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-        <circle
-          cx={sx(points[peak].week)}
-          cy={sy(points[peak].cases)}
-          r={4}
-          fill="var(--color-series-1)"
-          stroke="var(--color-surface)"
-          strokeWidth={2}
-        />
+        {entrance.animate ? (
+          <>
+            {/* Line draws in, then the area wash fades in, then the peak dot pops. */}
+            <m.path d={area} fill="var(--color-series-1)" initial={{ fillOpacity: 0 }} animate={{ fillOpacity: entrance.shown ? 0.1 : 0 }} transition={{ duration: 0.4, delay: 0.5 }} />
+            <m.path
+              d={line}
+              fill="none"
+              stroke="var(--color-series-1)"
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: entrance.shown ? 1 : 0 }}
+              transition={{ duration: 0.9, ease: 'easeOut' }}
+            />
+            <m.circle
+              cx={sx(points[peak].week)}
+              cy={sy(points[peak].cases)}
+              fill="var(--color-series-1)"
+              stroke="var(--color-surface)"
+              strokeWidth={2}
+              initial={{ r: 0 }}
+              animate={{ r: entrance.shown ? 4 : 0 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 18, delay: 0.9 }}
+            />
+          </>
+        ) : (
+          <>
+            <path d={area} fill="var(--color-series-1)" fillOpacity={0.1} />
+            <path d={line} fill="none" stroke="var(--color-series-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            <circle cx={sx(points[peak].week)} cy={sy(points[peak].cases)} r={4} fill="var(--color-series-1)" stroke="var(--color-surface)" strokeWidth={2} />
+          </>
+        )}
         <text
           x={sx(points[peak].week) + (peakRight ? -8 : 8)}
           y={sy(points[peak].cases)}
