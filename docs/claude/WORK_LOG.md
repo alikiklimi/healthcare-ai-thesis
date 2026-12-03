@@ -435,3 +435,22 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 
 **Next:** browser check of the page; dermatology CV summary tonight.
 
+## 2026-12-03 — WP10: end-to-end tests and accessibility fixes
+
+**Branch:** `feat/wp10-app-quality`. Alice chose Playwright + axe (over axe-in-jsdom only, or no new dependencies).
+
+- **End-to-end suite** (`frontend/e2e/`, 14 tests, headless Chromium): the real React app against the real FastAPI backend, synthetic inputs only.
+  - Made-up D5 parameters in `e2e/fixtures/` (not fitted to data); PNGs generated in memory.
+  - Covers: diabetes scoring through the API, client validation, model-unavailable message (503 simulated at the network layer; the backend's own 503 is covered in `backend/tests`), image upload (valid and not stored, fake PNG rejected by the server, too small, too large), skip link, arrow-key tabs, keyboard chart reading.
+  - axe WCAG 2.2 AA + best-practice scans in light and dark mode, both on load and with results, field errors and alerts on screen.
+- **Fixes found by the suite:**
+  - Added a "Skip to main content" link; `<main id="main">` takes focus.
+  - Result tabs follow the ARIA tabs pattern: one tab stop, ←/→/Home/End.
+  - Fixed the heading order in the results section (h2 → h3, no skipped level).
+  - Dark-mode contrast failure of red error/disclaimer text (`text-red-600`) replaced with a `--color-danger` token (#b91c1c light, 6.5:1; #fca5a5 dark, 9.2:1).
+  - Buttons and card borders use theme tokens instead of fixed blue/currentColor.
+- **CI:** new `e2e` job (Python 3.12 backend + Node 22, Playwright Chromium headless shell); the report is uploaded on failure.
+- **Checks:** unit 43 passed; e2e 14 passed; lint, typecheck and build pass.
+
+**Limits:** automated scans catch only part of all accessibility problems; a manual screen-reader pass and a browser check remain.
+

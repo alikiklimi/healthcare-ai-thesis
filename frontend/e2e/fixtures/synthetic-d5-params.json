@@ -1,0 +1,16 @@
+{
+ "model_name": "Synthetic e2e parameters",
+ "model_version": "e2e-0",
+ "note": "Made-up numbers for end-to-end tests only. Not fitted to any data; not a model.",
+ "intercept": 0.0,
+ "features": [
+  {"name": "Pregnancies", "zero_is_missing": false, "median": 3, "mean": 3, "scale": 3, "coef": 0.1},
+  {"name": "Glucose", "zero_is_missing": true, "median": 120, "mean": 120, "scale": 30, "coef": 1.0},
+  {"name": "BloodPressure", "zero_is_missing": true, "median": 70, "mean": 70, "scale": 12, "coef": 0.0},
+  {"name": "SkinThickness", "zero_is_missing": true, "median": 25, "mean": 25, "scale": 10, "coef": 0.0},
+  {"name": "Insulin", "zero_is_missing": true, "median": 100, "mean": 100, "scale": 100, "coef": 0.0},
+  {"name": "BMI", "zero_is_missing": true, "median": 32, "mean": 32, "scale": 7, "coef": 0.5},
+  {"name": "DiabetesPedigreeFunction", "zero_is_missing": false, "median": 0.4, "mean": 0.4, "scale": 0.3, "coef": 0.2},
+  {"name": "Age", "zero_is_missing": false, "median": 30, "mean": 33, "scale": 12, "coef": 0.3}
+ ]
+}
