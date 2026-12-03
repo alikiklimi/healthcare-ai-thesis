@@ -147,3 +147,33 @@ test.describe('results and analytics', () => {
     await expect(page.getByRole('tooltip').first()).toContainText('≈')
   })
 })
+
+test.describe('Greek (browser set to Greek)', () => {
+  test.use({ locale: 'el-GR' })
+
+  test('opens in Greek, scores through the API and passes the scan', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'el')
+    await expect(page.getByRole('status').filter({ hasText: 'Το API λειτουργεί' })).toBeVisible()
+    const demo = page.getByRole('region', { name: /Επίδειξη μοντέλου διαβήτη/ })
+    await demo.getByRole('button', { name: 'Εκτέλεση ερευνητικού μοντέλου' }).click()
+    await expect(demo).toContainText('δεν είναι πιθανότητα ούτε εκτίμηση κινδύνου')
+    await expect(demo).toContainText(/Βαθμολογία μοντέλου: \d,\d\d/) // Greek decimal comma
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
+    expect(violations.map((v) => v.id)).toEqual([])
+  })
+
+  test('translates server errors and can switch to English', async ({ page }) => {
+    await page.goto('/')
+    const derm = page.getByRole('region', { name: /Επίδειξη δερματοσκοπικής εικόνας/ })
+    await derm.getByLabel(/Εικόνα \(JPEG ή PNG/).setInputFiles({
+      name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not an image at all'),
+    })
+    await derm.getByRole('button', { name: 'Έλεγχος εικόνας' }).click()
+    await expect(derm.getByRole('alert')).toHaveText('Το αρχείο δεν μπόρεσε να διαβαστεί ως εικόνα.')
+    await page.getByRole('group', { name: 'Γλώσσα' }).getByRole('button', { name: 'English' }).click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    const dermEn = page.getByRole('region', { name: /Dermoscopic image demo/ }) // the section name follows the language
+    await expect(dermEn.getByRole('alert')).toHaveText('The file could not be read as an image.')
+  })
+})

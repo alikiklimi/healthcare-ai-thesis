@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/core'
+import { translateServer } from '../i18n/server'
 import { api } from '../lib/api'
 import { type Field, FIELDS, validateField } from '../lib/diabetesForm'
 import type { DiabetesInput, DiabetesPrediction } from '../lib/types'
@@ -25,8 +27,10 @@ export function DiabetesDemo() {
   const [result, setResult] = useState<DiabetesPrediction | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const { t, fmt } = useI18n()
+  const d = t.diabetesDemo
 
-  const errors = Object.fromEntries(FIELDS.map((spec) => [spec.key, validateField(spec, values[spec.key])])) as Record<
+  const errors = Object.fromEntries(FIELDS.map((spec) => [spec.key, validateField(spec, values[spec.key], d)])) as Record<
     Field,
     string | null
   >
@@ -41,7 +45,7 @@ export function DiabetesDemo() {
     try {
       setResult(await api.predictDiabetes(toInput(values)))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Prediction failed')
+      setError(err instanceof Error ? err.message : d.failed)
     } finally {
       setLoading(false)
     }
@@ -50,17 +54,11 @@ export function DiabetesDemo() {
   return (
     <section className="mt-12 rounded-2xl border border-line p-6" aria-labelledby="diabetes-demo-title">
       <h2 id="diabetes-demo-title" className="mb-2 text-2xl font-bold">
-        Diabetes model demo (D5 Pima model)
+        {d.title}
       </h2>
 
-      <p className="mb-2 text-sm">
-        The formal Pima logistic regression from the final evaluation (D5), fitted on development rows only. Not a
-        diagnosis and not for medical use.
-      </p>
-      <p className="mb-6 text-xs text-muted">
-        Pima results are not confirmatory: its test rows were seen in an earlier proof of concept (Experiment 0). The
-        model was trained with balanced class weights, so its score is not a probability.
-      </p>
+      <p className="mb-2 text-sm">{d.intro}</p>
+      <p className="mb-6 text-xs text-muted">{d.caveat}</p>
 
       <form onSubmit={runPrediction} noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -69,7 +67,7 @@ export function DiabetesDemo() {
             const errorId = `${spec.key}-error`
             return (
               <label key={spec.key} className="flex flex-col gap-1">
-                <span className="text-sm font-medium">{spec.label}</span>
+                <span className="text-sm font-medium">{d.fields[spec.key]}</span>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -101,35 +99,37 @@ export function DiabetesDemo() {
           disabled={loading || !valid}
           className="mt-6 rounded-xl bg-accent px-6 py-3 font-medium text-surface disabled:opacity-50"
         >
-          {loading ? 'Running…' : 'Run research model'}
+          {loading ? d.running : d.run}
         </button>
       </form>
 
       {error && (
         <p role="alert" className="mt-4 text-danger">
-          {error}
+          {translateServer(error, t)}
         </p>
       )}
 
       {result && (
         <div className="mt-6 rounded-xl border border-line p-5" aria-live="polite">
-          <h3 className="text-xl font-bold">Research model output</h3>
+          <h3 className="text-xl font-bold">{d.outputTitle}</h3>
 
           <p className="mt-3">
-            Predicted dataset class: <strong>{result.predicted_class}</strong>{' '}
-            <span className="text-sm">(Pima <code>Outcome</code> label)</span>
+            {d.predictedClass} <strong>{result.predicted_class}</strong>{' '}
+            <span className="text-sm">
+              (Pima <code>Outcome</code> {d.outcomeLabel})
+            </span>
           </p>
 
           <p>
-            Model score: <strong>{result.positive_class_score.toFixed(2)}</strong>{' '}
-            <span className="text-sm">(0–1, uncalibrated; not a probability or a risk estimate)</span>
+            {d.score} <strong>{fmt.num(result.positive_class_score, 2)}</strong>{' '}
+            <span className="text-sm">{d.scoreNote}</span>
           </p>
 
           <p className="mt-2 text-sm">
-            Model: {result.model_name} ({result.model_version})
+            {d.model} {result.model_name} ({result.model_version})
           </p>
 
-          <p className="mt-4 text-sm text-danger">{result.disclaimer}</p>
+          <p className="mt-4 text-sm text-danger">{translateServer(result.disclaimer, t)}</p>
         </div>
       )}
     </section>

@@ -46,6 +46,45 @@ ROLES = {
     "pima": "Not confirmatory: its test rows were seen in Experiment 0.",
 }
 PARITY_TOLERANCE = 1e-9
+SUMMARY_STATUS = ("Aggregate results from committed records (D5 one-time test; explanations on development rows). "
+                  "Research prototype; not for medical use.")
+
+# Greek versions of every sentence the app shows from this summary (DRAFT: Alice reviews the
+# medical/statistical wording, docs/TRANSLATION_REVIEW.md). Keyed by the English text, so a new or
+# changed English sentence without a Greek version fails loudly instead of shipping half-translated.
+EL = {
+    SUMMARY_STATUS: "Συγκεντρωτικά αποτελέσματα από τις αποθηκευμένες εγγραφές (μία και μοναδική αξιολόγηση D5· "
+                    "επεξηγήσεις στις γραμμές ανάπτυξης). Ερευνητικό πρωτότυπο· όχι για ιατρική χρήση.",
+    TITLES["cdc_binary"]: "Δείκτες υγείας CDC BRFSS 2015",
+    TITLES["early_stage"]: "Πρόβλεψη κινδύνου διαβήτη σε πρώιμο στάδιο (Early Stage)",
+    TITLES["pima"]: "Διαβήτης στους Ινδιάνους Pima",
+    ROLES["cdc_binary"]: "Κύρια τεκμηρίωση: μεγάλο σύνολο δεδομένων έρευνας υγείας (survey).",
+    ROLES["early_stage"]: "Δευτερεύουσα τεκμηρίωση: μικρό ερωτηματολόγιο συμπτωμάτων με πολλές διπλότυπες γραμμές.",
+    ROLES["pima"]: "Όχι επιβεβαιωτικό: οι γραμμές ελέγχου του είχαν χρησιμοποιηθεί στο Experiment 0.",
+    "Test rows were inspected in Experiment 0 (decision #20); not confirmatory evidence.":
+        "Οι γραμμές ελέγχου εξετάστηκαν στο Experiment 0 (απόφαση #20)· δεν αποτελούν επιβεβαιωτική τεκμηρίωση.",
+    "Numeric measurements; 0 in Glucose, BloodPressure, SkinThickness, Insulin and BMI means not measured and is "
+    "imputed inside the model.":
+        "Αριθμητικές μετρήσεις· το 0 στα Glucose, BloodPressure, SkinThickness, Insulin και BMI σημαίνει ότι η τιμή "
+        "δεν μετρήθηκε και συμπληρώνεται (imputation) μέσα στο μοντέλο.",
+    "Verified against the BRFSS 2015 codebook and UCI metadata (DATASET_REGISTRY.md): binary features 0 = no, "
+    "1 = yes; Sex 0 = female, 1 = male; GenHlth 1 = excellent ... 5 = poor (higher = worse self-rated health); "
+    "MentHlth/PhysHlth = days not good in the past 30 (0-30); Education 1-6 and Income 1-8 (higher = more); "
+    "Age = _AGEG5YR codes 1-13 (18-24 ... 80+).":
+        "Επαληθευμένο με το βιβλίο κωδικών BRFSS 2015 και τα μεταδεδομένα UCI (DATASET_REGISTRY.md): δυαδικές "
+        "μεταβλητές 0 = όχι, 1 = ναι· Sex 0 = γυναίκα, 1 = άνδρας· GenHlth 1 = άριστη ... 5 = κακή (υψηλότερο = "
+        "χειρότερη αυτοαξιολόγηση υγείας)· MentHlth/PhysHlth = ημέρες χωρίς καλή υγεία στις τελευταίες 30 (0-30)· "
+        "Education 1-6 και Income 1-8 (υψηλότερο = περισσότερο)· Age = κωδικοί _AGEG5YR 1-13 (18-24 ... 80+).",
+}
+
+
+def bilingual(text: str | None) -> dict | None:
+    """{"en": …, "el": …}; raises if the Greek version is missing."""
+    if text is None:
+        return None
+    if text not in EL:
+        raise ExportError(f"No Greek version for app text: {text!r}. Add it to export_app.EL.")
+    return {"en": text, "el": EL[text]}
 
 
 class ExportError(RuntimeError):
@@ -136,21 +175,19 @@ def summary(results_dir: Path = DEFAULT_RESULTS, seed: int = SPLIT_SEED, dataset
                        "precision": _m(v["metrics"]["precision"])} for p, v in sel["policies"].items()]
         sm = next(m for m in shap["models"] if m["model"] == selected)
         out.append({
-            "id": ds, "title": TITLES[ds], "role": ROLES[ds], "caveat": CAVEATS.get(ds),
+            "id": ds, "title": bilingual(TITLES[ds]), "role": bilingual(ROLES[ds]), "caveat": bilingual(CAVEATS.get(ds)),
             "test_rows": final["dataset"]["test_rows"], "test_prevalence": round(final["dataset"]["test_prevalence"], 4),
             "dummy_pr_auc": round(final["dataset"]["test_prevalence"], 4),
             "selected": selected, "models": models, "thresholds": thresholds,
             "top_features": [{"feature": f["feature"], "mean_abs_shap": round(f["mean_abs_shap"], 4),
                               "direction": None if f["direction_rank_corr"] is None
                               else round(f["direction_rank_corr"], 2)} for f in sm["features"][:5]],
-            "coding_note": (shap.get("coding") or {}).get("note"),
+            "coding_note": bilingual((shap.get("coding") or {}).get("note")),
             "model_card": f"machine-learning/diabetes/results/{ds}/model_card_seed{seed}.md",
             "records": {"d5": final["run_id"], "d5_code": final["git"]["commit"][:10],
                         "explanations_code": shap["git"]["commit"][:10]},
         })
-    return {"status": "Aggregate results from committed records (D5 one-time test; explanations on development "
-                      "rows). Research prototype; not for medical use.",
-            "datasets": out}
+    return {"status": bilingual(SUMMARY_STATUS), "datasets": out}
 
 
 def main(argv: list[str] | None = None) -> int:

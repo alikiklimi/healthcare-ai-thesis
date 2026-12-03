@@ -1,0 +1,77 @@
+# Greek translation review (for Alice)
+
+All Greek text in the app is a **draft** until Alice approves it here. For each term, mark **OK** or write the correction; corrections then go into the dictionaries.
+
+**Where the text lives:**
+- `frontend/src/i18n/el.ts`: interface text.
+- `machine-learning/diabetes/src/diabetes_ml/export_app.py` (`EL`): dataset titles, roles, caveats and coding notes.
+- `machine-learning/covid/src/covid_ml/export_app.py` (`EL`): analytics status line and dataset titles.
+
+Variable names from the datasets (Glucose, GenHlth, BMI, …), metric names (PR-AUC, ROC-AUC, F1) and model abbreviations (CV, SHAP, MLP, SVM) stay in English on purpose, because the dissertation and the code use them.
+
+## Statistical and machine-learning terms
+
+| English | Greek draft | Status |
+|---|---|---|
+| research prototype | ερευνητικό πρωτότυπο | draft |
+| dataset | σύνολο δεδομένων | draft |
+| development rows / held-out test set | γραμμές ανάπτυξης / απομονωμένο σύνολο ελέγχου | draft |
+| cross-validation (CV), "selected by CV" | διασταυρούμενη επικύρωση, «επιλογή CV» | draft |
+| baseline | αναφορά (μοντέλο αναφοράς) | draft |
+| 95% confidence interval (CI) | διάστημα εμπιστοσύνης 95% (ΔΕ) | draft |
+| recall | ευαισθησία (recall) | draft |
+| specificity | ειδικότητα | draft |
+| precision | θετική προγνωστική αξία (precision) | draft |
+| decision rule / threshold | κανόνας απόφασης / κατώφλι | draft |
+| prevalence | επιπολασμός | draft |
+| share labelled positive | ποσοστό με θετική ετικέτα | draft |
+| uncalibrated score, not a probability | μη βαθμονομημένη βαθμολογία, όχι πιθανότητα | draft |
+| balanced class weights | ισορροπημένα βάρη κλάσεων | draft |
+| imputed | συμπληρώνεται (imputation) | draft |
+| suppressed (too few rows) | αποκρύπτεται (πολύ λίγες γραμμές) | draft |
+| logistic regression | λογιστική παλινδρόμηση | draft |
+| decision tree / random forest | δέντρο απόφασης / τυχαίο δάσος | draft |
+| gradient boosting | ενίσχυση κλίσης (gradient boosting) | draft |
+| support vector machine | μηχανή διανυσμάτων υποστήριξης (SVM) | draft |
+| neural network (MLP) | νευρωνικό δίκτυο (MLP) | draft |
+| explanation (SHAP-style); "describes the model, not causes" | επεξήγηση τύπου SHAP· «περιγράφει το μοντέλο, όχι αιτίες» | draft |
+| model card | κάρτα μοντέλου | draft |
+| transfer learning | μεταφορά μάθησης | draft |
+
+## Forecasting terms (COVID)
+
+| English | Greek draft | Status |
+|---|---|---|
+| reported cases (not infections) | δηλωμένα κρούσματα (όχι λοιμώξεις) | draft |
+| naive forecast ("same as last week") | απλοϊκή πρόβλεψη («ίδια με την προηγούμενη εβδομάδα») | draft |
+| seasonal naive | εποχική απλοϊκή | draft |
+| drift | γραμμική τάση (drift) | draft |
+| exponential smoothing / damped trend | εκθετική εξομάλυνση / αποσβεννύμενη τάση | draft |
+| ridge regression | παλινδρόμηση ridge | draft |
+| mean absolute error | μέσο απόλυτο σφάλμα | draft |
+| rolling-origin evaluation | αξιολόγηση κυλιόμενης αφετηρίας | draft |
+| moving-block bootstrap | bootstrap κινούμενων μπλοκ | draft |
+
+## Medical and dataset terms
+
+| English | Greek draft | Status |
+|---|---|---|
+| not a medical device | δεν είναι ιατροτεχνολογικό προϊόν | draft |
+| diagnosis / treatment | διάγνωση / θεραπεία | draft |
+| consult a qualified clinician | απευθυνθείτε σε κατάλληλο γιατρό | draft |
+| pregnancies | κυήσεις | draft |
+| glucose / insulin | γλυκόζη / ινσουλίνη | draft |
+| diastolic blood pressure | διαστολική αρτηριακή πίεση | draft |
+| skin (fold) thickness | πάχος δερματικής πτυχής | draft |
+| body mass index (BMI) | δείκτης μάζας σώματος (ΔΜΣ / BMI) | draft |
+| diabetes pedigree function | δείκτης οικογενειακού ιστορικού διαβήτη | draft |
+| dermoscopic image | δερματοσκοπική εικόνα | draft |
+| self-rated health (GenHlth) | αυτοαξιολόγηση υγείας | draft |
+| Pima Indians Diabetes | Διαβήτης στους Ινδιάνους Pima | draft |
+| Early Stage Diabetes Risk Prediction | Πρόβλεψη κινδύνου διαβήτη σε πρώιμο στάδιο (Early Stage) | draft |
+| CDC BRFSS 2015 health indicators | Δείκτες υγείας CDC BRFSS 2015 | draft |
+| WHO | ΠΟΥ (Παγκόσμιος Οργανισμός Υγείας) | draft |
+
+## Formats
+
+In Greek, numbers use a decimal comma and a thousands dot (`0,732`, `253.680`, `34,8%`), dates use Greek month names (`3 Δεκ 2026`), and compact numbers use `χιλ.` and `εκ.` (`241 χιλ.`). In English, numbers stay `0.732`, `253,680` and `241K`.

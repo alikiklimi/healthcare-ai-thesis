@@ -454,3 +454,30 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 
 **Limits:** automated scans catch only part of all accessibility problems; a manual screen-reader pass and a browser check remain.
 
+## 2026-12-03 — Frontend milestone 1: English / Greek foundation
+
+**Branch:** `feat/i18n-foundation`. Alice asked for the whole project in English and Greek. Her decisions:
+- the app follows the browser's language;
+- separate pages come next (milestone 2);
+- I draft the Greek and she reviews it.
+
+- **i18n core** (`frontend/src/i18n/`, no new dependency):
+  - Typed dictionaries `en.ts`/`el.ts` with identical keys, enforced by TypeScript.
+  - `useI18n()` gives the dictionary, language-aware formats (Greek `0,732`, `253.680`, `34,8%`, `3 Δεκ 2026`, `241 χιλ.`) and `tx` for generated bilingual text.
+  - Language detection: saved choice → Greek browser → English.
+  - `<html lang>` follows the language.
+  - The ΕΛ/EN switch shows each language's own name, which satisfies WCAG 2.5.3 (found by axe).
+- **All components translated:** App, status, modules, diabetes demo and form validation, D5 results, analytics with both charts, dermatology demo with upload validation. Field and upload errors follow a language switch.
+- **Server messages:** all 18 backend messages (error details, disclaimers, placeholder text) map to Greek in `i18n/server.ts`. A unit test reads the backend source and fails on any message without a Greek version. Unknown text is shown unchanged. The API itself is unchanged.
+- **Generated JSON:**
+  - `diabetes_ml.export_app` and `covid_ml.export_app` write `{en, el}` for every sentence (status, titles, roles, caveats, coding notes).
+  - Greek text lives in their `EL` maps, and a missing translation raises an error.
+  - Tests in both packages; both JSON files regenerated.
+- **Tests:**
+  - unit 57 (14 new): matching dictionaries with no untranslated Greek; argument use in every function; Greek and English formats; detection; switching and persistence; "no English sentences left on the Greek page";
+  - e2e 16 (2 new, browser locale `el-GR`): opens in Greek, scores through the API, axe scan in Greek, translated server error, switch to English;
+  - lint, typecheck and build pass. Diabetes export tests 4 and covid suite 12 pass.
+- **Review:** `docs/TRANSLATION_REVIEW.md` lists about 50 medical, statistical and forecasting terms as **draft** for Alice.
+
+**Next:** milestone 2 (pages + navigation).
+

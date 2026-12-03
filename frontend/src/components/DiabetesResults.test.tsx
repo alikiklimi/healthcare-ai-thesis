@@ -1,8 +1,13 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { diabetesResults, directionLabel, formatInterval } from '../lib/diabetesResults'
+import { formatters } from '../i18n/core'
+import { en } from '../i18n/en'
+import { diabetesResults, direction } from '../lib/diabetesResults'
 import { DiabetesResults } from './DiabetesResults'
+
+const formatInterval = formatters('en').interval
+const directionLabel = (rho: number | null) => en.results[direction(rho)]
 
 describe('formatting helpers', () => {
   it('formats intervals and directions', () => {
@@ -24,13 +29,13 @@ describe('DiabetesResults', () => {
     expect(tabs).toHaveLength(diabetesResults.datasets.length)
 
     for (const d of diabetesResults.datasets) {
-      await userEvent.click(screen.getByRole('tab', { name: d.title }))
+      await userEvent.click(screen.getByRole('tab', { name: d.title.en }))
       const panel = screen.getByRole('tabpanel')
       const selected = d.models.find((m) => m.selected)!
       expect(within(panel).getByText('selected by CV')).toBeInTheDocument()
       expect(within(panel).getAllByText(formatInterval(selected.pr_auc)).length).toBeGreaterThan(0)
       expect(within(panel).getByText(d.top_features[0].feature)).toBeInTheDocument()
-      if (d.caveat) expect(within(panel).getByText(d.caveat)).toBeInTheDocument()
+      if (d.caveat) expect(within(panel).getByText(d.caveat.en)).toBeInTheDocument()
     }
   })
 

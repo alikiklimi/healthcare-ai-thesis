@@ -1,3 +1,4 @@
+import type { Bilingual } from '../i18n/core'
 import data from '../results/analytics.json'
 
 /**
@@ -43,7 +44,7 @@ export type Band =
 
 export interface AgeBmiDataset {
   id: string
-  title: string
+  title: Bilingual
   rows: number
   overall_share: number
   by_age: Band[]
@@ -53,7 +54,7 @@ export interface AgeBmiDataset {
 }
 
 export interface AnalyticsData {
-  status: string
+  status: Bilingual
   covid: {
     citation: string
     data_sha256: string
@@ -66,25 +67,6 @@ export interface AnalyticsData {
 }
 
 export const analytics = data as AnalyticsData
-
-/** Axis-style compact numbers: 950, 12K, 1.3M. */
-export function compact(n: number): string {
-  if (n >= 1e6) return `${+(n / 1e6).toFixed(1)}M`
-  if (n >= 1e4) return `${Math.round(n / 1e3)}K`
-  if (n >= 1e3) return `${+(n / 1e3).toFixed(1)}K`
-  return String(n)
-}
-
-export function formatDate(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-}
-
-export const pct = (x: number, digits = 1) => `${(100 * x).toFixed(digits)}%`
 
 /** A "nice" axis maximum (1, 2, 2.5 or 5 × 10^k) at or above the data maximum. */
 export function niceMax(max: number): number {
@@ -103,13 +85,4 @@ export function verdict(r: ForecastRow): Verdict {
   if (r.hi !== null && r.hi < 0) return 'better'
   if (r.lo !== null && r.lo > 0) return 'worse'
   return 'not distinguishable'
-}
-
-export const FORECAST_MODEL_LABELS: Record<string, string> = {
-  naive: 'Naive (last week)',
-  drift: 'Drift',
-  snaive: 'Seasonal naive (52 weeks)',
-  ses: 'Exponential smoothing',
-  holt_damped: 'Damped trend',
-  lag_ridge: 'Ridge on recent changes',
 }
