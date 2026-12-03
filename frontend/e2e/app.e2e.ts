@@ -20,9 +20,7 @@ async function openAppAnyLanguage(page: Page, path: PagePath) {
 
 async function axeSummary(page: Page) {
   // Scan the settled page: mid-fade text would be measured at partial opacity. Disabled buttons are dimmed on purpose.
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll('body *:not(:disabled)')].every((el) => getComputedStyle(el).opacity === '1'),
-  )
+  await page.waitForFunction("[...document.querySelectorAll('body *:not(:disabled)')].every((el) => getComputedStyle(el).opacity === '1')")
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
   return violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
@@ -230,10 +228,10 @@ test.describe('home page', () => {
     test('home with reduced motion: everything visible at once', async ({ page }) => {
       await page.goto('/#/')
       await expect(page.getByText('10,015', { exact: true }).first()).toBeVisible()
-      const opacities = await page.locator('main section').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))
+      const opacities = await page.evaluate<string[]>("[...document.querySelectorAll('main section')].map((el) => getComputedStyle(el).opacity)")
       expect(opacities.length).toBeGreaterThan(0)
       expect(new Set(opacities)).toEqual(new Set(['1']))
-      const transform = await page.locator('[data-highlight-block]').evaluate((el) => getComputedStyle(el).transform)
+      const transform = await page.evaluate<string>("getComputedStyle(document.querySelector('[data-highlight-block]')).transform")
       expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform)
       await expect(page.locator('[data-card-bar]')).toHaveCSS('transform', 'none')
     })
