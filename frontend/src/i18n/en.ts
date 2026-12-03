@@ -7,6 +7,7 @@ export const en = {
   langName: 'English',
   switchLabel: 'Language',
   skipLink: 'Skip to main content',
+  tableScrollHint: 'Scroll sideways to see the whole table.',
   brandTagline: 'Healthcare AI · research prototype',
   intro:
     'A research environment for evaluating machine-learning models on public medical datasets — tabular classification, dermoscopic imaging and descriptive analytics — with explanations clearly labelled as model-based.',

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TableScroll } from './TableScroll'
 import { useI18n } from '../i18n/core'
 import { analytics, type AnalyticsData, type Band, verdict } from '../lib/analytics'
 import { ShareDotChart } from './charts/ShareDotChart'
@@ -90,7 +91,7 @@ function CovidSection({ covid }: { covid: AnalyticsData['covid'] }) {
         ))}
       </div>
 
-      <div className="mt-6 overflow-x-auto">
+      <TableScroll className="mt-6" label={a.totalsCaption(fmt.date(covid.window[0]), fmt.date(covid.window[1]))}>
         <table className="w-full min-w-[36rem] text-left text-sm">
           <caption className="text-left text-xs text-muted">
             {a.totalsCaption(fmt.date(covid.window[0]), fmt.date(covid.window[1]))}
@@ -121,7 +122,7 @@ function CovidSection({ covid }: { covid: AnalyticsData['covid'] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
 
       <h4 className="mt-8 text-sm font-semibold">{a.forecastTitle}</h4>
       <p className="mt-1 text-xs text-muted">{a.forecastIntro}</p>
@@ -131,7 +132,7 @@ function CovidSection({ covid }: { covid: AnalyticsData['covid'] }) {
         active={selected.code}
         onSelect={setCode}
       />
-      <div className="mt-3 overflow-x-auto">
+      <TableScroll className="mt-3" label={a.forecastCaption(name(selected))}>
         <table className="w-full min-w-[36rem] text-left text-sm">
           <caption className="sr-only">{a.forecastCaption(name(selected))}</caption>
           <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
@@ -166,7 +167,7 @@ function CovidSection({ covid }: { covid: AnalyticsData['covid'] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       <p className="mt-3 text-xs text-muted">{a.dataSource(covid.citation, covid.data_sha256, covid.code)}</p>
     </div>
   )
@@ -209,8 +210,8 @@ function AgeBmiSection({ datasets }: { datasets: AnalyticsData['age_bmi'] }) {
 export function AnalyticsPage({ data = analytics }: { data?: AnalyticsData }) {
   const { t, tx } = useI18n()
   return (
-    <section className="mt-12 rounded-2xl border border-line p-6" aria-labelledby="analytics-title">
-      <h2 id="analytics-title" className="text-2xl font-bold">
+    <section className="mt-12 rounded-2xl border border-line bg-surface p-4 sm:p-6" aria-labelledby="analytics-title">
+      <h2 id="analytics-title" className="font-display text-2xl font-semibold tracking-tight">
         {t.analytics.title}
       </h2>
       <p className="mt-2 text-sm text-muted">{tx(data.status)}</p>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TableScroll } from './TableScroll'
 import { useI18n } from '../i18n/core'
 import { type DatasetResults, diabetesResults, direction } from '../lib/diabetesResults'
 
@@ -18,7 +19,7 @@ function DatasetPanel({ d }: { d: DatasetResults }) {
         {r.heldOut(fmt.int(d.test_rows), fmt.num(d.test_prevalence), fmt.num(d.dummy_pr_auc))}
       </p>
 
-      <div className="mt-4 overflow-x-auto">
+      <TableScroll className="mt-4" label={r.tableCaption(tx(d.title))}>
         <table className="w-full min-w-[36rem] text-left text-sm">
           <caption className="sr-only">{r.tableCaption(tx(d.title))}</caption>
           <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
@@ -40,14 +41,14 @@ function DatasetPanel({ d }: { d: DatasetResults }) {
                     </span>
                   )}
                 </th>
-                <td className="py-2 pr-3 tabular-nums">{fmt.interval(m.pr_auc)}</td>
-                <td className="py-2 pr-3 tabular-nums">{fmt.interval(m.roc_auc)}</td>
-                <td className="py-2 tabular-nums">{m.model === 'logreg' ? r.baseline : fmt.interval(m.pr_auc_vs_logreg, true)}</td>
+                <td className="py-2 pr-3 whitespace-nowrap tabular-nums">{fmt.interval(m.pr_auc)}</td>
+                <td className="py-2 pr-3 whitespace-nowrap tabular-nums">{fmt.interval(m.roc_auc)}</td>
+                <td className="py-2 whitespace-nowrap tabular-nums">{m.model === 'logreg' ? r.baseline : fmt.interval(m.pr_auc_vs_logreg, true)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       <p className="mt-2 text-xs text-muted">
         {r.diffNote}
       </p>
@@ -55,7 +56,7 @@ function DatasetPanel({ d }: { d: DatasetResults }) {
       <h3 className="mt-6 text-sm font-semibold">
         {r.rulesTitle(model(d.selected))}
       </h3>
-      <div className="mt-2 overflow-x-auto">
+      <TableScroll className="mt-2" label={r.rulesCaption}>
         <table className="w-full min-w-[36rem] text-left text-sm">
           <caption className="sr-only">{r.rulesCaption}</caption>
           <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
@@ -70,14 +71,14 @@ function DatasetPanel({ d }: { d: DatasetResults }) {
             {d.thresholds.map((p) => (
               <tr key={p.policy} className="border-b border-line">
                 <th scope="row" className="py-2 pr-3 font-normal">{r.policies[p.policy] ?? p.policy}</th>
-                <td className="py-2 pr-3 tabular-nums">{fmt.interval(p.recall)}</td>
-                <td className="py-2 pr-3 tabular-nums">{fmt.interval(p.specificity)}</td>
-                <td className="py-2 tabular-nums">{fmt.interval(p.precision)}</td>
+                <td className="py-2 pr-3 whitespace-nowrap tabular-nums">{fmt.interval(p.recall)}</td>
+                <td className="py-2 pr-3 whitespace-nowrap tabular-nums">{fmt.interval(p.specificity)}</td>
+                <td className="py-2 whitespace-nowrap tabular-nums">{fmt.interval(p.precision)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
 
       <h3 className="mt-6 text-sm font-semibold">{r.featuresTitle}</h3>
       <p className="mt-1 text-xs text-muted">
@@ -97,8 +98,8 @@ function DatasetPanel({ d }: { d: DatasetResults }) {
         </p>
       )}
       <p className="mt-4 text-xs text-muted">
-        {r.modelCard} <code className="rounded bg-sunken px-1 py-0.5 font-mono">{d.model_card}</code> · {r.d5Record}{' '}
-        <code className="rounded bg-sunken px-1 py-0.5 font-mono">{d.records.d5}</code>
+        {r.modelCard} <code className="rounded bg-sunken px-1 py-0.5 font-mono break-all">{d.model_card}</code> · {r.d5Record}{' '}
+        <code className="rounded bg-sunken px-1 py-0.5 font-mono break-all">{d.records.d5}</code>
       </p>
     </div>
   )
@@ -122,8 +123,8 @@ export function DiabetesResults({ data = diabetesResults }: { data?: typeof diab
   }
 
   return (
-    <section className="mt-12 rounded-2xl border border-line p-6" aria-labelledby="diabetes-results-title">
-      <h2 id="diabetes-results-title" className="text-2xl font-bold">
+    <section className="mt-12 rounded-2xl border border-line bg-surface p-4 sm:p-6" aria-labelledby="diabetes-results-title">
+      <h2 id="diabetes-results-title" className="font-display text-2xl font-semibold tracking-tight">
         {t.results.title}
       </h2>
       <p className="mt-2 text-sm text-muted">

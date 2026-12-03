@@ -24,6 +24,12 @@ In development, the Vite dev server proxies `/api` and `/health` to the FastAPI 
 
 Hash URLs, so every page works on GitHub Pages and can be linked: `#/` (home), `#/diabetes`, `#/dermatology`, `#/analytics`. Unknown addresses show a not-found page. The router is `src/lib/router.ts` (no dependency); the pages are in `src/pages/`, and the layout with the menu is in `App.tsx`. To add a page, add its path to `ROUTES`, a menu item in `components/MainNav.tsx`, its `nav`/`pages` text in both dictionaries, and its case in `App.tsx`. Every page starts with an `h1` that has `id="page-title"` (focus moves there after navigation).
 
+## Fonts and layout
+
+- **Fonts are self-hosted.** Inter (text) and Source Serif 4 (headings) come from the `@fontsource-variable` npm packages (SIL Open Font License 1.1). They are bundled into `dist/`, with Greek subsets included. No request goes to a third-party font server, so visitors' IP addresses are not sent elsewhere. An e2e test checks that every request stays on the site.
+- **Phones:** every page fits 360 px without sideways scrolling, and an e2e test checks this in both languages. Wide tables scroll inside their own box (`components/TableScroll.tsx`). The box is focusable, so the arrow keys scroll it, and it shows a "scroll sideways" hint on small screens.
+- **Dark mode** follows the system. `color-scheme: light dark` makes native controls (inputs, scrollbars) match.
+
 ## Languages (English / Greek)
 
 All text on screen comes from `src/i18n/en.ts` (the source of truth) and `src/i18n/el.ts` (same keys; TypeScript fails if one is missing). Read it with `const { t, fmt, tx } = useI18n()`:

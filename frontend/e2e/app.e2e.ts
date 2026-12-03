@@ -12,6 +12,12 @@ async function openApp(page: Page, path: PagePath = '/') {
   await expect(page.getByRole('status').filter({ hasText: 'API online' })).toBeVisible()
 }
 
+/** Opens a page in whatever language the browser locale selects (waits for the backend). */
+async function openAppAnyLanguage(page: Page, path: PagePath) {
+  await page.goto(`/#${path}`)
+  await expect(page.getByRole('status').filter({ hasText: /API online|Το API λειτουργεί/ })).toBeVisible()
+}
+
 async function axeSummary(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
   return violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
@@ -73,6 +79,26 @@ test.describe('whole page', () => {
   })
 })
 
+test.describe('privacy and fonts', () => {
+  test('makes no request to another site (fonts are served locally)', async ({ page }) => {
+    const hosts = new Set<string>()
+    page.on('request', (req) => hosts.add(new URL(req.url()).hostname))
+    for (const path of PAGES) await openApp(page, path)
+    expect([...hosts]).toEqual(['127.0.0.1'])
+  })
+
+  test('uses the self-hosted fonts, Greek included', async ({ page }) => {
+    await openApp(page)
+    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'Ελληνικά' }).click()
+    await page.evaluate('document.fonts.ready')
+    const loaded = await page.evaluate<string[]>(
+      `[...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replaceAll('"', ''))`,
+    )
+    expect(loaded).toContain('Inter Variable')
+    expect(loaded).toContain('Source Serif 4 Variable')
+  })
+})
+
 test.describe('pages and navigation', () => {
   test('the menu moves between pages, and Back returns', async ({ page }) => {
     await openApp(page)
@@ -102,12 +128,30 @@ test.describe('pages and navigation', () => {
     await expect(page.getByRole('heading', { name: 'Research modules' })).toBeVisible()
   })
 
-  test('the menu fits a phone screen', async ({ page }) => {
+  for (const locale of ['en-GB', 'el-GR']) {
+    test.describe(`phone width (${locale})`, () => {
+      test.use({ locale, viewport: { width: 360, height: 740 } })
+      for (const path of PAGES) {
+        test(`${path} fits without sideways page scrolling, with the whole menu visible`, async ({ page }) => {
+          await openAppAnyLanguage(page, path)
+          const width = await page.evaluate<number>('document.documentElement.scrollWidth')
+          expect(width).toBeLessThanOrEqual(360)
+          for (const link of await page.getByRole('navigation').getByRole('link').all()) {
+            await expect(link).toBeInViewport({ ratio: 1 })
+          }
+        })
+      }
+    })
+  }
+
+  test('wide tables scroll inside their own box and can be reached with the keyboard', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
-    await openApp(page)
-    const width = await page.evaluate<number>('document.documentElement.scrollWidth')
-    expect(width).toBeLessThanOrEqual(360) // no sideways scrolling of the whole page
-    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Home' })).toBeVisible()
+    await openApp(page, '/diabetes')
+    const box = page.getByRole('region', { name: /test performance by model/ })
+    await box.focus()
+    await expect(box).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect.poll(() => box.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
   })
 })
 

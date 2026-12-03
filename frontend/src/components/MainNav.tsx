@@ -12,8 +12,8 @@ const ITEMS: { route: Route; key: 'home' | 'diabetes' | 'dermatology' | 'analyti
 export function MainNav({ current }: { current: Route | null }) {
   const { t } = useI18n()
   return (
-    <nav aria-label={t.nav.label} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex gap-1 whitespace-nowrap">
+    <nav aria-label={t.nav.label} className="-mx-2 overflow-x-auto sm:mx-0">
+      <ul className="flex gap-0.5 whitespace-nowrap sm:gap-1">
         {ITEMS.map(({ route, key }) => {
           const active = route === current
           return (
@@ -22,8 +22,10 @@ export function MainNav({ current }: { current: Route | null }) {
                 href={href(route)}
                 aria-current={active ? 'page' : undefined}
                 className={
-                  'inline-block rounded-lg px-3 py-2 text-sm font-medium transition-colors ' +
-                  (active ? 'bg-sunken text-ink' : 'text-muted hover:bg-sunken hover:text-ink')
+                  'inline-block rounded-lg px-2 py-2 text-sm font-medium transition-colors sm:px-3 ' +
+                  (active
+                    ? 'bg-sunken text-ink shadow-[inset_0_-2px_0_var(--color-accent)]'
+                    : 'text-muted hover:bg-sunken hover:text-ink')
                 }
               >
                 {t.nav[key]}
