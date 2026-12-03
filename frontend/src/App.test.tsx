@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { en } from './i18n/en'
 import type { ApiInfo } from './lib/types'
 
 const info: ApiInfo = {
@@ -184,6 +185,21 @@ describe('pages and navigation', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Σχετικά & μέθοδος' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Σύνολα δεδομένων που χρησιμοποιεί το πρωτότυπο' })).toHaveTextContent('253.680 γραμμές')
     expect(screen.queryByRole('heading', { name: 'Πώς κατασκευάστηκε' })).not.toBeInTheDocument()
+  })
+
+  it('about page uses the new layout with the same facts', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    window.location.hash = '#/about'
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'About & method' }).closest('.bg-topic-yellow')).not.toBeNull()
+    const method = screen.getByRole('region', { name: en.about.methodTitle })
+    for (const word of ['split', 'compare', 'check']) expect(within(method).getByText(word)).toBeInTheDocument()
+    const steps = within(method).getAllByRole('listitem')
+    expect(steps.map((li) => li.textContent)).toEqual(en.about.method.map((m, i) => `${i + 1}${m.title}${m.body}`))
+    const cards = screen.getByRole('list', { name: en.about.dataCaption })
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(5)
+    expect(within(cards).getAllByRole('listitem')[0]).toHaveTextContent(en.about.datasets.pima.name)
+    expect(within(cards).getAllByRole('listitem')[0]).toHaveTextContent('768')
   })
 
   it('shows a not-found page for an unknown address, in both languages', async () => {

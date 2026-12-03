@@ -248,6 +248,19 @@ test.describe('home page', () => {
   })
 })
 
+test.describe('about page', () => {
+  test('about: datasets are cards on phones and a table on wide screens', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await openApp(page, '/about')
+    const cards = page.getByRole('list', { name: 'Datasets used by the prototype' })
+    await expect(cards).toBeVisible()
+    await expect(page.locator('main table')).toBeHidden()
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(cards).toBeHidden()
+    await expect(page.locator('main table')).toBeVisible()
+  })
+})
+
 test.describe('diabetes demo (synthetic parameters)', () => {
   test('scores the default example through the real API', async ({ page }) => {
     await openApp(page, '/diabetes')

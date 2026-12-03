@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { TabBox } from '../components/TabBox'
 import { TableScroll } from '../components/TableScroll'
 import { useI18n } from '../i18n/core'
 import { analytics } from '../lib/analytics'
+import { Reveal } from '../motion/Reveal'
 import { PageHeading } from './PageHeading'
 
 const REPRODUCE_URL = 'https://github.com/alikiklimi/healthcare-ai-thesis/blob/main/docs/reproducibility/REPRODUCE.md'
@@ -11,14 +13,19 @@ const ROWS = { pima: 768, early: 520, cdc: 253_680 } as const
 const HAM = { images: 10_015, lesions: 7_470 } as const
 const DATASETS = ['pima', 'early', 'cdc', 'who', 'ham'] as const
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+/** The method's six steps under the home page's three words: split (1), compare (2–4), check (5–6). */
+const GROUPS = [[0], [1, 2, 3], [4, 5]] as const
+const WORD_BG = ['bg-topic-salmon', 'bg-topic-pink', 'bg-topic-green'] as const
+const card = 'rounded-[18px] border border-line bg-surface p-5 sm:p-7'
+
+function Section({ id, title, children, wide = false, boxed = false }: { id: string; title: string; children: ReactNode; wide?: boolean; boxed?: boolean }) {
   return (
-    <section className="mt-12 max-w-3xl" aria-labelledby={id}>
+    <Reveal as="section" className={`mt-12 ${wide ? '' : 'max-w-3xl'} ${boxed ? card : ''}`} aria-labelledby={id}>
       <h2 id={id} className="font-display text-2xl font-semibold tracking-tight">
         {title}
       </h2>
       <div className="mt-3 space-y-3 leading-relaxed text-ink">{children}</div>
-    </section>
+    </Reveal>
   )
 }
 
@@ -35,17 +42,33 @@ export function AboutPage() {
   }
   return (
     <>
-      <PageHeading title={t.nav.about} lead={a.lead} />
+      <PageHeading title={t.nav.about} lead={a.lead} color="yellow" />
 
-      <Section id="about-what" title={a.whatTitle}>
+      <Section id="about-what" title={a.whatTitle} boxed>
         {a.what.map((p) => (
           <p key={p}>{p}</p>
         ))}
       </Section>
 
-      <Section id="about-data" title={a.dataTitle}>
+      <Section id="about-data" title={a.dataTitle} wide>
         <p>{a.dataIntro}</p>
-        <TableScroll label={a.dataCaption} className="mt-4">
+        {/* Cards on phones, the table on wider screens; the hidden one is display:none for everyone. */}
+        <ul aria-label={a.dataCaption} className="mt-4 grid gap-3 sm:hidden">
+          {DATASETS.map((k) => (
+            <li key={k} className={card}>
+              <h3 className="font-semibold">{d[k].name}</h3>
+              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                <dt className="font-mono text-xs leading-5 text-muted">{a.dataHead.size}</dt>
+                <dd className="tabular-nums">{sizes[k]}</dd>
+                <dt className="font-mono text-xs leading-5 text-muted">{a.dataHead.use}</dt>
+                <dd>{d[k].use}</dd>
+                <dt className="font-mono text-xs leading-5 text-muted">{a.dataHead.source}</dt>
+                <dd className="text-muted">{d[k].source}</dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <TableScroll label={a.dataCaption} className="mt-4 hidden sm:block">
           <table className="w-full min-w-[36rem] text-left text-sm">
             <caption className="sr-only">{a.dataCaption}</caption>
             <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
@@ -71,20 +94,27 @@ export function AboutPage() {
         <p className="text-sm text-muted">{a.dataNote}</p>
       </Section>
 
-      <Section id="about-method" title={a.methodTitle}>
-        <ol className="space-y-4">
-          {a.method.map((step, i) => (
-            <li key={step.title} className="flex gap-4">
-              <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sunken text-sm font-semibold text-accent tabular-nums">
-                {i + 1}
-              </span>
-              <div>
-                <h3 className="font-semibold">{step.title}</h3>
-                <p className="mt-1 text-muted">{step.body}</p>
+      <Section id="about-method" title={a.methodTitle} wide>
+        <TabBox tab="01 — 06">
+          <div className="grid gap-8 md:grid-cols-3">
+            {GROUPS.map((group, g) => (
+              <div key={g}>
+                <span className={`chunky inline-block px-1.5 text-2xl text-on-topic ${WORD_BG[g]}`}>{t.home.steps[g][0]}</span>
+                <ol start={group[0] + 1} className="mt-4 space-y-5">
+                  {group.map((i) => (
+                    <li key={i} className="flex gap-3">
+                      <span className="grid size-7 shrink-0 place-items-center bg-ink font-mono text-sm text-canvas">{fmt.int(i + 1)}</span>
+                      <div>
+                        <h3 className="font-semibold">{a.method[i].title}</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-muted">{a.method[i].body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            </li>
-          ))}
-        </ol>
+            ))}
+          </div>
+        </TabBox>
         <p className="rounded-xl border border-warn-line bg-warn-bg px-4 py-3 text-sm text-warn-ink">{a.pimaNote}</p>
       </Section>
 
@@ -94,7 +124,7 @@ export function AboutPage() {
         ))}
       </Section>
 
-      <Section id="about-limits" title={a.limitsTitle}>
+      <Section id="about-limits" title={a.limitsTitle} boxed>
         <ul className="list-disc space-y-2 pl-5">
           {a.limits.map((p) => (
             <li key={p}>{p}</li>
