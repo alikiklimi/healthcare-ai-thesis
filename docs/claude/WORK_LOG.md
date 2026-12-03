@@ -417,3 +417,21 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Smoke test with the real parameters:** the D5 endpoint returns 200, `Pima Logistic Regression (D5)`, version `d5-20261202T214827Z`.
 
 **Next:** optional browser check of the page; then dermatology CV summary (tonight).
+
+## 2026-12-03 — WP9 W7: analytics page (aggregates only)
+
+**Branch:** `feat/wp9-analytics-page`. Implements decision #38: an optional app section with aggregate W1/W2 charts only, nothing user-specific.
+
+- **ML (`covid_ml/export_app.py`, 4 tests):** builds `frontend/src/results/analytics.json` (committed, ~48 KB) from committed records only.
+  - COVID: weekly series per country from the first evaluated week (approximate, 3 significant figures), exact totals/peaks, forecast comparisons at h = 1 and h = 4.
+  - Diabetes: outcome share by age/BMI band on development rows, suppressed bands kept suppressed.
+  - A sync test checks the JSON against the records and the approximate peak against the exact one. Covid suite: 11 passed with `-W error`.
+- **Frontend:**
+  - New `AnalyticsPage` with two hand-built SVG charts: `WeeklyLineChart` (small multiples, 2px line, 10% area, peak label, crosshair and tooltip on pointer and ←/→ keys, live readout) and `ShareDotChart` (share with 95% interval per band, overall reference line, focusable rows with tooltips).
+  - Tables: exact totals and deaths, forecast Δ vs naive with intervals and a verdict (better/worse only when the interval excludes 0), and a table view of the band charts.
+  - Series colour token `--color-series-1` (#257de0 light, #338ced dark), checked with the dataviz palette validator against both surfaces.
+  - Wording: reported cases are not infections; sample shares are not prevalence or anyone's risk; datasets are not comparable.
+  - 43 tests pass (7 new); lint, typecheck and build pass.
+
+**Next:** browser check of the page; dermatology CV summary tonight.
+
