@@ -17,7 +17,7 @@ function leaves(obj: unknown, path = ''): Leaf[] {
 const render = (v: unknown) => (typeof v === 'function' ? (v as (...a: string[]) => string)('A', 'B', 'C', 'D', 'E') : v)
 
 // Texts that are legitimately the same in both languages (codes, names, units).
-const SAME = new Set(['diabetesDemo.fields.BMI', 'modules.catalogue.explainability[1]', 'pages.docTitle'])
+const SAME = new Set(['diabetesDemo.fields.BMI', 'modules.catalogue.explainability[1]', 'pages.docTitle', 'about.datasets.ham.name'])
 
 describe('dictionaries', () => {
   const enLeaves = new Map(leaves(en))

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
  * Minimal hash router: `#/diabetes` → '/diabetes'. Hash URLs work on GitHub Pages (no server
  * rewrites) and keep each page linkable. Other hashes (none are used) are treated as the home page.
  */
-export const ROUTES = ['/', '/diabetes', '/dermatology', '/analytics'] as const
+export const ROUTES = ['/', '/diabetes', '/dermatology', '/analytics', '/about'] as const
 export type Route = (typeof ROUTES)[number]
 
 export function parseHash(hash: string): Route | null {

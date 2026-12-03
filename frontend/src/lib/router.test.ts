@@ -10,6 +10,7 @@ describe('parseHash', () => {
     ['#/diabetes/', '/diabetes'],
     ['#/analytics', '/analytics'],
     ['#/dermatology', '/dermatology'],
+    ['#/about', '/about'],
     ['#main', '/'], // a plain in-page anchor is not a page address
   ])('%s → %s', (hash, route) => {
     expect(parseHash(hash)).toBe(route)

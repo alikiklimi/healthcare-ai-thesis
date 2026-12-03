@@ -543,3 +543,25 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **API:** unchanged.
 
 **Next:** milestone 4 (About & method page).
+
+## 2026-12-03 — Frontend milestone 4: About & method page
+
+**Branch:** `feat/about-method` (from `main` after PR #41).
+
+- **New page `#/about`** (`src/pages/AboutPage.tsx`), in English and Greek. It is written only from repository records (decisions #3, #7–#8, #14–#17, #20, #24–#25, #31–#34, #39–#40, the dataset registry and the dermatology audit):
+  - what the prototype is and is not; nothing entered or uploaded is stored (checked: the backend only logs model-loading errors);
+  - datasets table: sizes from the registry and audit, use, source; never combined or compared; licences still being checked (memo D8);
+  - the diabetes method in 6 steps (split first, nested CV, PR-AUC chosen in advance, thresholds from development rows, one-time D5 test, Shapley values on development rows), plus the Pima / Experiment 0 caveat;
+  - dermatology and COVID/age-BMI method. No image results are shown, because the CV is still running;
+  - limits, reproducibility (link to `REPRODUCE.md` on GitHub), AI-assistance disclosure, credits (fonts, the required WHO citation).
+
+  The page contains no scores and no conclusions.
+- **Menu:** fifth item "About & method". On phones the menu now wraps to a second line instead of scrolling, so all items stay visible.
+- **Tests:**
+  - unit 84 (4 new): router, page opened directly, About content and disclosure in both languages with locale number formats, "no English in Greek" on `#/about`;
+  - e2e 45: every existing per-page check (axe light/dark/Greek, 360 px EN/EL, no outside requests) now includes `#/about`;
+  - lint, typecheck and build pass. Screenshots at 360 px (EL) and 1280 px (EN).
+- **For Alice:** review the Greek page text and the disclosure wording (`docs/TRANSLATION_REVIEW.md`). Author, supervisor and institution names are deliberately not on the public page; add them only if you want them there.
+- **API:** unchanged.
+
+**Next:** the four frontend milestones are complete. Remaining project work: dermatology CV results, CDC re-run, WP11 part B.

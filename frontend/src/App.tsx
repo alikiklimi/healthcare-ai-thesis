@@ -6,6 +6,7 @@ import { useBackendInfo } from './hooks/useBackendInfo'
 import { useI18n } from './i18n/core'
 import { I18nProvider } from './i18n/I18nProvider'
 import { href, useRoute, type Route } from './lib/router'
+import { AboutPage } from './pages/AboutPage'
 import { HomePage } from './pages/HomePage'
 import { AnalyticsRoute, DermatologyPage, DiabetesPage, NotFoundPage } from './pages/Pages'
 
@@ -14,6 +15,7 @@ const TITLE_KEY = {
   '/diabetes': 'diabetes',
   '/dermatology': 'dermatology',
   '/analytics': 'analytics',
+  '/about': 'about',
 } as const satisfies Record<Route, string | null>
 
 function Shell() {
@@ -80,6 +82,7 @@ function Shell() {
         {route === '/diabetes' && <DiabetesPage />}
         {route === '/dermatology' && <DermatologyPage />}
         {route === '/analytics' && <AnalyticsRoute />}
+        {route === '/about' && <AboutPage />}
         {route === null && <NotFoundPage />}
       </main>
 

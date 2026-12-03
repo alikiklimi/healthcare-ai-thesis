@@ -83,6 +83,20 @@ Variable names from the datasets (Glucose, GenHlth, BMI, …), metric names (PR-
 | one-time final test (D5) | μοναδικός τελικός έλεγχος (D5) | draft |
 | Scroll sideways to see the whole table. | Σύρετε οριζόντια για να δείτε όλο τον πίνακα. | draft |
 
+## About & method page (milestone 4)
+
+The whole page is a Greek **draft**, written from the repository's records (`DECISIONS.md`, `DATASET_REGISTRY.md`). Please check in particular:
+
+| English | Greek draft | Status |
+|---|---|---|
+| About & method | Σχετικά & μέθοδος | draft |
+| de-identified datasets | ανωνυμοποιημένα σύνολα δεδομένων | draft |
+| nested cross-validation | εμφωλευμένη διασταυρούμενη επικύρωση | draft |
+| out-of-fold scores | βαθμολογίες εκτός fold | draft |
+| paired comparisons | ζευγαρωτές συγκρίσεις | draft |
+| calibrated probabilities | βαθμονομημένες πιθανότητες | draft |
+| AI-assistance disclosure ("How it was built") | «Πώς κατασκευάστηκε» | **wording must match the university's AI policy** |
+
 ## Formats
 
 In Greek, numbers use a decimal comma and a thousands dot (`0,732`, `253.680`, `34,8%`), dates use Greek month names (`3 Δεκ 2026`), and compact numbers use `χιλ.` and `εκ.` (`241 χιλ.`). In English, numbers stay `0.732`, `253,680` and `241K`.
