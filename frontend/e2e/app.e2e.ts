@@ -360,6 +360,28 @@ test.describe('results and analytics', () => {
     await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
   })
 
+  test.describe('analytics with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('analytics with reduced motion: charts are fully drawn at once', async ({ page }) => {
+      await page.goto('/#/analytics')
+      const figures = page.locator('main figure')
+      await expect(figures.first()).toBeVisible()
+      const states = await page.evaluate<(string | null)[]>("[...document.querySelectorAll('main figure')].map((f) => f.getAttribute('data-chart-drawn'))")
+      expect(states.length).toBeGreaterThan(0)
+      expect(new Set(states)).toEqual(new Set(['true']))
+      const dash = await page.evaluate<string[]>("[...document.querySelectorAll('main figure path[fill=\"none\"]')].map((p) => getComputedStyle(p).strokeDasharray)")
+      expect(new Set(dash)).toEqual(new Set(['none']))
+    })
+  })
+
+  test('analytics: charts finish drawing when scrolled into view', async ({ page }) => {
+    await openApp(page, '/analytics')
+    const last = page.locator('main figure').last()
+    await last.scrollIntoViewIfNeeded()
+    await expect(last).toHaveAttribute('data-chart-drawn', 'true', { timeout: 4000 })
+  })
+
   test('weekly charts can be read with the keyboard', async ({ page }) => {
     await openApp(page, '/analytics')
     const chart = page.getByRole('img', { name: 'Greece' })

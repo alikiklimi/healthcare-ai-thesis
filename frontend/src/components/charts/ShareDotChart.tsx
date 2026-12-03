@@ -1,4 +1,6 @@
-import { useId, useState } from 'react'
+import { m } from 'motion/react'
+import { useId, useRef, useState } from 'react'
+import { useChartEntrance } from './useChartEntrance'
 import { useI18n } from '../../i18n/core'
 import type { Band } from '../../lib/analytics'
 
@@ -16,6 +18,8 @@ export function ShareDotChart({ title, bands, overall, note }: { title: string; 
   const a = t.analytics
   const pct = fmt.pct
   const titleId = useId()
+  const ref = useRef<HTMLElement>(null)
+  const entrance = useChartEntrance(ref)
   const H = M.top + bands.length * ROW + M.bottom
   const maxHi = Math.max(overall, ...bands.map((b) => (b.suppressed ? 0 : b.hi)))
   const xMax = Math.min(1, Math.ceil(maxHi * 10 + 0.5) / 10)
@@ -25,7 +29,7 @@ export function ShareDotChart({ title, bands, overall, note }: { title: string; 
 
   const active_ = active === null ? null : bands[active]
   return (
-    <figure className="relative m-0">
+    <figure ref={ref} data-chart-drawn={entrance.drawn || undefined} className="relative m-0">
       <figcaption id={titleId} className="text-sm font-semibold">
         {title}
       </figcaption>
@@ -68,10 +72,41 @@ export function ShareDotChart({ title, bands, overall, note }: { title: string; 
                   {a.suppressedShort}
                 </text>
               ) : (
-                <>
-                  <line x1={sx(b.lo)} x2={sx(b.hi)} y1={y} y2={y} stroke="var(--color-series-1)" strokeWidth={2} strokeLinecap="round" />
-                  <circle cx={sx(b.share)} cy={y} r={4} fill="var(--color-series-1)" stroke="var(--color-surface)" strokeWidth={2} />
-                </>
+                entrance.animate ? (
+                  <>
+                    {/* The interval grows outwards from the dot: two halves, each drawn from the share. */}
+                    {[b.lo, b.hi].map((end) => (
+                      <m.line
+                        key={end}
+                        x1={sx(b.share)}
+                        x2={sx(end)}
+                        y1={y}
+                        y2={y}
+                        stroke="var(--color-series-1)"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: entrance.shown ? 1 : 0 }}
+                        transition={{ duration: 0.5, ease: 'easeOut', delay: 0.15 + i * 0.06 }}
+                      />
+                    ))}
+                    <m.circle
+                      cx={sx(b.share)}
+                      cy={y}
+                      fill="var(--color-series-1)"
+                      stroke="var(--color-surface)"
+                      strokeWidth={2}
+                      initial={{ r: 0 }}
+                      animate={{ r: entrance.shown ? 4 : 0 }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 20, delay: i * 0.06 }}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <line x1={sx(b.lo)} x2={sx(b.hi)} y1={y} y2={y} stroke="var(--color-series-1)" strokeWidth={2} strokeLinecap="round" />
+                    <circle cx={sx(b.share)} cy={y} r={4} fill="var(--color-series-1)" stroke="var(--color-surface)" strokeWidth={2} />
+                  </>
+                )
               )}
             </g>
           )

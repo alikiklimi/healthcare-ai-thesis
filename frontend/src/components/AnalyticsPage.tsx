@@ -4,6 +4,8 @@ import { useI18n } from '../i18n/core'
 import { analytics, type AnalyticsData, type Band, verdict } from '../lib/analytics'
 import { ShareDotChart } from './charts/ShareDotChart'
 import { WeeklyLineChart } from './charts/WeeklyLineChart'
+import { Disclosure } from './Disclosure'
+import { SlidingIndicator } from './SlidingTabs'
 
 function Choice<T extends { id: string; label: string }>({
   items,
@@ -24,8 +26,9 @@ function Choice<T extends { id: string; label: string }>({
           type="button"
           aria-pressed={it.id === active}
           onClick={() => onSelect(it.id)}
-          className="rounded-full border border-line px-3 py-1.5 text-sm aria-pressed:border-accent aria-pressed:font-semibold aria-pressed:text-accent"
+          className="relative isolate rounded-full border border-line px-3 py-1.5 text-sm transition-colors duration-150 hover:border-ink aria-pressed:border-ink aria-pressed:font-semibold aria-pressed:text-canvas"
         >
+          {it.id === active && <SlidingIndicator id={`choice-${label}`} />}
           {it.label}
         </button>
       ))}
@@ -91,84 +94,86 @@ function CovidSection({ covid }: { covid: AnalyticsData['covid'] }) {
         ))}
       </div>
 
-      <TableScroll className="mt-6" label={a.totalsCaption(fmt.date(covid.window[0]), fmt.date(covid.window[1]))}>
-        <table className="w-full min-w-[36rem] text-left text-sm">
-          <caption className="text-left text-xs text-muted">
-            {a.totalsCaption(fmt.date(covid.window[0]), fmt.date(covid.window[1]))}
-          </caption>
-          <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
-            <tr>
-              <th scope="col" className="py-2 pr-3">{a.colCountry}</th>
-              <th scope="col" className="py-2 pr-3">{a.colCases}</th>
-              <th scope="col" className="py-2 pr-3">{a.colDeaths}</th>
-              <th scope="col" className="py-2">{a.colPeak}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {covid.countries.map((c) => (
-              <tr key={c.code} className="border-b border-line">
-                <th scope="row" className="py-2 pr-3 font-normal">{name(c)}</th>
-                <td className="py-2 pr-3 tabular-nums">{fmt.int(c.total_cases)}</td>
-                <td className="py-2 pr-3 tabular-nums">
-                  {fmt.int(c.total_deaths_reported)}
-                  {c.deaths_missing_weeks > 0 && (
-                    <span className="text-muted"> {a.weeksMissing(fmt.int(c.deaths_missing_weeks))}</span>
-                  )}
-                </td>
-                <td className="py-2 tabular-nums">
-                  {fmt.date(c.peak_week)} ({fmt.compact(c.peak_cases)})
-                </td>
+      <Disclosure id="covid-details" label={a.covidDetailsLabel}>
+        <TableScroll className="mt-2" label={a.totalsCaption(fmt.date(covid.window[0]), fmt.date(covid.window[1]))}>
+          <table className="w-full min-w-[36rem] text-left text-sm">
+            <caption className="text-left text-xs text-muted">
+              {a.totalsCaption(fmt.date(covid.window[0]), fmt.date(covid.window[1]))}
+            </caption>
+            <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
+              <tr>
+                <th scope="col" className="py-2 pr-3">{a.colCountry}</th>
+                <th scope="col" className="py-2 pr-3">{a.colCases}</th>
+                <th scope="col" className="py-2 pr-3">{a.colDeaths}</th>
+                <th scope="col" className="py-2">{a.colPeak}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableScroll>
+            </thead>
+            <tbody>
+              {covid.countries.map((c) => (
+                <tr key={c.code} className="border-b border-line">
+                  <th scope="row" className="py-2 pr-3 font-normal">{name(c)}</th>
+                  <td className="py-2 pr-3 tabular-nums">{fmt.int(c.total_cases)}</td>
+                  <td className="py-2 pr-3 tabular-nums">
+                    {fmt.int(c.total_deaths_reported)}
+                    {c.deaths_missing_weeks > 0 && (
+                      <span className="text-muted"> {a.weeksMissing(fmt.int(c.deaths_missing_weeks))}</span>
+                    )}
+                  </td>
+                  <td className="py-2 tabular-nums">
+                    {fmt.date(c.peak_week)} ({fmt.compact(c.peak_cases)})
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
 
-      <h4 className="mt-8 text-sm font-semibold">{a.forecastTitle}</h4>
-      <p className="mt-1 text-xs text-muted">{a.forecastIntro}</p>
-      <Choice
-        label={a.countryGroup}
-        items={covid.countries.map((c) => ({ id: c.code, label: name(c) }))}
-        active={selected.code}
-        onSelect={setCode}
-      />
-      <TableScroll className="mt-3" label={a.forecastCaption(name(selected))}>
-        <table className="w-full min-w-[36rem] text-left text-sm">
-          <caption className="sr-only">{a.forecastCaption(name(selected))}</caption>
-          <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
-            <tr>
-              <th scope="col" className="py-2 pr-3">{a.colForecastModel}</th>
-              <th scope="col" className="py-2 pr-3">{a.colH1}</th>
-              <th scope="col" className="py-2">{a.colH4}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {models.map((m) => (
-              <tr key={m} className="border-b border-line">
-                <th scope="row" className="py-2 pr-3 font-normal">{a.forecastModels[m] ?? m}</th>
-                {[1, 4].map((h) => {
-                  const r = cell(m, h)
-                  if (!r) return <td key={h}>—</td>
-                  const v = verdict(r)
-                  return (
-                    <td key={h} className="py-2 pr-3 tabular-nums">
-                      {v === 'baseline' || v === 'identical' ? (
-                        a.verdicts[v]
-                      ) : (
-                        <>
-                          {fmt.interval({ point: r.diff_vs_naive!, lo: r.lo, hi: r.hi }, true)}{' '}
-                          <span className={v === 'better' ? 'font-semibold' : 'text-muted'}>· {a.verdicts[v]}</span>
-                        </>
-                      )}
-                    </td>
-                  )
-                })}
+        <h4 className="mt-8 text-sm font-semibold">{a.forecastTitle}</h4>
+        <p className="mt-1 text-xs text-muted">{a.forecastIntro}</p>
+        <Choice
+          label={a.countryGroup}
+          items={covid.countries.map((c) => ({ id: c.code, label: name(c) }))}
+          active={selected.code}
+          onSelect={setCode}
+        />
+        <TableScroll className="mt-3" label={a.forecastCaption(name(selected))}>
+          <table className="w-full min-w-[36rem] text-left text-sm">
+            <caption className="sr-only">{a.forecastCaption(name(selected))}</caption>
+            <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
+              <tr>
+                <th scope="col" className="py-2 pr-3">{a.colForecastModel}</th>
+                <th scope="col" className="py-2 pr-3">{a.colH1}</th>
+                <th scope="col" className="py-2">{a.colH4}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableScroll>
-      <p className="mt-3 text-xs text-muted">{a.dataSource(covid.citation, covid.data_sha256, covid.code)}</p>
+            </thead>
+            <tbody>
+              {models.map((m) => (
+                <tr key={m} className="border-b border-line">
+                  <th scope="row" className="py-2 pr-3 font-normal">{a.forecastModels[m] ?? m}</th>
+                  {[1, 4].map((h) => {
+                    const r = cell(m, h)
+                    if (!r) return <td key={h}>—</td>
+                    const v = verdict(r)
+                    return (
+                      <td key={h} className="py-2 pr-3 tabular-nums">
+                        {v === 'baseline' || v === 'identical' ? (
+                          a.verdicts[v]
+                        ) : (
+                          <>
+                            {fmt.interval({ point: r.diff_vs_naive!, lo: r.lo, hi: r.hi }, true)}{' '}
+                            <span className={v === 'better' ? 'font-semibold' : 'text-muted'}>· {a.verdicts[v]}</span>
+                          </>
+                        )}
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
+      </Disclosure>
+      <p className="mt-4 text-xs text-muted">{a.dataSource(covid.citation, covid.data_sha256, covid.code)}</p>
     </div>
   )
 }
@@ -198,11 +203,12 @@ function AgeBmiSection({ datasets }: { datasets: AnalyticsData['age_bmi'] }) {
           <p className="text-sm text-muted">{a.noBmi}</p>
         )}
       </div>
-      <details className="mt-4 text-sm">
-        <summary className="cursor-pointer text-accent">{a.showTable}</summary>
-        <BandTable caption={a.byAge} bands={d.by_age} />
-        {d.by_bmi && <BandTable caption={a.byBmi} bands={d.by_bmi} />}
-      </details>
+      <Disclosure id="age-bmi-table" label={a.showTable}>
+        <div className="text-sm">
+          <BandTable caption={a.byAge} bands={d.by_age} />
+          {d.by_bmi && <BandTable caption={a.byBmi} bands={d.by_bmi} />}
+        </div>
+      </Disclosure>
     </div>
   )
 }
@@ -210,7 +216,7 @@ function AgeBmiSection({ datasets }: { datasets: AnalyticsData['age_bmi'] }) {
 export function AnalyticsPage({ data = analytics }: { data?: AnalyticsData }) {
   const { t, tx } = useI18n()
   return (
-    <section className="mt-12 rounded-2xl border border-line bg-surface p-4 sm:p-6" aria-labelledby="analytics-title">
+    <section className="mt-10 rounded-[18px] border border-line bg-surface p-5 sm:p-8" aria-labelledby="analytics-title">
       <h2 id="analytics-title" className="font-display text-2xl font-semibold tracking-tight">
         {t.analytics.title}
       </h2>
