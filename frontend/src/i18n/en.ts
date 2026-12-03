@@ -16,6 +16,32 @@ export const en = {
     'Research prototype for a BSc dissertation. Not a medical device. Not for diagnosis, treatment or any medical decision.',
   footer: 'BSc dissertation research prototype. No patient data is stored.',
 
+  nav: {
+    label: 'Main',
+    home: 'Home',
+    diabetes: 'Diabetes',
+    dermatology: 'Dermatology',
+    analytics: 'Analytics',
+  },
+
+  pages: {
+    docTitle: (page: string) => `${page} · Αλικάντζαρος`,
+    explore: 'Explore the research',
+    cards: {
+      diabetes: 'Final-test results of seven models on three public diabetes datasets, with explanations, and a demo of the D5 Pima model.',
+      dermatology: 'Upload pipeline for dermoscopic images: validation and privacy now; the trained CNN will be connected after its evaluation.',
+      analytics: 'Aggregate charts only: WHO weekly COVID-19 cases with simple forecasts, and outcome shares by age and BMI band.',
+    },
+    diabetesLead:
+      'Three public datasets, each its own task. Results come from the one-time final test (D5); the demo runs the Pima model.',
+    dermatologyLead:
+      'The image pipeline of the dermatology module. The trained model is still being evaluated, so this page only checks images.',
+    analyticsLead: 'Descriptive, aggregate figures from committed records. Nothing here is about you or any individual.',
+    notFoundTitle: 'Page not found',
+    notFoundBody: 'There is no page at this address.',
+    notFoundBack: 'Go to the home page',
+  },
+
   status: {
     loading: 'Connecting…',
     online: 'API online',

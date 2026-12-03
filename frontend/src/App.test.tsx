@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { StrictMode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import type { ApiInfo } from './lib/types'
@@ -67,14 +68,76 @@ describe('App homepage', () => {
     expect(screen.getByText('Σύνδεση…')).toBeInTheDocument()
   })
 
-  it('has no English left on the page in Greek (apart from names, codes and units)', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(info))))
-    localStorage.setItem('lang', 'el')
+  it.each(['#/', '#/diabetes', '#/dermatology', '#/analytics', '#/nowhere'])(
+    'has no English left on %s in Greek (apart from names, codes and units)',
+    async (hash) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(info))))
+      localStorage.setItem('lang', 'el')
+      window.location.hash = hash
+      const { container } = render(<App />)
+      if (hash === '#/') await screen.findByText('Ταξινόμηση διαβήτη')
+      // Sentences of 4+ English words would mean a missed translation.
+      const english = (container.textContent ?? '').match(/\b(?:[A-Za-z]+[ ,]+){4,}[A-Za-z]+/g) ?? []
+      const allowed = /WHO Coronavirus|World Health Organization|uvicorn|More resources|Pima|BRFSS|codebook|Early Stage|Outcome/
+      expect(english.filter((s) => !allowed.test(s))).toEqual([])
+    },
+  )
+})
+
+describe('pages and navigation', () => {
+  it.each([
+    ['#/diabetes', 'Diabetes', 'diabetes-demo-title'],
+    ['#/dermatology', 'Dermatology', 'dermatology-demo-title'],
+    ['#/analytics', 'Analytics', 'analytics-title'],
+  ])('opens %s directly, with its own title and content', (hash, name, sectionId) => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    window.location.hash = hash
     const { container } = render(<App />)
-    await screen.findByText('Ταξινόμηση διαβήτη')
-    // Sentences of 4+ English words would mean a missed translation.
-    const english = (container.textContent ?? '').match(/\b(?:[A-Za-z]+[ ,]+){4,}[A-Za-z]+/g) ?? []
-    const allowed = /WHO Coronavirus|World Health Organization|uvicorn|More resources|Pima|BRFSS|codebook|Early Stage|Outcome/
-    expect(english.filter((s) => !allowed.test(s))).toEqual([])
+    expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument()
+    expect(container.querySelector(`#${sectionId}`)).not.toBeNull()
+    expect(document.title).toBe(`${name} · Αλικάντζαρος`)
+    expect(screen.getByRole('link', { name, current: 'page' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Disclaimer')).toBeInTheDocument()
+  })
+
+  it('moves between pages from the menu and focuses the new heading', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    render(<App />)
+    expect(screen.queryByRole('heading', { level: 1, name: 'Diabetes' })).toBeNull()
+    const menu = screen.getByRole('navigation', { name: 'Main' })
+    await userEvent.click(within(menu).getByRole('link', { name: 'Diabetes' }))
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Diabetes' })
+    expect(heading).toHaveFocus()
+    expect(window.location.hash).toBe('#/diabetes')
+    expect(within(menu).getByRole('link', { name: 'Diabetes' })).toHaveAttribute('aria-current', 'page')
+    expect(within(menu).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('does not move focus on first load, even under StrictMode', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    window.location.hash = '#/diabetes'
+    render(<StrictMode><App /></StrictMode>)
+    expect(screen.getByRole('heading', { level: 1, name: 'Diabetes' })).not.toHaveFocus()
+    expect(document.body).toHaveFocus()
+  })
+
+  it('shows a not-found page for an unknown address, in both languages', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    window.location.hash = '#/nowhere'
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
+    expect(document.title).toBe('Page not found · Αλικάντζαρος')
+    await userEvent.click(screen.getByRole('button', { name: 'Ελληνικά' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Η σελίδα δεν βρέθηκε' })).toBeInTheDocument()
+    expect(document.title).toBe('Η σελίδα δεν βρέθηκε · Αλικάντζαρος')
+  })
+
+  it('skip link focuses the main content without changing the page address', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    window.location.hash = '#/analytics'
+    render(<App />)
+    await userEvent.click(screen.getByRole('link', { name: 'Skip to main content' }))
+    expect(document.getElementById('main')).toHaveFocus()
+    expect(window.location.hash).toBe('#/analytics')
   })
 })

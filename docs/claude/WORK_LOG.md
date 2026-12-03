@@ -490,3 +490,31 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Guide:** `docs/reproducibility/REPRODUCE.md` (environment, data paths and SHA-256, commands in order, outputs).
 - **Remaining:** CDC re-run (~1 h) after the dermatology CV; dermatology audit/re-run after its final evaluation; tables and figures (part B).
 
+
+## 2026-12-03 — Frontend milestone 2: separate pages and navigation
+
+**Branch:** `feat/pages-navigation` (from `main` after PR #39). Alice chose separate pages with a menu and hash URLs (they work on GitHub Pages without server rewrites).
+
+- **Router:** `src/lib/router.ts`, about 25 lines, no dependency. `#/`, `#/diabetes`, `#/dermatology`, `#/analytics`; any other `#/…` address shows a not-found page. Back/Forward and direct links work.
+- **Pages** (`src/pages/`):
+  - Home: intro, three page cards, backend module grid.
+  - Diabetes: D5 demo and final-test results.
+  - Dermatology: upload pipeline.
+  - Analytics: COVID and age/BMI.
+  - Not found.
+
+  The existing components are unchanged.
+- **Layout (`App.tsx`):**
+  - The header has the brand link, status, language switch and the main menu (`MainNav`, `aria-current="page"`, scrolls sideways on narrow screens).
+  - The non-diagnostic disclaimer sits at the top of every page.
+  - The tab title follows the page and the language.
+  - On a page change the view returns to the top and focus moves to the page's h1, but not on first load. The check compares the previous route, because StrictMode runs effects twice.
+  - The skip link focuses `<main>` without changing the hash, since the hash is the page address.
+- **Text:** new `nav` and `pages` entries in `en.ts`/`el.ts` (Greek is a draft for Alice's review).
+- **Tests:**
+  - unit 80 (23 new): router parsing; each page opened directly with its own h1, title, active menu item and disclaimer; menu navigation with focus; no focus move on first load under StrictMode; not-found page in both languages; skip link keeps the address; "no English left in Greek" now runs on every page;
+  - e2e 30 (14 new or changed): axe WCAG 2.2 AA scan of every page in light and dark mode and in Greek; menu, Back, home cards and not-found navigation; no sideways page scroll at 360 px; existing feature tests now open their own page;
+  - lint, typecheck and build pass. Screenshots checked at 1280 px (EN) and 375 px (EL).
+- **API:** unchanged.
+
+**Next:** milestone 3 (visual polish, mobile layout, self-hosted fonts).
