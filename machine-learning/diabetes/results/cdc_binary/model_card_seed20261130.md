@@ -70,7 +70,7 @@ Interventional Shapley values on the margin scale, 1,000 development rows (recor
 | 4 | HighBP | 0.365 [0.361, 0.368] | +0.85 |
 | 5 | HighChol | 0.280 [0.276, 0.284] | +0.86 |
 
-Coding: Values as in the source file. Age = _AGEG5YR codes 1-13 (verified, W1). Other ordinal codes (e.g. GenHlth, Education, Income, Sex) TO_VERIFY in the BRFSS 2015 codebook before reading a direction.
+Coding: Verified against the BRFSS 2015 codebook and UCI metadata (DATASET_REGISTRY.md): binary features 0 = no, 1 = yes; Sex 0 = female, 1 = male; GenHlth 1 = excellent ... 5 = poor (higher = worse self-rated health); MentHlth/PhysHlth = days not good in the past 30 (0-30); Education 1-6 and Income 1-8 (higher = more); Age = _AGEG5YR codes 1-13 (18-24 ... 80+).
 
 ## 6. Factors and subgroups
 
@@ -91,8 +91,8 @@ Coding: Values as in the source file. Age = _AGEG5YR codes 1-13 (verified, W1). 
 | Frozen split | `split_seed20261130.json` | — |
 | Cross-validation | `cdc_binary-20261130T174522Z` | `24da7673b8` |
 | Final test (D5) | `cdc_binary-final-20261202T215029Z` | `8cef615f27` |
-| Explanations | `shap_dev_seed20261130.json` | `bf0176689a` |
+| Explanations | `shap_dev_seed20261130.json` | `008171f25b` |
 | Descriptive | `descriptive_dev_seed20261130.json` | `c60cfa191e` |
-| This card | generated 2026-12-03T12:10:51+00:00 | `e6eed4a18d` |
+| This card | generated 2026-12-03T12:33:17+00:00 | `d4ad7c1221` |
 
 Card structure: Mitchell, M. et al. (2019) 'Model Cards for Model Reporting', Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT* '19), pp. 220-229. doi:10.1145/3287560.3287596.
