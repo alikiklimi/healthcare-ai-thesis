@@ -22,6 +22,18 @@ export const FIELDS: readonly FieldSpec[] = [
   { key: 'Age', min: 21, max: 120, integer: true },
 ]
 
+/** Example values the demo form starts with (also shown on the home page card). */
+export const DEMO_DEFAULTS: Readonly<Record<Field, string>> = {
+  Pregnancies: '2',
+  Glucose: '135',
+  BloodPressure: '78',
+  SkinThickness: '25',
+  Insulin: '110',
+  BMI: '28.5',
+  DiabetesPedigreeFunction: '0.45',
+  Age: '35',
+}
+
 /** Returns an error message, or null if the raw text is a valid value for the field. */
 export function validateField(spec: FieldSpec, raw: string, t: Messages['diabetesDemo'] = en.diabetesDemo): string | null {
   const text = raw.trim()

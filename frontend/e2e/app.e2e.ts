@@ -19,6 +19,10 @@ async function openAppAnyLanguage(page: Page, path: PagePath) {
 }
 
 async function axeSummary(page: Page) {
+  // Scan the settled page: mid-fade text would be measured at partial opacity. Disabled buttons are dimmed on purpose.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('body *:not(:disabled)')].every((el) => getComputedStyle(el).opacity === '1'),
+  )
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
   return violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
@@ -159,7 +163,7 @@ test.describe('pages and navigation', () => {
 
   test('home page cards open their pages', async ({ page }) => {
     await openApp(page)
-    await page.getByRole('region', { name: 'Explore the research' }).getByRole('link', { name: 'Dermatology' }).click()
+    await page.getByRole('region', { name: 'What you can try' }).getByRole('link', { name: 'Dermatology' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Dermatology' })).toBeVisible()
   })
 
@@ -194,6 +198,45 @@ test.describe('pages and navigation', () => {
     await expect(box).toBeFocused()
     await page.keyboard.press('ArrowRight')
     await expect.poll(() => box.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  })
+})
+
+test.describe('home page', () => {
+  test('home: Try the model opens the diabetes demo', async ({ page }) => {
+    await openApp(page)
+    await page.getByRole('link', { name: 'Try the model' }).click()
+    await expect(page).toHaveURL(/#\/diabetes$/)
+    await expect(page.getByRole('heading', { name: 'Diabetes model demo (D5 Pima model)' })).toBeVisible()
+  })
+
+  test('home: How it works scrolls to the steps', async ({ page }) => {
+    await openApp(page)
+    await page.getByRole('button', { name: 'How it works' }).click()
+    const heading = page.getByRole('heading', { name: 'How it works, in three steps' })
+    await expect(heading).toBeFocused()
+    await expect(heading).toBeInViewport()
+  })
+
+  test('home: numbers count up to their final values', async ({ page }) => {
+    await openApp(page)
+    const numbers = page.getByRole('region', { name: 'Key numbers' })
+    await numbers.scrollIntoViewIfNeeded()
+    await expect(numbers.getByText('10,015', { exact: true }).first()).toBeVisible({ timeout: 3000 })
+  })
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('home with reduced motion: everything visible at once', async ({ page }) => {
+      await page.goto('/#/')
+      await expect(page.getByText('10,015', { exact: true }).first()).toBeVisible()
+      const opacities = await page.locator('main section').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))
+      expect(opacities.length).toBeGreaterThan(0)
+      expect(new Set(opacities)).toEqual(new Set(['1']))
+      const transform = await page.locator('[data-highlight-block]').evaluate((el) => getComputedStyle(el).transform)
+      expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform)
+      await expect(page.locator('[data-card-bar]')).toHaveCSS('transform', 'none')
+    })
   })
 })
 

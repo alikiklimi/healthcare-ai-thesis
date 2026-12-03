@@ -78,7 +78,7 @@ Variable names from the datasets (Glucose, GenHlth, BMI, …), metric names (PR-
 |---|---|---|
 | Main (menu name, read by screen readers) | Κύρια | draft |
 | Home / Diabetes / Dermatology / Analytics | Αρχική / Διαβήτης / Δερματολογία / Ανάλυση | draft |
-| Explore the research | Εξερευνήστε την έρευνα | draft |
+| Explore the research | Εξερευνήστε την έρευνα | removed in the redesign |
 | Page not found / Go to the home page | Η σελίδα δεν βρέθηκε / Μετάβαση στην αρχική σελίδα | draft |
 | one-time final test (D5) | μοναδικός τελικός έλεγχος (D5) | draft |
 | Scroll sideways to see the whole table. | Σύρετε οριζόντια για να δείτε όλο τον πίνακα. | draft |
@@ -96,6 +96,29 @@ The whole page is a Greek **draft**, written from the repository's records (`DEC
 | paired comparisons | ζευγαρωτές συγκρίσεις | draft |
 | calibrated probabilities | βαθμονομημένες πιθανότητες | draft |
 | AI-assistance disclosure ("How it was built") | «Πώς κατασκευάστηκε» | **wording must match the university's AI policy** |
+
+## Redesign (home)
+
+The new home page copy. The headline is a question that the rest of the page answers.
+
+| English | Greek draft | Status |
+|---|---|---|
+| Can AI **read** health data? | Μπορεί η τεχνητή νοημοσύνη να **διαβάσει** δεδομένα υγείας; | draft |
+| A BSc dissertation that tests machine-learning models on public medical data, and shows honestly what they manage and where they stop. | Μια πτυχιακή εργασία που δοκιμάζει μοντέλα μηχανικής μάθησης σε δημόσια ιατρικά δεδομένα και δείχνει με ειλικρίνεια τι καταφέρνουν και πού σταματούν. | draft |
+| Try the model / How it works | Δοκιμάστε το μοντέλο / Πώς δουλεύει | draft |
+| Key numbers: diabetes datasets / models / skin images / final test | Βασικοί αριθμοί: σύνολα διαβήτη / μοντέλα / εικόνες δέρματος / τελικός έλεγχος | draft |
+| Diabetes model · Pima / Research prototype | Μοντέλο διαβήτη · Pima / Ερευνητικό πρωτότυπο | draft |
+| Glucose / BMI / Age / Insulin / +4 more (card pills) | Γλυκόζη / ΔΜΣ / Ηλικία / Ινσουλίνη / +4 ακόμη | draft |
+| model score, not a probability | βαθμολογία μοντέλου, όχι πιθανότητα | draft |
+| Not a diagnosis | Δεν είναι διάγνωση | draft |
+| Illustration. Try it for a real score. | Εικονογράφηση. Δοκιμάστε το για πραγματική βαθμολογία. | draft |
+| How it works, in three steps | Πώς δουλεύει, σε τρία βήματα | draft |
+| split / compare / check | χωρίζουμε / συγκρίνουμε / ελέγχουμε | draft |
+| 20% of the data is locked away before any model is seen. | Το 20% των δεδομένων κλειδώνεται στην άκρη, πριν δούμε οποιοδήποτε μοντέλο. | draft |
+| Seven models, from the simplest to a neural network, are tested on the other 80%. | Επτά μοντέλα, από το πιο απλό ως ένα νευρωνικό δίκτυο, δοκιμάζονται στο υπόλοιπο 80%. | draft |
+| The locked data are opened once, for the final, honest test. | Τα κλειδωμένα δεδομένα ανοίγουν μία φορά, για τον τελικό, τίμιο έλεγχο. | draft |
+| What you can try / Try it / Upload / See | Τι μπορείτε να δοκιμάσετε / Δοκιμάστε / Ανεβάστε / Δείτε | draft |
+| Dark mode (theme button) | Σκούρο θέμα | draft |
 
 ## Formats
 

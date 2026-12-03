@@ -17,12 +17,43 @@ const info: ApiInfo = {
 }
 
 describe('App homepage', () => {
-  it('shows the name and the non-diagnostic disclaimer', () => {
+  it('leads with a plain question, the brand and one non-diagnostic notice', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Αλικάντζαρος' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Can AI read health data?' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Αλικάντζαρος' })).toHaveAttribute('href', '#/')
+    expect(screen.getAllByLabelText('Disclaimer')).toHaveLength(1)
     expect(screen.getByLabelText('Disclaimer')).toHaveTextContent(/not for medical use/i)
     expect(screen.getByText('Connecting…')).toBeInTheDocument()
+  })
+
+  it('asks the same question in Greek, with Greek number formats', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    localStorage.setItem('lang', 'el')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Μπορεί η τεχνητή νοημοσύνη να διαβάσει δεδομένα υγείας;' })).toBeInTheDocument()
+    expect(screen.getAllByText('10.015').length).toBeGreaterThan(0)
+    expect(screen.getByText('ΔΜΣ 28,5')).toBeInTheDocument()
+  })
+
+  it('offers the two main actions', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    Element.prototype.scrollIntoView = vi.fn()
+    render(<App />)
+    expect(screen.getByRole('link', { name: 'Try the model' })).toHaveAttribute('href', '#/diabetes')
+    await userEvent.click(screen.getByRole('button', { name: 'How it works' }))
+    expect(screen.getByRole('heading', { name: 'How it works, in three steps' })).toHaveFocus()
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('shows the key numbers and an illustration card with no invented score', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    render(<App />)
+    expect(screen.getAllByText('10,015').length).toBeGreaterThan(0)
+    const card = screen.getByRole('figure', { name: /Diabetes model · Pima/ })
+    expect(card).toHaveTextContent('not a probability')
+    expect(card).toHaveTextContent('Illustration. Try it for a real score.')
+    expect(card.textContent).not.toMatch(/\b0[.,]\d/)
   })
 
   it('renders modules from the backend when online', async () => {

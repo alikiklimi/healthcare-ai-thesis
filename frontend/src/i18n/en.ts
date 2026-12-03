@@ -10,9 +10,6 @@ export const en = {
   skipLink: 'Skip to main content',
   theme: { dark: 'Dark mode' },
   tableScrollHint: 'Scroll sideways to see the whole table.',
-  brandTagline: 'Healthcare AI · research prototype',
-  intro:
-    'A research environment for evaluating machine-learning models on public medical datasets — tabular classification, dermoscopic imaging and descriptive analytics — with explanations clearly labelled as model-based.',
   disclaimerLabel: 'Disclaimer',
   disclaimerLead: 'Not for medical use.',
   disclaimer:
@@ -77,12 +74,39 @@ export const en = {
     builtTitle: 'How it was built',
     built: 'The research questions, decisions and the dissertation are the author’s. Software engineering was assisted by an AI coding assistant (Claude Code); this is disclosed in line with university policy.',
     creditsTitle: 'Credits',
-    credits: 'Fonts: Inter and Source Serif 4 (SIL Open Font License 1.1), served from this site. COVID-19 data:',
+    credits: 'Fonts: Geologica, Commissioner and Fira Code (SIL Open Font License 1.1), served from this site. COVID-19 data:',
+  },
+
+  home: {
+    headlineBefore: 'Can AI',
+    headlineWord: 'read',
+    headlineAfter: 'health data?',
+    lead: 'A BSc dissertation that tests machine-learning models on public medical data, and shows honestly what they manage and where they stop.',
+    tryModel: 'Try the model',
+    howItWorks: 'How it works',
+    statsLabel: 'Key numbers',
+    stats: { datasets: 'diabetes datasets', models: 'models', images: 'skin images', finalTest: 'final test' },
+    card: {
+      title: 'Diabetes model · Pima',
+      illustration: 'Illustration. Try it for a real score.',
+      scoreLabel: 'model score, not a probability',
+      notDiagnosis: 'Not a diagnosis',
+      research: 'Research prototype',
+      fields: { Glucose: 'Glucose', BMI: 'BMI', Age: 'Age', Insulin: 'Insulin' },
+      more: (n: string) => `+${n} more`,
+    },
+    stepsTitle: 'How it works, in three steps',
+    steps: [
+      ['split', '20% of the data is locked away before any model is seen.'],
+      ['compare', 'Seven models, from the simplest to a neural network, are tested on the other 80%.'],
+      ['check', 'The locked data are opened once, for the final, honest test.'],
+    ] as [string, string][],
+    topicsTitle: 'What you can try',
+    topicGo: { diabetes: 'Try it', dermatology: 'Upload', analytics: 'See' },
   },
 
   pages: {
     docTitle: (page: string) => `${page} · Αλικάντζαρος`,
-    explore: 'Explore the research',
     cards: {
       diabetes: 'Final-test results of seven models on three public diabetes datasets, with explanations, and a demo of the D5 Pima model.',
       dermatology: 'Upload pipeline for dermoscopic images: validation and privacy now; the trained CNN will be connected after its evaluation.',
