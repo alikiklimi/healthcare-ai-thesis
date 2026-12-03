@@ -95,7 +95,7 @@ The whole page is a Greek **draft**, written from the repository's records (`DEC
 | out-of-fold scores | βαθμολογίες εκτός fold | draft |
 | paired comparisons | ζευγαρωτές συγκρίσεις | draft |
 | calibrated probabilities | βαθμονομημένες πιθανότητες | draft |
-| AI-assistance disclosure ("How it was built") | «Πώς κατασκευάστηκε» | **wording must match the university's AI policy** |
+| AI-assistance disclosure ("How it was built") | «Πώς κατασκευάστηκε» | removed from the website by Alice (2026-12-03); the disclosure belongs in the dissertation |
 
 ## Redesign (home)
 

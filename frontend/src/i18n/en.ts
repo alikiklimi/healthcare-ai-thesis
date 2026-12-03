@@ -72,8 +72,6 @@ export const en = {
     reproTitle: 'Reproducibility',
     repro: 'Every result in the app comes from a record that stores the code commit, the data checksum and the split. The small experiments were run again from a clean commit and matched exactly.',
     reproLink: 'How to reproduce the results (GitHub)',
-    builtTitle: 'How it was built',
-    built: 'The research questions, decisions and the dissertation are the author’s. Software engineering was assisted by an AI coding assistant (Claude Code); this is disclosed in line with university policy.',
     creditsTitle: 'Credits',
     credits: 'Fonts: Geologica, Commissioner and Fira Code (SIL Open Font License 1.1), served from this site. COVID-19 data:',
   },

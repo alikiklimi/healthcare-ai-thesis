@@ -171,18 +171,19 @@ describe('pages and navigation', () => {
     expect(document.body).toHaveFocus()
   })
 
-  it('about page states the limits, the data and the AI-assistance disclosure in both languages', async () => {
+  it('about page states the limits and the data in both languages, without a "How it was built" section', async () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     window.location.hash = '#/about'
     render(<App />)
     expect(screen.getByRole('heading', { level: 2, name: 'Limits' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Datasets used by the prototype' })).toHaveTextContent('253,680 rows')
-    expect(screen.getByText(/assisted by an AI coding assistant/)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'How it was built' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/AI coding assistant/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /How to reproduce/ })).toHaveAttribute('href', expect.stringContaining('REPRODUCE.md'))
     await userEvent.click(screen.getByRole('button', { name: /Ελληνικά/ }))
     expect(screen.getByRole('heading', { level: 1, name: 'Σχετικά & μέθοδος' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Σύνολα δεδομένων που χρησιμοποιεί το πρωτότυπο' })).toHaveTextContent('253.680 γραμμές')
-    expect(screen.getByText(/βοηθού προγραμματισμού τεχνητής νοημοσύνης/)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Πώς κατασκευάστηκε' })).not.toBeInTheDocument()
   })
 
   it('shows a not-found page for an unknown address, in both languages', async () => {

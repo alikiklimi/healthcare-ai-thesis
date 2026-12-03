@@ -16,7 +16,7 @@
 
 ## Global Constraints
 
-- **Same facts.** The About text, dataset sizes, the method steps, the Pima note, the limits, the reproducibility link, the AI-assistance disclosure and the credits stay word for word. Only the layout changes.
+- **Same facts.** The About text, dataset sizes, the method steps, the Pima note, the limits, the reproducibility link and the credits stay word for word. The "How it was built" section was removed at Alice's request (2026-12-03). Only the layout changes.
 - Author, supervisor and institution names stay off the public page; that is Alice's decision.
 - No new features, data, models or results. No API change.
 - Required caveats stay visible. The Pima / Experiment 0 note is not moved into a disclosure.
@@ -70,7 +70,7 @@
   - the method list items read, in order, the six step titles from `en.about.method`, each preceded by its number 1–6;
   - the words 'split', 'compare', 'check' are present in the method section;
   - the dataset card list has 5 `listitem`s, and the first contains 'Pima Indians Diabetes' and '768' (adjust the name to `en.about.datasets.pima.name`);
-  - the existing About test (limits, data, AI disclosure in both languages) stays unchanged and green.
+  - the existing About test (limits and data in both languages, no "How it was built" section) stays green.
 - [ ] **Step 2: Run** `npx vitest run src/App.test.tsx`. Expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Add e2e** `'about: datasets are cards on phones and a table on wide screens'`:

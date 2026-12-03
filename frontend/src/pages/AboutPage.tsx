@@ -111,10 +111,6 @@ export function AboutPage() {
         </p>
       </Section>
 
-      <Section id="about-built" title={a.builtTitle}>
-        <p>{a.built}</p>
-      </Section>
-
       <Section id="about-credits" title={a.creditsTitle}>
         <p className="text-sm text-muted">
           {a.credits} {analytics.covid.citation}
