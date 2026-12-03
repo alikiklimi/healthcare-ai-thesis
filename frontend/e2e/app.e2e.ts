@@ -79,6 +79,34 @@ test.describe('whole page', () => {
   })
 })
 
+test.describe('light and dark theme', () => {
+  test('a saved dark theme applies before the page draws', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    // Record the theme at the moment <body> is created: before any script module runs or anything is drawn.
+    await page.addInitScript(`
+      localStorage.setItem('theme', 'dark')
+      new MutationObserver((records, observer) => {
+        if (document.body) { window.__themeAtBody = document.documentElement.dataset.theme ?? 'none'; observer.disconnect() }
+      }).observe(document, { childList: true, subtree: true })
+    `)
+    await page.goto('/#/')
+    expect(await page.evaluate<string>('window.__themeAtBody')).toBe('dark')
+  })
+
+  test('the toggle switches a light system to dark, which passes the scan', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openApp(page)
+    const toggle = page.getByRole('button', { name: 'Dark mode' })
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await page.waitForTimeout(300) // icon swap finishes
+    expect(await axeSummary(page)).toEqual([])
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark') // remembered
+  })
+})
+
 test.describe('privacy and fonts', () => {
   test('makes no request to another site (fonts are served locally)', async ({ page }) => {
     const hosts = new Set<string>()

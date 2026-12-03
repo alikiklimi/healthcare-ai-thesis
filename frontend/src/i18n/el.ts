@@ -8,6 +8,7 @@ export const el: Messages = {
   langName: 'Ελληνικά',
   switchLabel: 'Γλώσσα',
   skipLink: 'Μετάβαση στο κύριο περιεχόμενο',
+  theme: { dark: 'Σκούρο θέμα' },
   tableScrollHint: 'Σύρετε οριζόντια για να δείτε όλο τον πίνακα.',
   brandTagline: 'Τεχνητή νοημοσύνη στην υγεία · ερευνητικό πρωτότυπο',
   intro:

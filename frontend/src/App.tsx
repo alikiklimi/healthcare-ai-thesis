@@ -5,6 +5,9 @@ import { StatusPill } from './components/StatusPill'
 import { useBackendInfo } from './hooks/useBackendInfo'
 import { useI18n } from './i18n/core'
 import { I18nProvider } from './i18n/I18nProvider'
+import { MotionRoot } from './motion/MotionRoot'
+import { ThemeProvider } from './theme/ThemeProvider'
+import { ThemeToggle } from './components/ThemeToggle'
 import { href, useRoute, type Route } from './lib/router'
 import { AboutPage } from './pages/AboutPage'
 import { HomePage } from './pages/HomePage'
@@ -64,6 +67,7 @@ function Shell() {
           <div className="flex items-center gap-3">
             <StatusPill state={backend} />
             <LanguageSwitch />
+            <ThemeToggle />
           </div>
           <div className="w-full">
             <MainNav current={route} />
@@ -96,7 +100,11 @@ function Shell() {
 export default function App() {
   return (
     <I18nProvider>
-      <Shell />
+      <ThemeProvider>
+        <MotionRoot>
+          <Shell />
+        </MotionRoot>
+      </ThemeProvider>
     </I18nProvider>
   )
 }

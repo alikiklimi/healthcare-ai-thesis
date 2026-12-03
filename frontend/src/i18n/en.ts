@@ -7,6 +7,7 @@ export const en = {
   langName: 'English',
   switchLabel: 'Language',
   skipLink: 'Skip to main content',
+  theme: { dark: 'Dark mode' },
   tableScrollHint: 'Scroll sideways to see the whole table.',
   brandTagline: 'Healthcare AI · research prototype',
   intro:
