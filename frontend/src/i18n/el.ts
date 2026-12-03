@@ -190,6 +190,8 @@ export const el: Messages = {
     title: 'Αποτελέσματα διαβήτη: τελικός έλεγχος (D5)',
     intro:
       'Κάθε σύνολο δεδομένων είναι διαφορετικό πρόβλημα, με δική του μεταβλητή-στόχο και πληθυσμό, οπότε οι βαθμολογίες δεν συγκρίνονται μεταξύ συνόλων.',
+    summary: (model: string, prAuc: string, noSkill: string) => `Επιλεγμένο μοντέλο: ${model} · PR-AUC ${prAuc} (χωρίς ικανότητα ${noSkill})`,
+    detailsLabel: 'Αποτελέσματα ελέγχου, κανόνες απόφασης και επεξηγήσεις',
     datasetTabs: 'Σύνολο δεδομένων',
     caveat: 'Επιφύλαξη:',
     heldOut: (rows: string, prevalence: string, dummy: string) =>

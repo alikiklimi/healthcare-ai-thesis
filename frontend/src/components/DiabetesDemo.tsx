@@ -4,6 +4,7 @@ import { translateServer } from '../i18n/server'
 import { api } from '../lib/api'
 import { DEMO_DEFAULTS, type Field, FIELDS, validateField } from '../lib/diabetesForm'
 import type { DiabetesInput, DiabetesPrediction } from '../lib/types'
+import { ScoreBar } from './ScoreBar'
 
 type FormValues = Record<Field, string>
 
@@ -18,7 +19,7 @@ export function DiabetesDemo() {
   const [result, setResult] = useState<DiabetesPrediction | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const { t, fmt } = useI18n()
+  const { t } = useI18n()
   const d = t.diabetesDemo
 
   const errors = Object.fromEntries(FIELDS.map((spec) => [spec.key, validateField(spec, values[spec.key], d)])) as Record<
@@ -43,7 +44,7 @@ export function DiabetesDemo() {
   }
 
   return (
-    <section className="mt-12 rounded-2xl border border-line bg-surface p-4 sm:p-6" aria-labelledby="diabetes-demo-title">
+    <section className="mt-10 rounded-[18px] border border-line bg-surface p-5 sm:p-8" aria-labelledby="diabetes-demo-title">
       <h2 id="diabetes-demo-title" className="mb-2 font-display text-2xl font-semibold tracking-tight">
         {d.title}
       </h2>
@@ -69,7 +70,7 @@ export function DiabetesDemo() {
                   value={values[spec.key]}
                   aria-invalid={fieldError !== null}
                   aria-describedby={fieldError ? errorId : undefined}
-                  className="rounded-lg border p-2 aria-invalid:border-danger"
+                  className="rounded-xl border border-line bg-canvas px-3 py-2.5 font-mono text-sm transition-colors hover:border-ink aria-invalid:border-danger"
                   onChange={(event) => {
                     const next = event.target.value
                     setValues((previous) => ({ ...previous, [spec.key]: next }))
@@ -88,7 +89,7 @@ export function DiabetesDemo() {
         <button
           type="submit"
           disabled={loading || !valid}
-          className="mt-6 rounded-xl bg-accent px-6 py-3 font-medium text-surface disabled:opacity-50"
+          className="mt-6 rounded-full border-2 border-on-topic bg-topic-yellow px-6 py-2.5 font-medium text-on-topic shadow-[3px_3px_0_var(--color-on-topic)] transition-transform duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0.5 disabled:opacity-50 disabled:shadow-none"
         >
           {loading ? d.running : d.run}
         </button>
@@ -101,7 +102,7 @@ export function DiabetesDemo() {
       )}
 
       {result && (
-        <div className="mt-6 rounded-xl border border-line p-5" aria-live="polite">
+        <div className="mt-6 rounded-[18px] border border-line bg-canvas p-5" aria-live="polite">
           <h3 className="text-xl font-bold">{d.outputTitle}</h3>
 
           <p className="mt-3">
@@ -111,10 +112,10 @@ export function DiabetesDemo() {
             </span>
           </p>
 
-          <p>
-            {d.score} <strong>{fmt.num(result.positive_class_score, 2)}</strong>{' '}
-            <span className="text-sm">{d.scoreNote}</span>
-          </p>
+          <div className="mt-4 max-w-md">
+            <p className="text-sm">{d.score}</p>
+            <ScoreBar score={result.positive_class_score} label={d.scoreNote} />
+          </div>
 
           <p className="mt-2 text-sm">
             {d.model} {result.model_name} ({result.model_version})

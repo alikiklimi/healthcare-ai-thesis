@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { FIELDS, validateField } from '../lib/diabetesForm'
 import { DiabetesDemo } from './DiabetesDemo'
+import { ScoreBar } from './ScoreBar'
 
 const prediction = {
   predicted_class: 1,
@@ -36,6 +37,7 @@ describe('DiabetesDemo', () => {
     await userEvent.click(submit())
 
     expect(await screen.findByText('0.73')).toBeInTheDocument()
+    expect(screen.getByRole('meter', { name: /not a probability/ })).toHaveAttribute('aria-valuenow', '0.734')
     expect(screen.getByText(/not a probability or a risk estimate/i)).toBeInTheDocument()
     expect(screen.queryByText(/%/)).not.toBeInTheDocument()
     expect(screen.getByText(prediction.disclaimer)).toBeInTheDocument()
@@ -89,5 +91,22 @@ describe('DiabetesDemo', () => {
     render(<DiabetesDemo />)
     await userEvent.click(submit())
     expect(await screen.findByRole('alert')).toHaveTextContent('Backend unreachable')
+  })
+})
+
+describe('ScoreBar', () => {
+  it('shows the score as a number and a bar', () => {
+    render(<ScoreBar score={0.73} label="score, not a probability" />)
+    expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '0.73')
+    expect(screen.getByText('0.73')).toBeInTheDocument()
+  })
+
+  it('keeps the bar inside its track for out-of-range scores', () => {
+    const { rerender, container } = render(<ScoreBar score={1.4} label="x" />)
+    const fill = () => container.querySelector<HTMLElement>('[data-score-fill]')!
+    expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '1')
+    expect(fill().style.width).toBe('100%')
+    rerender(<ScoreBar score={-0.2} label="x" />)
+    expect(fill().style.width).toBe('0%')
   })
 })

@@ -1,21 +1,41 @@
+import { m } from 'motion/react'
 import { useState } from 'react'
+import { Disclosure } from './Disclosure'
+import { SlidingIndicator } from './SlidingTabs'
 import { TableScroll } from './TableScroll'
 import { useI18n } from '../i18n/core'
 import { type DatasetResults, diabetesResults, direction } from '../lib/diabetesResults'
 
-function DatasetPanel({ d }: { d: DatasetResults }) {
+/** Always visible: what the dataset is, its caveat, and the selected model's headline result. */
+function DatasetSummary({ d }: { d: DatasetResults }) {
   const { t, fmt, tx } = useI18n()
   const r = t.results
-  const model = (id: string) => r.models[id] ?? id
+  const selected = d.models.find((m) => m.selected)
   return (
-    <div role="tabpanel" id={`results-${d.id}`} aria-labelledby={`tab-${d.id}`} className="mt-6">
+    <>
       <p className="text-sm text-muted">{tx(d.role)}</p>
       {d.caveat && (
         <p className="mt-2 rounded-lg border border-warn-line bg-warn-bg px-3 py-2 text-sm text-warn-ink">
           <strong className="font-semibold">{r.caveat}</strong> {tx(d.caveat)}
         </p>
       )}
-      <p className="mt-3 text-sm">
+      {selected && (
+        <p className="mt-4 font-mono text-sm">
+          {r.summary(r.models[selected.model] ?? selected.model, fmt.interval(selected.pr_auc), fmt.num(d.dummy_pr_auc))}
+        </p>
+      )}
+    </>
+  )
+}
+
+/** One click deeper: the full tables, decision rules and explanations. */
+function DatasetDetails({ d }: { d: DatasetResults }) {
+  const { t, fmt, tx } = useI18n()
+  const r = t.results
+  const model = (id: string) => r.models[id] ?? id
+  return (
+    <div>
+      <p className="text-sm">
         {r.heldOut(fmt.int(d.test_rows), fmt.num(d.test_prevalence), fmt.num(d.dummy_pr_auc))}
       </p>
 
@@ -123,7 +143,7 @@ export function DiabetesResults({ data = diabetesResults }: { data?: typeof diab
   }
 
   return (
-    <section className="mt-12 rounded-2xl border border-line bg-surface p-4 sm:p-6" aria-labelledby="diabetes-results-title">
+    <section className="mt-10 rounded-[18px] border border-line bg-surface p-5 sm:p-8" aria-labelledby="diabetes-results-title">
       <h2 id="diabetes-results-title" className="font-display text-2xl font-semibold tracking-tight">
         {t.results.title}
       </h2>
@@ -142,14 +162,25 @@ export function DiabetesResults({ data = diabetesResults }: { data?: typeof diab
             tabIndex={d.id === current?.id ? 0 : -1}
             aria-controls={`results-${d.id}`}
             onClick={() => setActive(d.id)}
-            className="rounded-full border border-line px-3 py-1.5 text-sm aria-selected:border-accent aria-selected:font-semibold aria-selected:text-accent"
+            className="relative isolate rounded-full border border-line px-3 py-1.5 text-sm transition-colors duration-150 hover:border-ink aria-selected:border-ink aria-selected:font-semibold aria-selected:text-canvas"
           >
+            {d.id === current?.id && <SlidingIndicator id="results-tab" />}
             {tx(d.title)}
           </button>
         ))}
       </div>
 
-      {current && <DatasetPanel d={current} />}
+      {current && (
+        <div role="tabpanel" id={`results-${current.id}`} aria-labelledby={`tab-${current.id}`} className="mt-6">
+          <m.div key={current.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+            <DatasetSummary d={current} />
+          </m.div>
+          {/* Outside the keyed block, so an open "Show details" stays open across dataset tabs. */}
+          <Disclosure id="diabetes-results-details" label={t.results.detailsLabel}>
+            <DatasetDetails d={current} />
+          </Disclosure>
+        </div>
+      )}
     </section>
   )
 }

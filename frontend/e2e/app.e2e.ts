@@ -200,6 +200,7 @@ test.describe('pages and navigation', () => {
   test('wide tables scroll inside their own box and can be reached with the keyboard', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await openApp(page, '/diabetes')
+    await page.getByRole('button', { name: /^Show details: Test results/ }).click()
     const box = page.getByRole('region', { name: /test performance by model/ })
     await box.focus()
     await expect(box).toBeFocused()
@@ -255,6 +256,22 @@ test.describe('diabetes demo (synthetic parameters)', () => {
     await expect(demo.getByText('Model: Synthetic e2e parameters (e2e-0)')).toBeVisible()
     await expect(demo).toContainText('not a probability or a risk estimate')
     await expect(demo).not.toContainText('%')
+    const meter = demo.getByRole('meter')
+    await expect(meter).toBeVisible()
+    const now = Number(await meter.getAttribute('aria-valuenow'))
+    expect(now).toBeGreaterThanOrEqual(0)
+    expect(now).toBeLessThanOrEqual(1)
+  })
+
+  test('diabetes: details open with the keyboard', async ({ page }) => {
+    await openApp(page, '/diabetes')
+    const button = page.getByRole('button', { name: /^Show details: Test results/ })
+    await button.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('table').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Hide details: Test results/ })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('table')).toHaveCount(0)
   })
 
   test('blocks out-of-range input before it reaches the API', async ({ page }) => {
@@ -346,7 +363,7 @@ test.describe('Greek (browser set to Greek)', () => {
     const demo = page.getByRole('region', { name: /Επίδειξη μοντέλου διαβήτη/ })
     await demo.getByRole('button', { name: 'Εκτέλεση ερευνητικού μοντέλου' }).click()
     await expect(demo).toContainText('δεν είναι πιθανότητα ούτε εκτίμηση κινδύνου')
-    await expect(demo).toContainText(/Βαθμολογία μοντέλου: \d,\d\d/) // Greek decimal comma
+    await expect(demo).toContainText(/Βαθμολογία μοντέλου:\s*\d,\d\d/) // Greek decimal comma
     expect(await axeSummary(page)).toEqual([])
   })
 

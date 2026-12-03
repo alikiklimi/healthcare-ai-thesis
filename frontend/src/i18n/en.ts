@@ -187,6 +187,8 @@ export const en = {
     title: 'Diabetes results: final test (D5)',
     intro:
       'Each dataset is a different task with its own target and population, so scores must not be compared across datasets.',
+    summary: (model: string, prAuc: string, noSkill: string) => `Selected model: ${model} · PR-AUC ${prAuc} (no-skill ${noSkill})`,
+    detailsLabel: 'Test results, decision rules and explanations',
     datasetTabs: 'Dataset',
     caveat: 'Caveat:',
     heldOut: (rows: string, prevalence: string, dummy: string) =>
