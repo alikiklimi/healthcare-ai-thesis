@@ -565,3 +565,19 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **API:** unchanged.
 
 **Next:** the four frontend milestones are complete. Remaining project work: dermatology CV results, CDC re-run, WP11 part B.
+
+## 2026-12-03 — Frontend redesign PR 1: foundation and home page
+
+**Branch:** `feat/redesign` (from `main` `1aac1e7`). Spec: `docs/superpowers/specs/2026-12-03-frontend-redesign-design.md` (approved by Alice). Plan: `docs/superpowers/plans/2026-12-03-redesign-pr1-foundation-home.md`.
+
+- **Look:** new fonts (Geologica, Commissioner, Fira Code, self-hosted, Greek included), grid-paper background, colour-coded topics, hand cursor on everything clickable, visible focus rings (not on headings that receive focus after a page change).
+- **Light and dark mode** with a remembered header toggle and no flash on load.
+- **Motion** library (MIT): reveal on scroll, count-up numbers, highlighter headline, sliding menu indicator, page cross-fades. Reduced motion shows everything at once.
+- **Header:** logo, compact `EN / ΕΛ` switch (full names for screen readers), theme toggle; the API status moved to the footer.
+- **Home page:** the question "Can AI read health data?", "Try the model" / "How it works", an animated diabetes card (illustration only, no score; "Not a diagnosis"), key numbers (3 · 7 · 10,015 · 1), the non-diagnostic notice, three steps (split, compare, check), topic cards, research modules.
+- **Tests:** unit 98 · e2e 53 (new: themes, no-flash, hand cursor, fonts, home actions, count-up, reduced motion, heading focus ring). axe waits for entrance animations to finish before scanning. typecheck, lint, build pass; `npm audit --omit=dev`: 0 vulnerabilities.
+- **Bundle:** main JS 474.2 kB, **149.3 kB gzip** (before: 99 kB gzip; Motion and the new home components), CSS 7.8 kB gzip.
+- **For Alice:** check the Greek home copy (`docs/TRANSLATION_REVIEW.md`, "Redesign (home)") and the logo.
+- **API:** unchanged.
+
+**Next:** redesign PR 2 (inner pages, "Show details" disclosures, tab and chart animations, drag-and-drop upload).

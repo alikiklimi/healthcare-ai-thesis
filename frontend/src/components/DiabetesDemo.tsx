@@ -2,21 +2,12 @@ import { useState } from 'react'
 import { useI18n } from '../i18n/core'
 import { translateServer } from '../i18n/server'
 import { api } from '../lib/api'
-import { type Field, FIELDS, validateField } from '../lib/diabetesForm'
+import { DEMO_DEFAULTS, type Field, FIELDS, validateField } from '../lib/diabetesForm'
 import type { DiabetesInput, DiabetesPrediction } from '../lib/types'
 
 type FormValues = Record<Field, string>
 
-const initialValues: FormValues = {
-  Pregnancies: '2',
-  Glucose: '135',
-  BloodPressure: '78',
-  SkinThickness: '25',
-  Insulin: '110',
-  BMI: '28.5',
-  DiabetesPedigreeFunction: '0.45',
-  Age: '35',
-}
+const initialValues: FormValues = { ...DEMO_DEFAULTS }
 
 function toInput(values: FormValues): DiabetesInput {
   return Object.fromEntries(FIELDS.map(({ key }) => [key, Number(values[key].trim())])) as unknown as DiabetesInput

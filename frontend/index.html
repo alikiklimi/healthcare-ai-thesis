@@ -2,12 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Theme before first paint (same rule as src/theme/core.ts), so a saved dark choice never flashes light. -->
+    <script>try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Αλικάντζαρος</title>
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0a09" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#16110f" />
     <meta name="description" content="Healthcare AI research prototype — not for medical use." />
   </head>
   <body>

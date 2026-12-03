@@ -19,6 +19,8 @@ async function openAppAnyLanguage(page: Page, path: PagePath) {
 }
 
 async function axeSummary(page: Page) {
+  // Scan the settled page: mid-fade text would be measured at partial opacity. Disabled buttons are dimmed on purpose.
+  await page.waitForFunction("[...document.querySelectorAll('body *:not(:disabled)')].every((el) => getComputedStyle(el).opacity === '1')")
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
   return violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
@@ -79,6 +81,34 @@ test.describe('whole page', () => {
   })
 })
 
+test.describe('light and dark theme', () => {
+  test('a saved dark theme applies before the page draws', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    // Record the theme at the moment <body> is created: before any script module runs or anything is drawn.
+    await page.addInitScript(`
+      localStorage.setItem('theme', 'dark')
+      new MutationObserver((records, observer) => {
+        if (document.body) { window.__themeAtBody = document.documentElement.dataset.theme ?? 'none'; observer.disconnect() }
+      }).observe(document, { childList: true, subtree: true })
+    `)
+    await page.goto('/#/')
+    expect(await page.evaluate<string>('window.__themeAtBody')).toBe('dark')
+  })
+
+  test('the toggle switches a light system to dark, which passes the scan', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openApp(page)
+    const toggle = page.getByRole('button', { name: 'Dark mode' })
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await page.waitForTimeout(300) // icon swap finishes
+    expect(await axeSummary(page)).toEqual([])
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark') // remembered
+  })
+})
+
 test.describe('privacy and fonts', () => {
   test('makes no request to another site (fonts are served locally)', async ({ page }) => {
     const hosts = new Set<string>()
@@ -89,13 +119,27 @@ test.describe('privacy and fonts', () => {
 
   test('uses the self-hosted fonts, Greek included', async ({ page }) => {
     await openApp(page)
-    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'Ελληνικά' }).click()
+    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: /Ελληνικά/ }).click()
     await page.evaluate('document.fonts.ready')
     const loaded = await page.evaluate<string[]>(
       `[...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replaceAll('"', ''))`,
     )
-    expect(loaded).toContain('Inter Variable')
-    expect(loaded).toContain('Source Serif 4 Variable')
+    for (const family of ['Geologica Variable', 'Commissioner Variable', 'Fira Code Variable']) expect(loaded).toContain(family)
+  })
+
+  test('everything clickable shows the hand cursor', async ({ page }) => {
+    const offenders: string[] = []
+    for (const path of PAGES) {
+      await openApp(page, path)
+      offenders.push(
+        ...(await page.evaluate<string[]>(
+          `[...document.querySelectorAll('a[href], button:not([disabled]), [role=tab], summary, input[type=file], label[for]')]
+             .filter((el) => getComputedStyle(el).cursor !== 'pointer')
+             .map((el) => el.outerHTML.slice(0, 80))`,
+        )),
+      )
+    }
+    expect(offenders).toEqual([])
   })
 })
 
@@ -117,8 +161,17 @@ test.describe('pages and navigation', () => {
 
   test('home page cards open their pages', async ({ page }) => {
     await openApp(page)
-    await page.getByRole('region', { name: 'Explore the research' }).getByRole('link', { name: 'Dermatology' }).click()
+    await page.getByRole('region', { name: 'What you can try' }).getByRole('link', { name: 'Dermatology' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Dermatology' })).toBeVisible()
+  })
+
+  test('the heading that receives focus after a page change shows no focus box', async ({ page }) => {
+    await openApp(page)
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Diabetes' }).focus()
+    await page.keyboard.press('Enter') // keyboard use makes the browser show focus rings
+    const heading = page.getByRole('heading', { level: 1, name: 'Diabetes' })
+    await expect(heading).toBeFocused()
+    await expect(heading).toHaveCSS('outline-style', 'none')
   })
 
   test('an unknown address shows the not-found page', async ({ page }) => {
@@ -152,6 +205,45 @@ test.describe('pages and navigation', () => {
     await expect(box).toBeFocused()
     await page.keyboard.press('ArrowRight')
     await expect.poll(() => box.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  })
+})
+
+test.describe('home page', () => {
+  test('home: Try the model opens the diabetes demo', async ({ page }) => {
+    await openApp(page)
+    await page.getByRole('link', { name: 'Try the model' }).click()
+    await expect(page).toHaveURL(/#\/diabetes$/)
+    await expect(page.getByRole('heading', { name: 'Diabetes model demo (D5 Pima model)' })).toBeVisible()
+  })
+
+  test('home: How it works scrolls to the steps', async ({ page }) => {
+    await openApp(page)
+    await page.getByRole('button', { name: 'How it works' }).click()
+    const heading = page.getByRole('heading', { name: 'How it works, in three steps' })
+    await expect(heading).toBeFocused()
+    await expect(heading).toBeInViewport()
+  })
+
+  test('home: numbers count up to their final values', async ({ page }) => {
+    await openApp(page)
+    const numbers = page.getByRole('region', { name: 'Key numbers' })
+    await numbers.scrollIntoViewIfNeeded()
+    await expect(numbers.getByText('10,015', { exact: true }).first()).toBeVisible({ timeout: 3000 })
+  })
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('home with reduced motion: everything visible at once', async ({ page }) => {
+      await page.goto('/#/')
+      await expect(page.getByText('10,015', { exact: true }).first()).toBeVisible()
+      const opacities = await page.evaluate<string[]>("[...document.querySelectorAll('main section')].map((el) => getComputedStyle(el).opacity)")
+      expect(opacities.length).toBeGreaterThan(0)
+      expect(new Set(opacities)).toEqual(new Set(['1']))
+      const transform = await page.evaluate<string>("getComputedStyle(document.querySelector('[data-highlight-block]')).transform")
+      expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform)
+      await expect(page.locator('[data-card-bar]')).toHaveCSS('transform', 'none')
+    })
   })
 })
 
@@ -276,7 +368,7 @@ test.describe('Greek (browser set to Greek)', () => {
     })
     await derm.getByRole('button', { name: 'Έλεγχος εικόνας' }).click()
     await expect(derm.getByRole('alert')).toHaveText('Το αρχείο δεν μπόρεσε να διαβαστεί ως εικόνα.')
-    await page.getByRole('group', { name: 'Γλώσσα' }).getByRole('button', { name: 'English' }).click()
+    await page.getByRole('group', { name: 'Γλώσσα' }).getByRole('button', { name: /English/ }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     const dermEn = page.getByRole('region', { name: /Dermoscopic image demo/ }) // the section name follows the language
     await expect(dermEn.getByRole('alert')).toHaveText('The file could not be read as an image.')
