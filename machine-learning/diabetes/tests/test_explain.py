@@ -99,4 +99,5 @@ def test_coding_groups_value_maps():
     by_values = {g["values"]: g["features"] for g in c["mapped"]}
     assert by_values["Female = 0, Male = 1"] == ["Gender"] and "Polyuria" in by_values["No = 0, Yes = 1"]
     assert "class" not in sum(by_values.values(), [])  # the target is not a feature
-    assert "TO_VERIFY" in explain.coding(SPECS["cdc_binary"])["note"]
+    cdc = explain.coding(SPECS["cdc_binary"])["note"]
+    assert "Sex 0 = female, 1 = male" in cdc and "1 = excellent ... 5 = poor" in cdc and "TO_VERIFY" not in cdc

@@ -97,6 +97,29 @@ split_policy: TO_BE_APPROVED
 research_status: provisional
 ```
 
+### CDC feature coding (verified 2026-12-03)
+
+The Kaggle file recodes BRFSS 2015 answers. These codings are confirmed by three checks:
+- **CDC codebook:** "BRFSS 2015 Codebook Report", <https://www.cdc.gov/brfss/annual_data/2015/pdf/codebook15_llcp.pdf>, dated August 23, 2016, 137 pages, read 2026-12-03, PDF SHA-256 `238bdeecb39c35e871384473cb24c02e3866e4f719da8fcf42154a35c051faca`. The original codes are quoted below with page numbers.
+- **UCI metadata:** the API description of dataset 891, <https://archive.ics.uci.edu/api/dataset?id=891>, read 2026-12-03, which describes this derived file.
+- **Our file:** the value frequencies in the local file match both.
+
+| Feature | Value in the file | BRFSS 2015 source (codebook page) | Agreement check |
+|---|---|---|---|
+| GenHlth | 1 = excellent, 2 = very good, 3 = good, 4 = fair, 5 = poor (higher = worse self-rated health) | GENHLTH, same codes; 7 "Don't know" and 9 "Refused" are absent from the file (p. 13) | File shares 17.9 / 35.1 / 29.8 / 12.4 / 4.8% follow the codebook's 17.2 / 32.9 / 31.0 / 13.4 / 5.3% |
+| MentHlth, PhysHlth | days in the past 30 that mental / physical health was not good, 0–30 | MENTHLTH, PHYSHLTH: 1–30 days, 88 = "None" (p. 13) | 0 = "None": file 69.3% / 63.1% zeros vs codebook 68.2% / 62.1% "None" |
+| Sex | 0 = female, 1 = male | SEX: 1 = Male, 2 = Female (p. 22) | UCI: "0 = female 1 = male"; file 56.0% zeros vs codebook 57.7% female |
+| Education | 1 = never attended school or only kindergarten … 6 = college 4 years or more (higher = more education) | EDUCA 1–6; 9 "Refused" absent (p. 22) | UCI: "EDUCA … scale 1-6" |
+| Income | 1 = less than $10,000 … 8 = $75,000 or more (higher = more income) | INCOME2 1–8; 77 and 99 absent (p. 26) | UCI: "INCOME2 … scale 1-8" |
+| Age | 1 = 18–24, 5-year bands, 13 = 80 or older | _AGEG5YR (calculated-variables document; verified W1) | UCI: "13-level age category (_AGEG5YR)" |
+| Binary features (HighBP, HighChol, CholCheck, Smoker, Stroke, HeartDiseaseorAttack, PhysActivity, Fruits, Veggies, HvyAlcoholConsump, AnyHealthcare, NoDocbcCost, DiffWalk) | 0 = no, 1 = yes | Calculated or recoded BRFSS variables | UCI descriptions |
+| BMI | body-mass index, whole numbers | _BMI5 (verified W1) | — |
+
+**Known documentation conflict:**
+- UCI describes `Diabetes_binary` as "0 = no diabetes 1 = prediabetes or diabetes".
+- In the local file, the positive class is diabetes only. Its 35,346 positives equal exactly `Diabetes_012` class 2, so prediabetes is negative (see `observed_mapping` above).
+- Use the file's actual coding, and cite the conflict if UCI is cited.
+
 ```yaml
 id: early_stage
 source_url: https://archive.ics.uci.edu/dataset/529/early+stage+diabetes+risk+prediction+dataset

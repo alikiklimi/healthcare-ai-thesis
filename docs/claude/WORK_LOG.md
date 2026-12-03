@@ -374,3 +374,24 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - The diabetes README's "Not done yet" now lists only subgroup performance.
 
 **Next:** WP3 complete after merge. Then the dermatology CV summary (expected tonight), the WP4 app integration, or the CDC codebook check (GenHlth, Sex, Income, Education).
+
+## 2026-12-03 — CDC feature coding verified against the BRFSS 2015 codebook
+
+**Branch:** `feat/cdc-codebook`. Registry section "CDC feature coding (verified 2026-12-03)", the updated coding note in `explain.py`, and its test.
+
+- **Sources:**
+  - CDC "BRFSS 2015 Codebook Report" (PDF dated 2016-08-23, SHA-256 recorded; GENHLTH, PHYSHLTH and MENTHLTH on p. 13, SEX and EDUCA on p. 22, INCOME2 on p. 26);
+  - the UCI dataset 891 API metadata;
+  - the value frequencies of the local file, which agree with both.
+- **Codings now confirmed:**
+  - Sex: 0 = female, 1 = male.
+  - GenHlth: 1 = excellent … 5 = poor, so higher means worse self-rated health.
+  - MentHlth and PhysHlth: 0–30 days; BRFSS "None" (88) is 0.
+  - Education 1–6 and Income 1–8: higher means more.
+  - Binary features: 0 = no, 1 = yes.
+- **Documentation conflict recorded:** UCI says `Diabetes_binary` 1 = "prediabetes or diabetes". In the file, 1 = diabetes only, since its 35,346 positives equal `Diabetes_012` class 2.
+- **What the CDC directions now mean** (hist_gb, development rows; model behaviour, not causes):
+  - Worse self-rated health, older age, higher BMI, high blood pressure and high cholesterol push the score up.
+  - Male sex pushes it up slightly.
+  - Higher income pushes it down.
+- The CDC explanation record and model card are to be regenerated from the clean commit. Only the coding note changes; the tables are deterministic.

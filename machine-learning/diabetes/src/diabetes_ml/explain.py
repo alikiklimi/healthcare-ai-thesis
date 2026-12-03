@@ -179,9 +179,10 @@ def explain_model(model, X_dev: pd.DataFrame, n_explain: int, n_background: int,
 CODING_NOTES = {
     "pima": "Numeric measurements; 0 in Glucose, BloodPressure, SkinThickness, Insulin and BMI means not measured "
             "and is imputed inside the model.",
-    "cdc_binary": "Values as in the source file. Age = _AGEG5YR codes 1-13 (verified, W1). Other ordinal codes "
-                  "(e.g. GenHlth, Education, Income, Sex) TO_VERIFY in the BRFSS 2015 codebook before reading a "
-                  "direction.",
+    "cdc_binary": "Verified against the BRFSS 2015 codebook and UCI metadata (DATASET_REGISTRY.md): binary "
+                  "features 0 = no, 1 = yes; Sex 0 = female, 1 = male; GenHlth 1 = excellent ... 5 = poor (higher = "
+                  "worse self-rated health); MentHlth/PhysHlth = days not good in the past 30 (0-30); Education "
+                  "1-6 and Income 1-8 (higher = more); Age = _AGEG5YR codes 1-13 (18-24 ... 80+).",
 }
 
 
