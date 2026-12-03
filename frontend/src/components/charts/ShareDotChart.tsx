@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
-import { type Band, pct } from '../../lib/analytics'
+import { useI18n } from '../../i18n/core'
+import type { Band } from '../../lib/analytics'
 
 const W = 480
 const ROW = 26
@@ -11,6 +12,9 @@ const M = { top: 20, right: 16, bottom: 26, left: 72 }
  */
 export function ShareDotChart({ title, bands, overall, note }: { title: string; bands: Band[]; overall: number; note: string }) {
   const [active, setActive] = useState<number | null>(null)
+  const { t, fmt } = useI18n()
+  const a = t.analytics
+  const pct = fmt.pct
   const titleId = useId()
   const H = M.top + bands.length * ROW + M.bottom
   const maxHi = Math.max(overall, ...bands.map((b) => (b.suppressed ? 0 : b.hi)))
@@ -19,7 +23,7 @@ export function ShareDotChart({ title, bands, overall, note }: { title: string; 
   const ticks = [0, xMax / 2, xMax]
   const rowY = (i: number) => M.top + i * ROW + ROW / 2
 
-  const a = active === null ? null : bands[active]
+  const active_ = active === null ? null : bands[active]
   return (
     <figure className="relative m-0">
       <figcaption id={titleId} className="text-sm font-semibold">
@@ -36,13 +40,13 @@ export function ShareDotChart({ title, bands, overall, note }: { title: string; 
         ))}
         <line x1={sx(overall)} x2={sx(overall)} y1={M.top - 8} y2={H - M.bottom} className="stroke-muted" strokeWidth={1} />
         <text x={sx(overall)} y={M.top - 10} textAnchor="middle" className="fill-muted text-[10px]">
-          all rows {pct(overall)}
+          {a.allRows(pct(overall))}
         </text>
         {bands.map((b, i) => {
           const y = rowY(i)
           const label = b.suppressed
-            ? `${b.band}: suppressed (fewer rows than the minimum)`
-            : `${b.band}: ${pct(b.share)} of ${b.n.toLocaleString('en')} rows, 95% interval ${pct(b.lo)} to ${pct(b.hi)}`
+            ? a.suppressedLabel(b.band)
+            : a.bandLabel(b.band, pct(b.share), fmt.int(b.n), pct(b.lo), pct(b.hi))
           return (
             <g
               key={b.band}
@@ -61,7 +65,7 @@ export function ShareDotChart({ title, bands, overall, note }: { title: string; 
               </text>
               {b.suppressed ? (
                 <text x={M.left + 4} y={y} dy="0.32em" className="fill-muted text-[11px] italic">
-                  suppressed (too few rows)
+                  {a.suppressedShort}
                 </text>
               ) : (
                 <>
@@ -73,14 +77,14 @@ export function ShareDotChart({ title, bands, overall, note }: { title: string; 
           )
         })}
       </svg>
-      {a && !a.suppressed && (
+      {active_ && !active_.suppressed && (
         <div
           role="tooltip"
           className="pointer-events-none absolute right-2 top-6 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs shadow-sm"
         >
-          <div className="font-semibold tabular-nums text-ink">{pct(a.share)}</div>
+          <div className="font-semibold tabular-nums text-ink">{pct(active_.share)}</div>
           <div className="text-muted">
-            {a.band} · 95% interval {pct(a.lo)}–{pct(a.hi)} · {a.n.toLocaleString('en')} rows
+            {a.bandTooltip(active_.band, pct(active_.lo), pct(active_.hi), fmt.int(active_.n))}
           </div>
         </div>
       )}

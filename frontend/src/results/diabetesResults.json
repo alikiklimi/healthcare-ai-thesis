@@ -1,10 +1,19 @@
 {
- "status": "Aggregate results from committed records (D5 one-time test; explanations on development rows). Research prototype; not for medical use.",
+ "status": {
+  "en": "Aggregate results from committed records (D5 one-time test; explanations on development rows). Research prototype; not for medical use.",
+  "el": "\u03a3\u03c5\u03b3\u03ba\u03b5\u03bd\u03c4\u03c1\u03c9\u03c4\u03b9\u03ba\u03ac \u03b1\u03c0\u03bf\u03c4\u03b5\u03bb\u03ad\u03c3\u03bc\u03b1\u03c4\u03b1 \u03b1\u03c0\u03cc \u03c4\u03b9\u03c2 \u03b1\u03c0\u03bf\u03b8\u03b7\u03ba\u03b5\u03c5\u03bc\u03ad\u03bd\u03b5\u03c2 \u03b5\u03b3\u03b3\u03c1\u03b1\u03c6\u03ad\u03c2 (\u03bc\u03af\u03b1 \u03ba\u03b1\u03b9 \u03bc\u03bf\u03bd\u03b1\u03b4\u03b9\u03ba\u03ae \u03b1\u03be\u03b9\u03bf\u03bb\u03cc\u03b3\u03b7\u03c3\u03b7 D5\u00b7 \u03b5\u03c0\u03b5\u03be\u03b7\u03b3\u03ae\u03c3\u03b5\u03b9\u03c2 \u03c3\u03c4\u03b9\u03c2 \u03b3\u03c1\u03b1\u03bc\u03bc\u03ad\u03c2 \u03b1\u03bd\u03ac\u03c0\u03c4\u03c5\u03be\u03b7\u03c2). \u0395\u03c1\u03b5\u03c5\u03bd\u03b7\u03c4\u03b9\u03ba\u03cc \u03c0\u03c1\u03c9\u03c4\u03cc\u03c4\u03c5\u03c0\u03bf\u00b7 \u03cc\u03c7\u03b9 \u03b3\u03b9\u03b1 \u03b9\u03b1\u03c4\u03c1\u03b9\u03ba\u03ae \u03c7\u03c1\u03ae\u03c3\u03b7."
+ },
  "datasets": [
   {
    "id": "cdc_binary",
-   "title": "CDC BRFSS 2015 health indicators",
-   "role": "Primary evidence: large survey dataset.",
+   "title": {
+    "en": "CDC BRFSS 2015 health indicators",
+    "el": "\u0394\u03b5\u03af\u03ba\u03c4\u03b5\u03c2 \u03c5\u03b3\u03b5\u03af\u03b1\u03c2 CDC BRFSS 2015"
+   },
+   "role": {
+    "en": "Primary evidence: large survey dataset.",
+    "el": "\u039a\u03cd\u03c1\u03b9\u03b1 \u03c4\u03b5\u03ba\u03bc\u03b7\u03c1\u03af\u03c9\u03c3\u03b7: \u03bc\u03b5\u03b3\u03ac\u03bb\u03bf \u03c3\u03cd\u03bd\u03bf\u03bb\u03bf \u03b4\u03b5\u03b4\u03bf\u03bc\u03ad\u03bd\u03c9\u03bd \u03ad\u03c1\u03b5\u03c5\u03bd\u03b1\u03c2 \u03c5\u03b3\u03b5\u03af\u03b1\u03c2 (survey)."
+   },
    "caveat": null,
    "test_rows": 50736,
    "test_prevalence": 0.1393,
@@ -205,7 +214,10 @@
      "direction": 0.86
     }
    ],
-   "coding_note": "Verified against the BRFSS 2015 codebook and UCI metadata (DATASET_REGISTRY.md): binary features 0 = no, 1 = yes; Sex 0 = female, 1 = male; GenHlth 1 = excellent ... 5 = poor (higher = worse self-rated health); MentHlth/PhysHlth = days not good in the past 30 (0-30); Education 1-6 and Income 1-8 (higher = more); Age = _AGEG5YR codes 1-13 (18-24 ... 80+).",
+   "coding_note": {
+    "en": "Verified against the BRFSS 2015 codebook and UCI metadata (DATASET_REGISTRY.md): binary features 0 = no, 1 = yes; Sex 0 = female, 1 = male; GenHlth 1 = excellent ... 5 = poor (higher = worse self-rated health); MentHlth/PhysHlth = days not good in the past 30 (0-30); Education 1-6 and Income 1-8 (higher = more); Age = _AGEG5YR codes 1-13 (18-24 ... 80+).",
+    "el": "\u0395\u03c0\u03b1\u03bb\u03b7\u03b8\u03b5\u03c5\u03bc\u03ad\u03bd\u03bf \u03bc\u03b5 \u03c4\u03bf \u03b2\u03b9\u03b2\u03bb\u03af\u03bf \u03ba\u03c9\u03b4\u03b9\u03ba\u03ce\u03bd BRFSS 2015 \u03ba\u03b1\u03b9 \u03c4\u03b1 \u03bc\u03b5\u03c4\u03b1\u03b4\u03b5\u03b4\u03bf\u03bc\u03ad\u03bd\u03b1 UCI (DATASET_REGISTRY.md): \u03b4\u03c5\u03b1\u03b4\u03b9\u03ba\u03ad\u03c2 \u03bc\u03b5\u03c4\u03b1\u03b2\u03bb\u03b7\u03c4\u03ad\u03c2 0 = \u03cc\u03c7\u03b9, 1 = \u03bd\u03b1\u03b9\u00b7 Sex 0 = \u03b3\u03c5\u03bd\u03b1\u03af\u03ba\u03b1, 1 = \u03ac\u03bd\u03b4\u03c1\u03b1\u03c2\u00b7 GenHlth 1 = \u03ac\u03c1\u03b9\u03c3\u03c4\u03b7 ... 5 = \u03ba\u03b1\u03ba\u03ae (\u03c5\u03c8\u03b7\u03bb\u03cc\u03c4\u03b5\u03c1\u03bf = \u03c7\u03b5\u03b9\u03c1\u03cc\u03c4\u03b5\u03c1\u03b7 \u03b1\u03c5\u03c4\u03bf\u03b1\u03be\u03b9\u03bf\u03bb\u03cc\u03b3\u03b7\u03c3\u03b7 \u03c5\u03b3\u03b5\u03af\u03b1\u03c2)\u00b7 MentHlth/PhysHlth = \u03b7\u03bc\u03ad\u03c1\u03b5\u03c2 \u03c7\u03c9\u03c1\u03af\u03c2 \u03ba\u03b1\u03bb\u03ae \u03c5\u03b3\u03b5\u03af\u03b1 \u03c3\u03c4\u03b9\u03c2 \u03c4\u03b5\u03bb\u03b5\u03c5\u03c4\u03b1\u03af\u03b5\u03c2 30 (0-30)\u00b7 Education 1-6 \u03ba\u03b1\u03b9 Income 1-8 (\u03c5\u03c8\u03b7\u03bb\u03cc\u03c4\u03b5\u03c1\u03bf = \u03c0\u03b5\u03c1\u03b9\u03c3\u03c3\u03cc\u03c4\u03b5\u03c1\u03bf)\u00b7 Age = \u03ba\u03c9\u03b4\u03b9\u03ba\u03bf\u03af _AGEG5YR 1-13 (18-24 ... 80+)."
+   },
    "model_card": "machine-learning/diabetes/results/cdc_binary/model_card_seed20261130.md",
    "records": {
     "d5": "cdc_binary-final-20261202T215029Z",
@@ -215,8 +227,14 @@
   },
   {
    "id": "early_stage",
-   "title": "Early Stage Diabetes Risk Prediction",
-   "role": "Secondary evidence: small symptom questionnaire with many duplicate rows.",
+   "title": {
+    "en": "Early Stage Diabetes Risk Prediction",
+    "el": "\u03a0\u03c1\u03cc\u03b2\u03bb\u03b5\u03c8\u03b7 \u03ba\u03b9\u03bd\u03b4\u03cd\u03bd\u03bf\u03c5 \u03b4\u03b9\u03b1\u03b2\u03ae\u03c4\u03b7 \u03c3\u03b5 \u03c0\u03c1\u03ce\u03b9\u03bc\u03bf \u03c3\u03c4\u03ac\u03b4\u03b9\u03bf (Early Stage)"
+   },
+   "role": {
+    "en": "Secondary evidence: small symptom questionnaire with many duplicate rows.",
+    "el": "\u0394\u03b5\u03c5\u03c4\u03b5\u03c1\u03b5\u03cd\u03bf\u03c5\u03c3\u03b1 \u03c4\u03b5\u03ba\u03bc\u03b7\u03c1\u03af\u03c9\u03c3\u03b7: \u03bc\u03b9\u03ba\u03c1\u03cc \u03b5\u03c1\u03c9\u03c4\u03b7\u03bc\u03b1\u03c4\u03bf\u03bb\u03cc\u03b3\u03b9\u03bf \u03c3\u03c5\u03bc\u03c0\u03c4\u03c9\u03bc\u03ac\u03c4\u03c9\u03bd \u03bc\u03b5 \u03c0\u03bf\u03bb\u03bb\u03ad\u03c2 \u03b4\u03b9\u03c0\u03bb\u03cc\u03c4\u03c5\u03c0\u03b5\u03c2 \u03b3\u03c1\u03b1\u03bc\u03bc\u03ad\u03c2."
+   },
    "caveat": null,
    "test_rows": 104,
    "test_prevalence": 0.6154,
@@ -427,9 +445,18 @@
   },
   {
    "id": "pima",
-   "title": "Pima Indians Diabetes",
-   "role": "Not confirmatory: its test rows were seen in Experiment 0.",
-   "caveat": "Test rows were inspected in Experiment 0 (decision #20); not confirmatory evidence.",
+   "title": {
+    "en": "Pima Indians Diabetes",
+    "el": "\u0394\u03b9\u03b1\u03b2\u03ae\u03c4\u03b7\u03c2 \u03c3\u03c4\u03bf\u03c5\u03c2 \u0399\u03bd\u03b4\u03b9\u03ac\u03bd\u03bf\u03c5\u03c2 Pima"
+   },
+   "role": {
+    "en": "Not confirmatory: its test rows were seen in Experiment 0.",
+    "el": "\u038c\u03c7\u03b9 \u03b5\u03c0\u03b9\u03b2\u03b5\u03b2\u03b1\u03b9\u03c9\u03c4\u03b9\u03ba\u03cc: \u03bf\u03b9 \u03b3\u03c1\u03b1\u03bc\u03bc\u03ad\u03c2 \u03b5\u03bb\u03ad\u03b3\u03c7\u03bf\u03c5 \u03c4\u03bf\u03c5 \u03b5\u03af\u03c7\u03b1\u03bd \u03c7\u03c1\u03b7\u03c3\u03b9\u03bc\u03bf\u03c0\u03bf\u03b9\u03b7\u03b8\u03b5\u03af \u03c3\u03c4\u03bf Experiment 0."
+   },
+   "caveat": {
+    "en": "Test rows were inspected in Experiment 0 (decision #20); not confirmatory evidence.",
+    "el": "\u039f\u03b9 \u03b3\u03c1\u03b1\u03bc\u03bc\u03ad\u03c2 \u03b5\u03bb\u03ad\u03b3\u03c7\u03bf\u03c5 \u03b5\u03be\u03b5\u03c4\u03ac\u03c3\u03c4\u03b7\u03ba\u03b1\u03bd \u03c3\u03c4\u03bf Experiment 0 (\u03b1\u03c0\u03cc\u03c6\u03b1\u03c3\u03b7 #20)\u00b7 \u03b4\u03b5\u03bd \u03b1\u03c0\u03bf\u03c4\u03b5\u03bb\u03bf\u03cd\u03bd \u03b5\u03c0\u03b9\u03b2\u03b5\u03b2\u03b1\u03b9\u03c9\u03c4\u03b9\u03ba\u03ae \u03c4\u03b5\u03ba\u03bc\u03b7\u03c1\u03af\u03c9\u03c3\u03b7."
+   },
    "test_rows": 154,
    "test_prevalence": 0.3506,
    "dummy_pr_auc": 0.3506,
@@ -629,7 +656,10 @@
      "direction": -0.92
     }
    ],
-   "coding_note": "Numeric measurements; 0 in Glucose, BloodPressure, SkinThickness, Insulin and BMI means not measured and is imputed inside the model.",
+   "coding_note": {
+    "en": "Numeric measurements; 0 in Glucose, BloodPressure, SkinThickness, Insulin and BMI means not measured and is imputed inside the model.",
+    "el": "\u0391\u03c1\u03b9\u03b8\u03bc\u03b7\u03c4\u03b9\u03ba\u03ad\u03c2 \u03bc\u03b5\u03c4\u03c1\u03ae\u03c3\u03b5\u03b9\u03c2\u00b7 \u03c4\u03bf 0 \u03c3\u03c4\u03b1 Glucose, BloodPressure, SkinThickness, Insulin \u03ba\u03b1\u03b9 BMI \u03c3\u03b7\u03bc\u03b1\u03af\u03bd\u03b5\u03b9 \u03cc\u03c4\u03b9 \u03b7 \u03c4\u03b9\u03bc\u03ae \u03b4\u03b5\u03bd \u03bc\u03b5\u03c4\u03c1\u03ae\u03b8\u03b7\u03ba\u03b5 \u03ba\u03b1\u03b9 \u03c3\u03c5\u03bc\u03c0\u03bb\u03b7\u03c1\u03ce\u03bd\u03b5\u03c4\u03b1\u03b9 (imputation) \u03bc\u03ad\u03c3\u03b1 \u03c3\u03c4\u03bf \u03bc\u03bf\u03bd\u03c4\u03ad\u03bb\u03bf."
+   },
    "model_card": "machine-learning/diabetes/results/pima/model_card_seed20261130.md",
    "records": {
     "d5": "pima-final-20261202T214827Z",

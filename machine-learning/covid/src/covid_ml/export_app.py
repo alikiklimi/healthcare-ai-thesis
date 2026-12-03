@@ -36,6 +36,23 @@ SPLIT_SEED = 20261130
 DESCRIPTIVE = (("cdc_binary", "CDC BRFSS 2015 health indicators"), ("early_stage", "Early Stage Diabetes Risk Prediction"),
                ("pima", "Pima Indians Diabetes"))
 SHOWN_HORIZONS = (1, 4)
+STATUS = ("Aggregate analytics from committed records. Reported counts and sample shares, not infections, "
+          "prevalence or anyone's risk. Research prototype; not for medical use.")
+# Greek versions of the sentences the app shows (DRAFT: reviewed by Alice, docs/TRANSLATION_REVIEW.md).
+# Country names are translated in the app by ISO code; the WHO citation stays in its original form.
+EL = {
+    STATUS: "Συγκεντρωτική ανάλυση από τις αποθηκευμένες εγγραφές. Δηλωμένοι αριθμοί και ποσοστά δείγματος· όχι "
+            "λοιμώξεις, επιπολασμός ή κίνδυνος κάποιου ατόμου. Ερευνητικό πρωτότυπο· όχι για ιατρική χρήση.",
+    "CDC BRFSS 2015 health indicators": "Δείκτες υγείας CDC BRFSS 2015",
+    "Early Stage Diabetes Risk Prediction": "Πρόβλεψη κινδύνου διαβήτη σε πρώιμο στάδιο (Early Stage)",
+    "Pima Indians Diabetes": "Διαβήτης στους Ινδιάνους Pima",
+}
+
+
+def bilingual(text: str) -> dict:
+    if text not in EL:
+        raise ValueError(f"No Greek version for app text: {text!r}. Add it to export_app.EL.")
+    return {"en": text, "el": EL[text]}
 
 
 def _sig3(x: float) -> int:
@@ -87,7 +104,7 @@ def age_bmi_summary(results: Path = DIABETES_RESULTS, seed: int = SPLIT_SEED) ->
     for ds, title in DESCRIPTIVE:
         rec = json.loads((results / ds / f"descriptive_dev_seed{seed}.json").read_text())
         t = rec["tables"]
-        out.append({"id": ds, "title": title, "rows": t["overall"]["n"], "overall_share": _r(t["overall"]["proportion"]),
+        out.append({"id": ds, "title": bilingual(title), "rows": t["overall"]["n"], "overall_share": _r(t["overall"]["proportion"]),
                     "by_age": _bands(t["by_age"]), "by_bmi": _bands(t["by_bmi"]) if "by_bmi" in t else None,
                     "min_cell": rec["method"]["min_cell"], "code": (rec["git"]["commit"] or "")[:10]})
     return out
@@ -95,8 +112,7 @@ def age_bmi_summary(results: Path = DIABETES_RESULTS, seed: int = SPLIT_SEED) ->
 
 def build(covid_results: Path = COVID_RESULTS, diabetes_results: Path = DIABETES_RESULTS) -> dict:
     return {
-        "status": "Aggregate analytics from committed records. Reported counts and sample shares, not infections, "
-                  "prevalence or anyone's risk. Research prototype; not for medical use.",
+        "status": bilingual(STATUS),
         "covid": covid_summary(covid_results),
         "age_bmi": age_bmi_summary(diabetes_results),
     }

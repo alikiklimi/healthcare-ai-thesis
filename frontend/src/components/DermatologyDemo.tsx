@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useI18n } from '../i18n/core'
+import { translateServer } from '../i18n/server'
 import { api, isStaticDemo } from '../lib/api'
 import { ACCEPTED_IMAGE_TYPES, validateImageFile } from '../lib/imageUpload'
 import type { DermatologyAnalysis } from '../lib/types'
@@ -6,12 +8,16 @@ import type { DermatologyAnalysis } from '../lib/types'
 export function DermatologyDemo() {
   const [file, setFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [fileError, setFileError] = useState('')
+  // Kept as the rejected file's type/size so the message follows a language switch.
+  const [rejected, setRejected] = useState<Pick<File, 'type' | 'size'> | null>(null)
   const [result, setResult] = useState<DermatologyAnalysis | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const previewRef = useRef<string | null>(null)
   const staticDemo = isStaticDemo()
+  const { t, fmt } = useI18n()
+  const d = t.dermatology
+  const fileError = rejected ? (validateImageFile(rejected, d) ?? '') : ''
 
   // The preview is a local object URL; release it when replaced or when the component unmounts.
   function replacePreview(next: string | null) {
@@ -27,8 +33,8 @@ export function DermatologyDemo() {
     const chosen = event.target.files?.[0] ?? null
     setResult(null)
     setError('')
-    const problem = chosen ? validateImageFile(chosen) : null
-    setFileError(problem ?? '')
+    const problem = chosen ? validateImageFile(chosen, d) : null
+    setRejected(chosen && problem ? { type: chosen.type, size: chosen.size } : null)
     if (!chosen || problem) {
       setFile(null)
       replacePreview(null)
@@ -47,7 +53,7 @@ export function DermatologyDemo() {
     try {
       setResult(await api.analyzeSkinImage(file))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Analysis failed')
+      setError(err instanceof Error ? err.message : d.failed)
     } finally {
       setLoading(false)
     }
@@ -56,27 +62,24 @@ export function DermatologyDemo() {
   return (
     <section className="mt-12 rounded-2xl border border-line p-6" aria-labelledby="dermatology-demo-title">
       <h2 id="dermatology-demo-title" className="mb-2 text-2xl font-bold">
-        Dermoscopic image demo (skeleton)
+        {d.title}
       </h2>
 
-      <p className="mb-2 text-sm">
-        Upload pipeline for the dermatology research module. No trained model is connected yet, so the backend only
-        validates the image and returns a placeholder response. Not a diagnosis and not for medical use.
-      </p>
+      <p className="mb-2 text-sm">{d.intro}</p>
       <p className="mb-6 text-sm">
-        The image is sent to the research backend for this one request and is <strong>not stored</strong>. Please do
-        not upload photos that show a face or anything else that could identify a person.
+        {d.privacyBefore} <strong>{d.privacyStrong}</strong>
+        {d.privacyAfter}
       </p>
 
       {staticDemo && (
         <p className="mb-4 rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-          Image analysis needs the research backend and is not available in this static demo.
+          {d.staticNote}
         </p>
       )}
 
       <form onSubmit={analyze} noValidate>
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Image (JPEG or PNG, up to 5 MB)</span>
+          <span className="text-sm font-medium">{d.fileLabel}</span>
           <input
             type="file"
             accept={ACCEPTED_IMAGE_TYPES.join(',')}
@@ -96,7 +99,7 @@ export function DermatologyDemo() {
         {previewUrl && (
           <img
             src={previewUrl}
-            alt="Preview of the selected image (shown locally in your browser)"
+            alt={d.preview}
             className="mt-4 max-h-64 rounded-lg border border-line object-contain"
           />
         )}
@@ -106,28 +109,28 @@ export function DermatologyDemo() {
           disabled={staticDemo || loading || !file}
           className="mt-6 rounded-xl bg-accent px-6 py-3 font-medium text-surface disabled:opacity-50"
         >
-          {loading ? 'Checking…' : 'Check image'}
+          {loading ? d.checking : d.check}
         </button>
       </form>
 
       {error && (
         <p role="alert" className="mt-4 text-danger">
-          {error}
+          {translateServer(error, t)}
         </p>
       )}
 
       {result && (
         <div className="mt-6 rounded-xl border border-line p-5" aria-live="polite">
-          <h3 className="text-xl font-bold">Research pipeline output</h3>
+          <h3 className="text-xl font-bold">{d.outputTitle}</h3>
           <p className="mt-3">
-            Image accepted: {result.image.media_type}, {result.image.width}×{result.image.height} px. Stored on the
-            server: <strong>{result.image_retained ? 'yes' : 'no'}</strong>.
+            {d.accepted(result.image.media_type, fmt.int(result.image.width), fmt.int(result.image.height))}{' '}
+            <strong>{result.image_retained ? d.yes : d.no}</strong>.
           </p>
-          <p className="mt-2">{result.message}</p>
+          <p className="mt-2">{translateServer(result.message, t)}</p>
           <p className="mt-2 text-sm">
-            Model: {result.model.name} ({result.model.version})
+            {d.model} {translateServer(result.model.name, t)} ({result.model.version})
           </p>
-          <p className="mt-4 text-sm text-danger">{result.disclaimer}</p>
+          <p className="mt-4 text-sm text-danger">{translateServer(result.disclaimer, t)}</p>
         </div>
       )}
     </section>
