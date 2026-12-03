@@ -3,6 +3,7 @@ import { StatusPill } from './components/StatusPill'
 import { useBackendInfo } from './hooks/useBackendInfo'
 import { DiabetesDemo } from './components/DiabetesDemo'
 import { DiabetesResults } from './components/DiabetesResults'
+import { AnalyticsPage } from './components/AnalyticsPage'
 import { DermatologyDemo } from './components/DermatologyDemo'
 import { isStaticDemo } from './lib/api'
 
@@ -67,6 +68,9 @@ export default function App() {
         {/* Diabetes: formal D5 model demo and the committed final-test results */}
         <DiabetesDemo />
         <DiabetesResults />
+
+        {/* WP9 W7: aggregate COVID and age/BMI analytics (decision #38) */}
+        <AnalyticsPage />
 
         {/* Dermatology upload pipeline: validation only, placeholder model */}
         <DermatologyDemo />

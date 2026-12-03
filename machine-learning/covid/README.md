@@ -36,6 +36,18 @@ Results go to `results/who_weekly/`:
 
 Run it from a clean commit so the record is reproducible.
 
+## App export (W7, decision #38)
+
+```bash
+PYTHONPATH=src python -m covid_ml.export_app   # writes frontend/src/results/analytics.json
+```
+
+The exporter reads only committed records (this package's W2/W3 results and the diabetes
+W1 descriptive records, with small-cell suppression already applied). It never recomputes
+anything and exports no rows. Weekly counts come from the stored log(1 + cases) values,
+so they are rounded to 3 significant figures and labelled approximate; totals and peaks are
+exact. `tests/test_export_app.py` fails if the committed JSON drifts from the records.
+
 ## Limits
 
 - WHO revises past weeks, so results hold for the pinned file only.

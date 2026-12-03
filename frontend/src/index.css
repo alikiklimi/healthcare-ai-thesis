@@ -15,6 +15,8 @@
   --color-warn-bg: #fffbeb;
   --color-warn-line: #fde68a;
   --color-warn-ink: #78350f;
+  /* Chart series colour (dataviz reference slot 1; validated vs #ffffff / #1c1917) */
+  --color-series-1: #257de0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -29,6 +31,7 @@
     --color-warn-bg: #2a1d05;
     --color-warn-line: #713f12;
     --color-warn-ink: #fde68a;
+    --color-series-1: #338ced;
   }
 }
 
