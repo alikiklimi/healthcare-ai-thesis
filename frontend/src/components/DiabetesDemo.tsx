@@ -50,12 +50,16 @@ export function DiabetesDemo() {
   return (
     <section className="mt-12 rounded-2xl border p-6" aria-labelledby="diabetes-demo-title">
       <h2 id="diabetes-demo-title" className="mb-2 text-2xl font-bold">
-        Diabetes model demo (Experiment 0)
+        Diabetes model demo (D5 Pima model)
       </h2>
 
-      <p className="mb-6 text-sm">
-        Research proof of concept: a logistic regression trained on the Pima dataset. Not a diagnosis and not for
-        medical use.
+      <p className="mb-2 text-sm">
+        The formal Pima logistic regression from the final evaluation (D5), fitted on development rows only. Not a
+        diagnosis and not for medical use.
+      </p>
+      <p className="mb-6 text-xs text-muted">
+        Pima results are not confirmatory: its test rows were seen in an earlier proof of concept (Experiment 0). The
+        model was trained with balanced class weights, so its score is not a probability.
       </p>
 
       <form onSubmit={runPrediction} noValidate>

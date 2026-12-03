@@ -51,6 +51,13 @@ describe('predictDiabetes', () => {
     await api.predictDiabetes(input)
     expect(fetchMock.mock.calls[0][1].headers).toEqual({ Accept: 'application/json', 'Content-Type': 'application/json' })
   })
+
+  it('uses the D5 endpoint, not the Experiment 0 one', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}'))
+    vi.stubGlobal('fetch', fetchMock)
+    await api.predictDiabetes(input)
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/diabetes/d5/predict')
+  })
 })
 
 describe('analyzeSkinImage', () => {
@@ -91,7 +98,7 @@ describe('static demo mode (GitHub Pages)', () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response('missing', { status: 404 }))
     vi.stubGlobal('fetch', fetchMock)
     await expect(api.predictDiabetes(input)).rejects.toThrow('The demo model is not available on this site.')
-    expect(fetchMock.mock.calls[0][0]).toBe('/models/pima-lr.json')
+    expect(fetchMock.mock.calls[0][0]).toBe('/models/pima-d5-lr.json')
   })
 
   it('scores in the browser from the exported parameters and never posts the inputs', async () => {

@@ -7,7 +7,8 @@ FastAPI -> PostgreSQL (model versions, experiment metadata and published aggrega
 Training is OFFLINE and produces model, preprocessing pipeline, version and evaluation report. Inference never retrains. Explanations have their own optional endpoints, and are labelled model-based explanations.
 
 ## Proposed API (contracts to finalize after dataset selection)
-- POST `/api/v1/diabetes/predict`
+- POST `/api/v1/diabetes/predict` (Experiment 0, joblib artifact)
+- POST `/api/v1/diabetes/d5/predict` (D5 Pima logistic regression, JSON parameters; implemented, WP4)
 - POST `/api/v1/dermatology/classify`
 - POST `/api/v1/covid/predict`
 - POST `/api/v1/explain/diabetes`

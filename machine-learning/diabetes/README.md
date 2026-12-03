@@ -71,6 +71,19 @@ Writes `results/<dataset>/model_card_seed20261130.md`, one card per dataset for 
 - **Consistency checks:** it refuses if a record is missing, if the D5 record doesn't match the frozen split, or if the explanations came from another D5 run.
 - **Warnings:** it flags a `recall_0.80` threshold that missed its target on test by more than 0.05.
 
+## App exports (WP4, decision #40)
+
+```bash
+# D5 Pima logreg parameters for the API and the static demo (git-ignored outputs only)
+PYTHONPATH=src python -m diabetes_ml.export_app params \
+  --out ../../backend/models/pima_d5_logreg.json --out ../../frontend/public/models/pima-d5-lr.json
+# Aggregate results for the app's results section (committed)
+PYTHONPATH=src python -m diabetes_ml.export_app summary
+```
+
+- **`params`:** refits the D5 Pima logistic regression on development rows, with the frozen split verified and the D5 hyperparameters. It checks that the exported formula reproduces scikit-learn exactly on those rows. The output is plain JSON, never pickle, and holds fitted parameters (weights), so it is git-ignored and never committed.
+- **`summary`:** writes `frontend/src/results/diabetesResults.json` from committed records only: D5 metrics with intervals, thresholds and the top explanation features. A test fails if it drifts from the records.
+
 ## Final test evaluation (D5, one time only)
 
 ```bash

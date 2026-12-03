@@ -395,3 +395,25 @@ This supersedes the "CI on this branch: not run" note in the entry above.
   - Male sex pushes it up slightly.
   - Higher income pushes it down.
 - The CDC explanation record and model card are to be regenerated from the clean commit. Only the coding note changes; the tables are deterministic.
+
+## 2026-12-03 — WP4: diabetes app integration (D5 model in the demo, results section)
+
+**Branch:** `feat/wp4-app-integration`. Decision #40: Alice chose the D5 Pima logistic regression for the demo, over keeping Experiment 0 or serving CDC `hist_gb`.
+
+- **ML (`diabetes_ml/export_app.py`, 3 tests):**
+  - `params` refits the D5 Pima logreg on development rows (frozen split verified, D5 hyperparameters). It exports plain JSON parameters and checks them against scikit-learn: maximum gap on the 614 development rows is 8.9e-16.
+  - The outputs (`backend/models/pima_d5_logreg.json`, `frontend/public/models/pima-d5-lr.json`) are git-ignored, because they are weights.
+  - `summary` writes `frontend/src/results/diabetesResults.json` (committed; aggregates only) from the committed records. A test keeps it in sync and checks that it holds no fitted parameters.
+- **Backend:**
+  - New `POST /api/v1/diabetes/d5/predict`, which loads the JSON parameters with strict validation; JSON cannot execute code.
+  - It returns 503 if the parameters are missing or invalid, without leaking paths.
+  - Same input and output schema as before. Experiment 0 on `/api/v1/diabetes/predict` is unchanged.
+  - 6 new tests, including parity with a synthetic scikit-learn pipeline. Backend suite: 54 passed.
+- **Frontend:**
+  - The demo now calls the D5 endpoint (or scores in the browser on the static site), with the Pima caveat and a note that the score is not a probability.
+  - New "Diabetes results: final test (D5)" section with one tab per dataset: test metrics with 95% intervals, difference vs logreg, decision rules, top 5 explanation features, coding note and model-card path. It states that scores are not comparable across datasets.
+  - 36 tests pass; lint, typecheck and build pass.
+- **Pages:** the workflow now reads the secret `PIMA_D5_MODEL_JSON`. **Manual step for the repository admin:** add that secret. Until then the static demo reports the model as unavailable.
+- **Smoke test with the real parameters:** the D5 endpoint returns 200, `Pima Logistic Regression (D5)`, version `d5-20261202T214827Z`.
+
+**Next:** optional browser check of the page; then dermatology CV summary (tonight).

@@ -7,8 +7,8 @@ import { DiabetesDemo } from './DiabetesDemo'
 const prediction = {
   predicted_class: 1,
   positive_class_score: 0.734,
-  model_name: 'pima_logreg',
-  model_version: 'experiment-0',
+  model_name: 'Pima Logistic Regression (D5)',
+  model_version: 'd5-test',
   disclaimer: 'Research prototype. Not for diagnosis.',
 }
 
@@ -41,7 +41,7 @@ describe('DiabetesDemo', () => {
     expect(screen.getByText(prediction.disclaimer)).toBeInTheDocument()
 
     const [url, init] = fetchMock.mock.calls[0]
-    expect(url).toBe('/api/v1/diabetes/predict')
+    expect(url).toBe('/api/v1/diabetes/d5/predict')
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body)).toEqual({
       Pregnancies: 2,
