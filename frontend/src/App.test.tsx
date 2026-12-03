@@ -37,6 +37,12 @@ describe('App homepage', () => {
     expect(screen.getByText('ΔΜΣ 28,5')).toBeInTheDocument()
   })
 
+  it('draws the home card bar as a striped illustration, unlike a real score', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    const { container } = render(<App />)
+    expect(container.querySelector('[data-card-bar]')).toHaveAttribute('data-illustration')
+  })
+
   it('offers the two main actions', async () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     Element.prototype.scrollIntoView = vi.fn()

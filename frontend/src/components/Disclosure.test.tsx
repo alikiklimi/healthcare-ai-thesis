@@ -40,4 +40,13 @@ describe('Disclosure', () => {
     await userEvent.click(screen.getByRole('button', { name: /Ελληνικά/ }))
     expect(screen.getByRole('button', { name: 'Λιγότερα: Test results' })).toHaveAttribute('aria-expanded', 'true')
   })
+
+  it('always has the element its button controls', async () => {
+    setup()
+    const region = () => document.getElementById('test-details')!
+    expect(region()).toHaveAttribute('hidden')
+    await userEvent.click(screen.getByRole('button', { name: 'Show details: Test results' }))
+    expect(region()).not.toHaveAttribute('hidden')
+    expect(region()).toHaveTextContent('Inside text')
+  })
 })

@@ -11,6 +11,8 @@ const BAR_DELAY = PILL_STAGGER * (SHOWN.length + 1) + 0.2
 const NOTE_DELAY = BAR_DELAY + 0.9
 /** Avoid restarting the scene on every small mouse movement. */
 const REPLAY_GAP_MS = 2500
+/** Diagonal stripes in ink: an illustration, deliberately unlike the solid green bar of a real score. */
+const hatch = 'bg-[repeating-linear-gradient(135deg,var(--color-muted)_0_4px,transparent_4px_9px)]'
 const pillClass = 'rounded-full border border-line bg-sunken px-3 py-1 font-mono text-xs text-ink'
 
 /**
@@ -78,12 +80,13 @@ export function ProductCard() {
       <div className="mt-6">
         <div className="h-3 overflow-hidden rounded-full bg-sunken" aria-hidden>
           {reduced ? (
-            <div data-card-bar className="h-full w-[60%] rounded-full bg-topic-green" />
+            <div data-card-bar data-illustration className={`h-full w-[60%] rounded-full ${hatch}`} />
           ) : (
             <m.div
               key={`bar-${run}`}
               data-card-bar
-              className="h-full w-[60%] origin-left rounded-full bg-topic-green"
+              data-illustration
+              className={`h-full w-[60%] origin-left rounded-full ${hatch}`}
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: 0.8, ease: [0.2, 0.9, 0.2, 1], delay: BAR_DELAY }}

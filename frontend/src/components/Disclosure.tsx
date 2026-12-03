@@ -29,12 +29,11 @@ export function Disclosure({ label, children, id }: { label: string; children: R
           {action} · {label}
         </span>
       </button>
+      {/* The controlled element always exists (hidden while closed); its content mounts and animates. */}
+      <div id={id} role="region" aria-label={label} hidden={!open}>
       <AnimatePresence initial={false}>
         {open && (
           <m.div
-            id={id}
-            role="region"
-            aria-label={label}
             className="overflow-hidden"
             initial={reduced ? false : { height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
@@ -45,6 +44,7 @@ export function Disclosure({ label, children, id }: { label: string; children: R
           </m.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   )
 }
