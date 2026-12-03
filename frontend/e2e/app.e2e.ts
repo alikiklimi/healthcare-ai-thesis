@@ -4,7 +4,7 @@ import { syntheticPng } from './images.ts'
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 
-const PAGES = ['/', '/diabetes', '/dermatology', '/analytics'] as const
+const PAGES = ['/', '/diabetes', '/dermatology', '/analytics', '/about'] as const
 type PagePath = (typeof PAGES)[number]
 
 async function openApp(page: Page, path: PagePath = '/') {

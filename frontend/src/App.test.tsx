@@ -68,7 +68,7 @@ describe('App homepage', () => {
     expect(screen.getByText('Σύνδεση…')).toBeInTheDocument()
   })
 
-  it.each(['#/', '#/diabetes', '#/dermatology', '#/analytics', '#/nowhere'])(
+  it.each(['#/', '#/diabetes', '#/dermatology', '#/analytics', '#/about', '#/nowhere'])(
     'has no English left on %s in Greek (apart from names, codes and units)',
     async (hash) => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(info))))
@@ -89,6 +89,7 @@ describe('pages and navigation', () => {
     ['#/diabetes', 'Diabetes', 'diabetes-demo-title'],
     ['#/dermatology', 'Dermatology', 'dermatology-demo-title'],
     ['#/analytics', 'Analytics', 'analytics-title'],
+    ['#/about', 'About & method', 'about-method'],
   ])('opens %s directly, with its own title and content', (hash, name, sectionId) => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     window.location.hash = hash
@@ -119,6 +120,20 @@ describe('pages and navigation', () => {
     render(<StrictMode><App /></StrictMode>)
     expect(screen.getByRole('heading', { level: 1, name: 'Diabetes' })).not.toHaveFocus()
     expect(document.body).toHaveFocus()
+  })
+
+  it('about page states the limits, the data and the AI-assistance disclosure in both languages', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    window.location.hash = '#/about'
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Limits' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Datasets used by the prototype' })).toHaveTextContent('253,680 rows')
+    expect(screen.getByText(/assisted by an AI coding assistant/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /How to reproduce/ })).toHaveAttribute('href', expect.stringContaining('REPRODUCE.md'))
+    await userEvent.click(screen.getByRole('button', { name: 'Ελληνικά' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Σχετικά & μέθοδος' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Σύνολα δεδομένων που χρησιμοποιεί το πρωτότυπο' })).toHaveTextContent('253.680 γραμμές')
+    expect(screen.getByText(/βοηθού προγραμματισμού τεχνητής νοημοσύνης/)).toBeInTheDocument()
   })
 
   it('shows a not-found page for an unknown address, in both languages', async () => {
