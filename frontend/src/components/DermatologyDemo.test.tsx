@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MAX_IMAGE_BYTES, validateImageFile } from '../lib/imageUpload'
@@ -100,5 +100,45 @@ describe('DermatologyDemo', () => {
     expect(screen.getByText(/not available in this static demo/i)).toBeInTheDocument()
     expect(fileInput()).toBeDisabled()
     expect(submit()).toBeDisabled()
+  })
+
+  describe('drag and drop', () => {
+    const zone = () => screen.getByText('Drop an image here, or choose a file').closest('label')!
+    const txt = () => new File(['hello'], 'notes.txt', { type: 'text/plain' })
+
+    it('checks a dropped image like a chosen one', () => {
+      vi.stubGlobal('fetch', vi.fn())
+      render(<DermatologyDemo />)
+      fireEvent.drop(zone(), { dataTransfer: { files: [png()] } })
+      expect(screen.getByRole('img', { name: /preview/i })).toBeInTheDocument()
+      expect(submit()).toBeEnabled()
+    })
+
+    it('uses only the first dropped file, with the same validation', () => {
+      vi.stubGlobal('fetch', vi.fn())
+      render(<DermatologyDemo />)
+      fireEvent.drop(zone(), { dataTransfer: { files: [txt(), png()] } })
+      expect(screen.queryByRole('img', { name: /preview/i })).not.toBeInTheDocument()
+      expect(fileInput()).toHaveAccessibleDescription(/JPEG or PNG/)
+      expect(submit()).toBeDisabled()
+    })
+
+    it('highlights while a file is held over it', () => {
+      render(<DermatologyDemo />)
+      fireEvent.dragOver(zone(), { dataTransfer: { files: [] } })
+      expect(zone()).toHaveAttribute('data-dragging')
+      fireEvent.dragLeave(zone())
+      expect(zone()).not.toHaveAttribute('data-dragging')
+    })
+
+    it('ignores drops in the static demo', () => {
+      vi.stubEnv('VITE_DEMO_MODE', 'static')
+      const fetchMock = vi.fn()
+      vi.stubGlobal('fetch', fetchMock)
+      render(<DermatologyDemo />)
+      fireEvent.drop(zone(), { dataTransfer: { files: [png()] } })
+      expect(screen.queryByRole('img', { name: /preview/i })).not.toBeInTheDocument()
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
   })
 })

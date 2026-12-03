@@ -304,6 +304,7 @@ export const en = {
     privacyStrong: 'not stored',
     privacyAfter: '. Please do not upload photos that show a face or anything else that could identify a person.',
     staticNote: 'Image analysis needs the research backend and is not available in this static demo.',
+    dropTitle: 'Drop an image here, or choose a file',
     fileLabel: 'Image (JPEG or PNG, up to 5 MB)',
     wrongType: 'Choose a JPEG or PNG image.',
     empty: 'The file is empty.',

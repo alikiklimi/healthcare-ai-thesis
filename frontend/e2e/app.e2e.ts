@@ -309,6 +309,23 @@ test.describe('dermatology upload (synthetic images)', () => {
     await expect(demo).toContainText('Stored on the server: no')
   })
 
+  test('dermatology: a dropped image is checked like a chosen one', async ({ page }) => {
+    await openApp(page, '/dermatology')
+    const demo = page.getByRole('region', { name: /Dermoscopic image demo/ })
+    const bytes = [...syntheticPng()]
+    const dataTransfer = await page.evaluateHandle(
+      `(() => { const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array(${JSON.stringify(bytes)})], 'dropped.png', { type: 'image/png' })); return dt })()`,
+    )
+    const zone = demo.locator('label').filter({ hasText: 'Drop an image here, or choose a file' })
+    await zone.dispatchEvent('dragenter', { dataTransfer })
+    await expect(zone).toHaveAttribute('data-dragging', 'true')
+    await zone.dispatchEvent('drop', { dataTransfer })
+    await expect(zone).not.toHaveAttribute('data-dragging')
+    await expect(demo.getByRole('img', { name: /Preview of the selected image/ })).toBeVisible()
+    await demo.getByRole('button', { name: 'Check image' }).click()
+    await expect(demo).toContainText('image/png, 64×48 px')
+  })
+
   test('the server rejects a file that only claims to be a PNG', async ({ page }) => {
     await openApp(page, '/dermatology')
     const demo = page.getByRole('region', { name: /Dermoscopic image demo/ })
