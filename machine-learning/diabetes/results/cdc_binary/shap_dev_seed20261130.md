@@ -3,7 +3,7 @@
 **Status:** EXPLANATIONS (WP3, decision #39), development rows only. They describe what the model uses, not causes or clinical risk. Research prototype.
 
 - Data `cdc/diabetes_binary_health_indicators_BRFSS2015.csv` (sha256 `19f367e3e335…`), 202,944 development rows; test rows not used. D5 record `cdc_binary-final-20261202T215029Z`.
-- Code `bf0176689a`
+- Code `008171f25b`
 - Method: interventional Shapley values, antithetic permutation sampling, full background; 16 permutations per row, 100 background rows, seed 20261203. Per-row values are not saved.
 
 **Limits:**
@@ -16,7 +16,7 @@
 
 **Coding** (needed to read a direction):
 
-- Values as in the source file. Age = _AGEG5YR codes 1-13 (verified, W1). Other ordinal codes (e.g. GenHlth, Education, Income, Sex) TO_VERIFY in the BRFSS 2015 codebook before reading a direction.
+- Verified against the BRFSS 2015 codebook and UCI metadata (DATASET_REGISTRY.md): binary features 0 = no, 1 = yes; Sex 0 = female, 1 = male; GenHlth 1 = excellent ... 5 = poor (higher = worse self-rated health); MentHlth/PhysHlth = days not good in the past 30 (0-30); Education 1-6 and Income 1-8 (higher = more); Age = _AGEG5YR codes 1-13 (18-24 ... 80+).
 
 ## hist_gb (CV-selected)
 
