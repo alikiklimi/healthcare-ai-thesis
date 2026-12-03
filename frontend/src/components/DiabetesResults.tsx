@@ -56,9 +56,9 @@ function DatasetPanel({ d }: { d: DatasetResults }) {
         An interval for the difference that contains 0 means this test set does not distinguish the two models.
       </p>
 
-      <h4 className="mt-6 text-sm font-semibold">
+      <h3 className="mt-6 text-sm font-semibold">
         Decision rules for the selected model ({MODEL_LABELS[d.selected] ?? d.selected})
-      </h4>
+      </h3>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left text-sm">
           <caption className="sr-only">Recall, specificity and precision of each decision rule on the test set</caption>
@@ -83,7 +83,7 @@ function DatasetPanel({ d }: { d: DatasetResults }) {
         </table>
       </div>
 
-      <h4 className="mt-6 text-sm font-semibold">What the selected model relies on most</h4>
+      <h3 className="mt-6 text-sm font-semibold">What the selected model relies on most</h3>
       <p className="mt-1 text-xs text-muted">
         SHAP-style explanations on development rows. They describe the model, not causes of diabetes.
       </p>
@@ -108,6 +108,18 @@ export function DiabetesResults({ data = diabetesResults }: { data?: typeof diab
   const [active, setActive] = useState(data.datasets[0]?.id)
   const current = data.datasets.find((d) => d.id === active) ?? data.datasets[0]
 
+  // ARIA tabs pattern: one tab stop; arrow keys, Home and End move between tabs and select them.
+  function onTabKey(event: React.KeyboardEvent) {
+    const ids = data.datasets.map((d) => d.id)
+    const i = ids.indexOf(current?.id)
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ids.length - 1 }[event.key]
+    if (next === undefined || ids.length === 0) return
+    event.preventDefault()
+    const id = ids[(next + ids.length) % ids.length]
+    setActive(id)
+    document.getElementById(`tab-${id}`)?.focus()
+  }
+
   return (
     <section className="mt-12 rounded-2xl border border-line p-6" aria-labelledby="diabetes-results-title">
       <h2 id="diabetes-results-title" className="text-2xl font-bold">
@@ -118,7 +130,7 @@ export function DiabetesResults({ data = diabetesResults }: { data?: typeof diab
         datasets. {data.status}
       </p>
 
-      <div role="tablist" aria-label="Dataset" className="mt-5 flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Dataset" className="mt-5 flex flex-wrap gap-2" onKeyDown={onTabKey}>
         {data.datasets.map((d) => (
           <button
             key={d.id}
@@ -126,6 +138,7 @@ export function DiabetesResults({ data = diabetesResults }: { data?: typeof diab
             type="button"
             role="tab"
             aria-selected={d.id === current?.id}
+            tabIndex={d.id === current?.id ? 0 : -1}
             aria-controls={`results-${d.id}`}
             onClick={() => setActive(d.id)}
             className="rounded-full border border-line px-3 py-1.5 text-sm aria-selected:border-accent aria-selected:font-semibold aria-selected:text-accent"

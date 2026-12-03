@@ -48,7 +48,7 @@ export function DiabetesDemo() {
   }
 
   return (
-    <section className="mt-12 rounded-2xl border p-6" aria-labelledby="diabetes-demo-title">
+    <section className="mt-12 rounded-2xl border border-line p-6" aria-labelledby="diabetes-demo-title">
       <h2 id="diabetes-demo-title" className="mb-2 text-2xl font-bold">
         Diabetes model demo (D5 Pima model)
       </h2>
@@ -80,14 +80,14 @@ export function DiabetesDemo() {
                   value={values[spec.key]}
                   aria-invalid={fieldError !== null}
                   aria-describedby={fieldError ? errorId : undefined}
-                  className="rounded-lg border p-2 aria-invalid:border-red-600"
+                  className="rounded-lg border p-2 aria-invalid:border-danger"
                   onChange={(event) => {
                     const next = event.target.value
                     setValues((previous) => ({ ...previous, [spec.key]: next }))
                   }}
                 />
                 {fieldError && (
-                  <span id={errorId} className="text-xs text-red-600">
+                  <span id={errorId} className="text-xs text-danger">
                     {fieldError}
                   </span>
                 )}
@@ -99,20 +99,20 @@ export function DiabetesDemo() {
         <button
           type="submit"
           disabled={loading || !valid}
-          className="mt-6 rounded-xl bg-blue-600 px-6 py-3 text-white disabled:opacity-50"
+          className="mt-6 rounded-xl bg-accent px-6 py-3 font-medium text-surface disabled:opacity-50"
         >
           {loading ? 'Running…' : 'Run research model'}
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="mt-4 text-red-600">
+        <p role="alert" className="mt-4 text-danger">
           {error}
         </p>
       )}
 
       {result && (
-        <div className="mt-6 rounded-xl border p-5" aria-live="polite">
+        <div className="mt-6 rounded-xl border border-line p-5" aria-live="polite">
           <h3 className="text-xl font-bold">Research model output</h3>
 
           <p className="mt-3">
@@ -129,7 +129,7 @@ export function DiabetesDemo() {
             Model: {result.model_name} ({result.model_version})
           </p>
 
-          <p className="mt-4 text-sm text-red-600">{result.disclaimer}</p>
+          <p className="mt-4 text-sm text-danger">{result.disclaimer}</p>
         </div>
       )}
     </section>

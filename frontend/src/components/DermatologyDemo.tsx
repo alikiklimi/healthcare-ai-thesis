@@ -54,7 +54,7 @@ export function DermatologyDemo() {
   }
 
   return (
-    <section className="mt-12 rounded-2xl border p-6" aria-labelledby="dermatology-demo-title">
+    <section className="mt-12 rounded-2xl border border-line p-6" aria-labelledby="dermatology-demo-title">
       <h2 id="dermatology-demo-title" className="mb-2 text-2xl font-bold">
         Dermoscopic image demo (skeleton)
       </h2>
@@ -88,7 +88,7 @@ export function DermatologyDemo() {
           />
         </label>
         {fileError && (
-          <p id="dermatology-file-error" className="mt-1 text-xs text-red-600">
+          <p id="dermatology-file-error" className="mt-1 text-xs text-danger">
             {fileError}
           </p>
         )}
@@ -97,27 +97,27 @@ export function DermatologyDemo() {
           <img
             src={previewUrl}
             alt="Preview of the selected image (shown locally in your browser)"
-            className="mt-4 max-h-64 rounded-lg border object-contain"
+            className="mt-4 max-h-64 rounded-lg border border-line object-contain"
           />
         )}
 
         <button
           type="submit"
           disabled={staticDemo || loading || !file}
-          className="mt-6 rounded-xl bg-blue-600 px-6 py-3 text-white disabled:opacity-50"
+          className="mt-6 rounded-xl bg-accent px-6 py-3 font-medium text-surface disabled:opacity-50"
         >
           {loading ? 'Checking…' : 'Check image'}
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="mt-4 text-red-600">
+        <p role="alert" className="mt-4 text-danger">
           {error}
         </p>
       )}
 
       {result && (
-        <div className="mt-6 rounded-xl border p-5" aria-live="polite">
+        <div className="mt-6 rounded-xl border border-line p-5" aria-live="polite">
           <h3 className="text-xl font-bold">Research pipeline output</h3>
           <p className="mt-3">
             Image accepted: {result.image.media_type}, {result.image.width}×{result.image.height} px. Stored on the
@@ -127,7 +127,7 @@ export function DermatologyDemo() {
           <p className="mt-2 text-sm">
             Model: {result.model.name} ({result.model.version})
           </p>
-          <p className="mt-4 text-sm text-red-600">{result.disclaimer}</p>
+          <p className="mt-4 text-sm text-danger">{result.disclaimer}</p>
         </div>
       )}
     </section>

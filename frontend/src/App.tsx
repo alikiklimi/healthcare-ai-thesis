@@ -16,6 +16,12 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-canvas text-ink">
+      <a
+        href="#main"
+        className="sr-only rounded-lg bg-surface px-4 py-2 text-sm font-medium text-ink shadow focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:outline-2 focus:outline-accent"
+      >
+        Skip to main content
+      </a>
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <span className="font-display text-lg font-semibold tracking-tight">Αλικάντζαρος</span>
@@ -23,7 +29,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+      <main id="main" tabIndex={-1} className="focus:outline-none mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
         <section className="max-w-2xl">
           <p className="text-sm font-medium text-accent">Healthcare AI · research prototype</p>
           <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
