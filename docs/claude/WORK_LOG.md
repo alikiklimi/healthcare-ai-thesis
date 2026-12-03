@@ -361,3 +361,16 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - The diabetes README's "Not done yet" list was stale; it now says D5 has run and only model cards remain.
 
 **Next:** model cards (rest of WP3).
+
+## 2026-12-03 — WP3: model cards for the D5 diabetes models
+
+**Branch:** `feat/wp3-model-cards`. New `diabetes_ml/model_card.py`, `tests/test_model_card.py` (4 tests, synthetic records), README section. Cards `results/<dataset>/model_card_seed20261130.md`, to be generated from the clean commit and committed separately.
+
+- **One card per dataset** for the CV-selected model (CDC `hist_gb`, Early Stage `svm`, Pima `logreg`), with logreg as comparison. The structure follows Mitchell et al. (2019), doi:10.1145/3287560.3287596.
+- **Sections:** model details, intended use and out-of-scope uses, data, one-time test performance with intervals and thresholds, explanations (top 5), factors and subgroups, caveats, provenance.
+- **Records only:** every number is read from committed records. The generator never opens a dataset, fits a model or scores a row. It refuses missing or mismatched records.
+- **Subgroup performance is stated as not evaluated.** It was not in the D5 protocol, and the test set is spent.
+- **Automatic warning:** the Early Stage card notes that `recall_0.80` reached recall 0.69 on test.
+- The diabetes README's "Not done yet" now lists only subgroup performance.
+
+**Next:** WP3 complete after merge. Then the dermatology CV summary (expected tonight), the WP4 app integration, or the CDC codebook check (GenHlth, Sex, Income, Education).

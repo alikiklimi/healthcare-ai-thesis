@@ -59,6 +59,18 @@ Writes `results/<dataset>/shap_dev_seed20261130.{json,md}`. Run it from a clean 
 - **Reported:** aggregates only (mean |SHAP| with a bootstrap interval, mean SHAP, direction, stability across seeds). Per-row values are not saved.
 - **Limits:** these show what the model uses, not causes. With correlated features the credit can be shared or misplaced.
 
+## Model cards (WP3)
+
+```bash
+PYTHONPATH=src python -m diabetes_ml.model_card --dataset all
+```
+
+Writes `results/<dataset>/model_card_seed20261130.md`, one card per dataset for the D5 CV-selected model, with logreg for comparison. The structure follows Mitchell et al. (2019), "Model Cards for Model Reporting".
+
+- **Built from committed records only:** frozen split, CV, D5 final test, explanations and descriptive statistics. It never opens a dataset or scores a row, so a card cannot add a new result.
+- **Consistency checks:** it refuses if a record is missing, if the D5 record doesn't match the frozen split, or if the explanations came from another D5 run.
+- **Warnings:** it flags a `recall_0.80` threshold that missed its target on test by more than 0.05.
+
 ## Final test evaluation (D5, one time only)
 
 ```bash
@@ -96,6 +108,6 @@ The matrix: `dummy`, `logreg`, `tree`, `random_forest`, `hist_gb`, `svm`, `mlp` 
 
 ## Not done yet
 
-- Model cards. (The final test evaluation ran once in D5, without recalibration (decision #19); explanations are above.)
+- Subgroup performance (not in the D5 protocol; would be exploratory and needs a recorded decision).
 - CDC target choice is pending (D1). `cdc_binary` uses the Kaggle binary file, in which prediabetes is negative.
 - The MLP is scikit-learn's `MLPClassifier`; a Keras variant is optional and needs a recorded decision.
