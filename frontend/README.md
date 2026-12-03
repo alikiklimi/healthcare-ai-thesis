@@ -20,6 +20,10 @@ In development, the Vite dev server proxies `/api` and `/health` to the FastAPI 
 | `npm run build` | Type-check and production build to `dist/` |
 | `npm run e2e` | End-to-end tests (Playwright + axe) against the real backend |
 
+## Pages
+
+Hash URLs, so every page works on GitHub Pages and can be linked: `#/` (home), `#/diabetes`, `#/dermatology`, `#/analytics`. Unknown addresses show a not-found page. The router is `src/lib/router.ts` (no dependency); the pages are in `src/pages/`, and the layout with the menu is in `App.tsx`. To add a page, add its path to `ROUTES`, a menu item in `components/MainNav.tsx`, its `nav`/`pages` text in both dictionaries, and its case in `App.tsx`. Every page starts with an `h1` that has `id="page-title"` (focus moves there after navigation).
+
 ## Languages (English / Greek)
 
 All text on screen comes from `src/i18n/en.ts` (the source of truth) and `src/i18n/el.ts` (same keys; TypeScript fails if one is missing). Read it with `const { t, fmt, tx } = useI18n()`:

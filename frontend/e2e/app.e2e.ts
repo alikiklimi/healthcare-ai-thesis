@@ -4,9 +4,17 @@ import { syntheticPng } from './images.ts'
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 
-async function openApp(page: Page) {
-  await page.goto('/')
+const PAGES = ['/', '/diabetes', '/dermatology', '/analytics'] as const
+type PagePath = (typeof PAGES)[number]
+
+async function openApp(page: Page, path: PagePath = '/') {
+  await page.goto(`/#${path}`)
   await expect(page.getByRole('status').filter({ hasText: 'API online' })).toBeVisible()
+}
+
+async function axeSummary(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
+  return violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
 
 test.describe('whole page', () => {
@@ -18,13 +26,14 @@ test.describe('whole page', () => {
   })
 
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`has no automatically detectable WCAG 2.2 AA violations (${colorScheme})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme })
-      await openApp(page)
-      const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
-      const summary = violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
-      expect(summary).toEqual([])
-    })
+    for (const path of PAGES) {
+      test(`${path} has no automatically detectable WCAG 2.2 AA violations (${colorScheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme })
+        await openApp(page, path)
+        await expect(page.getByRole('complementary', { name: 'Disclaimer' })).toBeVisible()
+        expect(await axeSummary(page)).toEqual([])
+      })
+    }
   }
 
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -33,19 +42,23 @@ test.describe('whole page', () => {
       await page.route('**/api/v1/dermatology/analyze', (route) =>
         route.fulfill({ status: 415, json: { detail: 'Only JPEG and PNG images are accepted.' } }),
       )
-      await openApp(page)
+      await openApp(page, '/diabetes')
       const diabetes = page.getByRole('region', { name: /Diabetes model demo/ })
       await diabetes.getByRole('button', { name: 'Run research model' }).click()
       await expect(diabetes.getByText(/Model: Synthetic/)).toBeVisible()
       await diabetes.getByRole('spinbutton', { name: 'Age (years)' }).fill('5')
+      expect(await axeSummary(page)).toEqual([])
+
+      await openApp(page, '/dermatology')
       const derm = page.getByRole('region', { name: /Dermoscopic image demo/ })
       await derm.getByLabel(/Image \(JPEG or PNG/).setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: syntheticPng() })
       await derm.getByRole('button', { name: 'Check image' }).click()
       await expect(derm.getByRole('alert')).toBeVisible()
+      expect(await axeSummary(page)).toEqual([])
+
+      await openApp(page, '/analytics')
       await page.getByRole('img', { name: 'Greece' }).focus()
-      const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
-      const summary = violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
-      expect(summary).toEqual([])
+      expect(await axeSummary(page)).toEqual([])
     })
   }
 
@@ -55,13 +68,52 @@ test.describe('whole page', () => {
     const skip = page.getByRole('link', { name: 'Skip to main content' })
     await expect(skip).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/#main$/)
+    await expect(page.locator('main')).toBeFocused()
+    await expect(page).toHaveURL(/#\/$/) // the page address is kept
+  })
+})
+
+test.describe('pages and navigation', () => {
+  test('the menu moves between pages, and Back returns', async ({ page }) => {
+    await openApp(page)
+    const menu = page.getByRole('navigation', { name: 'Main' })
+    await menu.getByRole('link', { name: 'Diabetes' }).click()
+    await expect(page).toHaveURL(/#\/diabetes$/)
+    await expect(page).toHaveTitle('Diabetes · Αλικάντζαρος')
+    await expect(page.getByRole('heading', { level: 1, name: 'Diabetes' })).toBeFocused()
+    await expect(menu.getByRole('link', { name: 'Diabetes' })).toHaveAttribute('aria-current', 'page')
+
+    await menu.getByRole('link', { name: 'Analytics' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Analytics' })).toBeVisible()
+    await page.goBack()
+    await expect(page.getByRole('heading', { level: 1, name: 'Diabetes' })).toBeVisible()
+  })
+
+  test('home page cards open their pages', async ({ page }) => {
+    await openApp(page)
+    await page.getByRole('region', { name: 'Explore the research' }).getByRole('link', { name: 'Dermatology' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Dermatology' })).toBeVisible()
+  })
+
+  test('an unknown address shows the not-found page', async ({ page }) => {
+    await page.goto('/#/nowhere')
+    await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
+    await page.getByRole('link', { name: 'Go to the home page' }).click()
+    await expect(page.getByRole('heading', { name: 'Research modules' })).toBeVisible()
+  })
+
+  test('the menu fits a phone screen', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await openApp(page)
+    const width = await page.evaluate<number>('document.documentElement.scrollWidth')
+    expect(width).toBeLessThanOrEqual(360) // no sideways scrolling of the whole page
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Home' })).toBeVisible()
   })
 })
 
 test.describe('diabetes demo (synthetic parameters)', () => {
   test('scores the default example through the real API', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/diabetes')
     const demo = page.getByRole('region', { name: /Diabetes model demo/ })
     await demo.getByRole('button', { name: 'Run research model' }).click()
     await expect(demo.getByText('Model: Synthetic e2e parameters (e2e-0)')).toBeVisible()
@@ -70,7 +122,7 @@ test.describe('diabetes demo (synthetic parameters)', () => {
   })
 
   test('blocks out-of-range input before it reaches the API', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/diabetes')
     const demo = page.getByRole('region', { name: /Diabetes model demo/ })
     const age = demo.getByRole('spinbutton', { name: 'Age (years)' })
     await age.fill('5')
@@ -84,7 +136,7 @@ test.describe('diabetes demo (synthetic parameters)', () => {
     await page.route('**/api/v1/diabetes/d5/predict', (route) =>
       route.fulfill({ status: 503, json: { detail: 'The research model is not available.' } }),
     )
-    await openApp(page)
+    await openApp(page, '/diabetes')
     const demo = page.getByRole('region', { name: /Diabetes model demo/ })
     await demo.getByRole('button', { name: 'Run research model' }).click()
     await expect(demo.getByRole('alert')).toHaveText('The research model is not available.')
@@ -93,7 +145,7 @@ test.describe('diabetes demo (synthetic parameters)', () => {
 
 test.describe('dermatology upload (synthetic images)', () => {
   test('accepts a valid PNG without storing it', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/dermatology')
     const demo = page.getByRole('region', { name: /Dermoscopic image demo/ })
     await demo.getByLabel(/Image \(JPEG or PNG/).setInputFiles({
       name: 'synthetic.png', mimeType: 'image/png', buffer: syntheticPng(),
@@ -105,7 +157,7 @@ test.describe('dermatology upload (synthetic images)', () => {
   })
 
   test('the server rejects a file that only claims to be a PNG', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/dermatology')
     const demo = page.getByRole('region', { name: /Dermoscopic image demo/ })
     await demo.getByLabel(/Image \(JPEG or PNG/).setInputFiles({
       name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not an image at all'),
@@ -115,7 +167,7 @@ test.describe('dermatology upload (synthetic images)', () => {
   })
 
   test('rejects images that are too small or too large', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/dermatology')
     const demo = page.getByRole('region', { name: /Dermoscopic image demo/ })
     const input = demo.getByLabel(/Image \(JPEG or PNG/)
     await input.setInputFiles({ name: 'tiny.png', mimeType: 'image/png', buffer: syntheticPng(8, 8) })
@@ -130,7 +182,7 @@ test.describe('dermatology upload (synthetic images)', () => {
 
 test.describe('results and analytics', () => {
   test('dataset tabs work with the arrow keys', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/diabetes')
     const tabs = page.getByRole('tablist').getByRole('tab')
     await tabs.first().click()
     await page.keyboard.press('ArrowRight')
@@ -139,7 +191,7 @@ test.describe('results and analytics', () => {
   })
 
   test('weekly charts can be read with the keyboard', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/analytics')
     const chart = page.getByRole('img', { name: 'Greece' })
     await chart.focus()
     await expect(page.getByRole('tooltip').first()).toContainText('week ending')
@@ -152,19 +204,28 @@ test.describe('Greek (browser set to Greek)', () => {
   test.use({ locale: 'el-GR' })
 
   test('opens in Greek, scores through the API and passes the scan', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/#/diabetes')
     await expect(page.locator('html')).toHaveAttribute('lang', 'el')
     await expect(page.getByRole('status').filter({ hasText: 'Το API λειτουργεί' })).toBeVisible()
     const demo = page.getByRole('region', { name: /Επίδειξη μοντέλου διαβήτη/ })
     await demo.getByRole('button', { name: 'Εκτέλεση ερευνητικού μοντέλου' }).click()
     await expect(demo).toContainText('δεν είναι πιθανότητα ούτε εκτίμηση κινδύνου')
     await expect(demo).toContainText(/Βαθμολογία μοντέλου: \d,\d\d/) // Greek decimal comma
-    const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
-    expect(violations.map((v) => v.id)).toEqual([])
+    expect(await axeSummary(page)).toEqual([])
   })
 
+  for (const path of PAGES) {
+    test(`${path} in Greek: Greek menu and title, and passes the scan`, async ({ page }) => {
+      await page.goto(`/#${path}`)
+      await expect(page.getByRole('navigation', { name: 'Κύρια' }).getByRole('link', { name: 'Αρχική' })).toBeVisible()
+      await expect(page.getByRole('complementary', { name: 'Αποποίηση ευθύνης' })).toBeVisible()
+      if (path !== '/') await expect(page).toHaveTitle(/ · Αλικάντζαρος$/)
+      expect(await axeSummary(page)).toEqual([])
+    })
+  }
+
   test('translates server errors and can switch to English', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/#/dermatology')
     const derm = page.getByRole('region', { name: /Επίδειξη δερματοσκοπικής εικόνας/ })
     await derm.getByLabel(/Εικόνα \(JPEG ή PNG/).setInputFiles({
       name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not an image at all'),

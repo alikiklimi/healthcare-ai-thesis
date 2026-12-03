@@ -72,6 +72,16 @@ Variable names from the datasets (Glucose, GenHlth, BMI, …), metric names (PR-
 | CDC BRFSS 2015 health indicators | Δείκτες υγείας CDC BRFSS 2015 | draft |
 | WHO | ΠΟΥ (Παγκόσμιος Οργανισμός Υγείας) | draft |
 
+## Menu and pages (milestone 2)
+
+| English | Greek draft | Status |
+|---|---|---|
+| Main (menu name, read by screen readers) | Κύρια | draft |
+| Home / Diabetes / Dermatology / Analytics | Αρχική / Διαβήτης / Δερματολογία / Ανάλυση | draft |
+| Explore the research | Εξερευνήστε την έρευνα | draft |
+| Page not found / Go to the home page | Η σελίδα δεν βρέθηκε / Μετάβαση στην αρχική σελίδα | draft |
+| one-time final test (D5) | μοναδικός τελικός έλεγχος (D5) | draft |
+
 ## Formats
 
 In Greek, numbers use a decimal comma and a thousands dot (`0,732`, `253.680`, `34,8%`), dates use Greek month names (`3 Δεκ 2026`), and compact numbers use `χιλ.` and `εκ.` (`241 χιλ.`). In English, numbers stay `0.732`, `253,680` and `241K`.
