@@ -119,3 +119,62 @@ def test_manifest_hashes_match_the_records():
     for s in entries:
         path = T.REPO_ROOT / s["path"]
         assert hashlib.sha256(path.read_bytes()).hexdigest() == s["sha256"], s["path"]
+
+
+# ── Greek version ────────────────────────────────────────────────────────────
+
+def _keys(d, prefix=""):
+    out = set()
+    for k, v in d.items():
+        out.add(prefix + k)
+        if isinstance(v, dict):
+            out |= _keys(v, prefix + k + ".")
+    return out
+
+
+def test_every_english_text_has_a_greek_version():
+    from thesis_report.i18n import TEXT
+    assert _keys(TEXT["en"]) == _keys(TEXT["el"])
+    for tid, (_, _, cols) in TEXT["en"]["tables"].items():
+        assert len(TEXT["el"]["tables"][tid][2]) == len(cols), tid
+
+
+def _digits(cell: str) -> list[str]:
+    """The signed numbers in a cell, independent of decimal/thousands separators."""
+    import re
+    return [re.sub(r"[.,]", "", tok) for tok in re.findall(r"[+\-−]?\d[\d.,]*", cell)]
+
+
+def test_greek_tables_have_the_same_numbers_as_english():
+    for make in T.TABLES:
+        en, el = make("en"), make("el")
+        assert en.id == el.id and len(en.rows) == len(el.rows) and len(en.columns) == len(el.columns)
+        for r_en, r_el in zip(en.rows, el.rows):
+            assert [_digits(c) for c in r_en] == [_digits(c) for c in r_el], (en.id, r_en, r_el)
+
+
+def test_greek_number_format():
+    t = T.t2_d5_results("el")
+    (cdc,) = [r for r in t.rows if r[0] == "CDC BRFSS 2015" and r[1].endswith("★")]
+    assert cdc[1] == "Ενίσχυση κλίσης (hist. GB) ★"
+    assert cdc[3] == "0,433 [0,421· 0,445]"
+    t1 = T.t1_datasets("el")
+    assert t1.rows[0][3] == "202.944" and t1.rows[0][5] == "13,9%"
+    assert "όχι επιβεβαιωτικό" in t1.rows[2][2]
+    t8 = T.t8_descriptive("el")
+    assert any(r[2] == "18,5-<25" for r in t8.rows)
+
+
+def test_greek_csv_uses_semicolons_and_round_trips():
+    import csv
+    import io
+    t = T.t2_d5_results("el")
+    rows = list(csv.reader(io.StringIO(t.csv()), delimiter=";"))
+    assert rows[0] == t.columns and rows[1:] == t.rows
+
+
+def test_greek_number_helper():
+    from thesis_report.i18n import number
+    assert number(1234.5678, 3, "el") == "1.234,568"
+    assert number(-0.0123, 3, "el", signed=True) == "-0,012"
+    assert number(1234.5678, 3, "en") == "1,234.568"
