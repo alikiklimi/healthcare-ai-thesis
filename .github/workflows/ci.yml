@@ -78,7 +78,7 @@ jobs:
       - run: pytest -q
 
   reporting:
-    name: Reproducibility audit (records only)
+    name: Reproducibility audit and thesis tables/figures (records only)
     runs-on: ubuntu-latest
     defaults:
       run:

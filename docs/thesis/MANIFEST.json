@@ -1,0 +1,394 @@
+{
+  "generator": "machine-learning/reporting: python -m thesis_report.build",
+  "tables": [
+    {
+      "id": "T1",
+      "title": "Datasets and frozen splits",
+      "files": [
+        "tables/T1_datasets.md",
+        "tables/T1_datasets.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/final_test_seed20261130.json",
+          "sha256": "f8d23bd9f81182d461194d316d19e3b4baa267106f8f751f9e038c2d38598974",
+          "run_id": "cdc_binary-final-20261202T215029Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/early_stage/final_test_seed20261130.json",
+          "sha256": "cc8156e8bf1bba4ef769c6b70d328ab8fd222e42b8cf3e73d99174e70b0e4df7",
+          "run_id": "early_stage-final-20261202T214855Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/final_test_seed20261130.json",
+          "sha256": "bf7c2801bb9bd3a9c904786cb4dd650ae87985d57657f7f7935116141f932c80",
+          "run_id": "pima-final-20261202T214827Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/dermatology/results/ham10000/split_seed20261201.json",
+          "sha256": "d763ef786411e2922f3b8c60f1e5e266ad64a314eddf471bd0d1006c017e9491"
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "title": "Diabetes: one-time test results (D5)",
+      "files": [
+        "tables/T2_d5_test_results.md",
+        "tables/T2_d5_test_results.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/final_test_seed20261130.json",
+          "sha256": "f8d23bd9f81182d461194d316d19e3b4baa267106f8f751f9e038c2d38598974",
+          "run_id": "cdc_binary-final-20261202T215029Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/early_stage/final_test_seed20261130.json",
+          "sha256": "cc8156e8bf1bba4ef769c6b70d328ab8fd222e42b8cf3e73d99174e70b0e4df7",
+          "run_id": "early_stage-final-20261202T214855Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/final_test_seed20261130.json",
+          "sha256": "bf7c2801bb9bd3a9c904786cb4dd650ae87985d57657f7f7935116141f932c80",
+          "run_id": "pima-final-20261202T214827Z",
+          "commit": "8cef615"
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "title": "Diabetes: paired differences against logistic regression (test)",
+      "files": [
+        "tables/T3_paired_vs_logreg.md",
+        "tables/T3_paired_vs_logreg.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/final_test_seed20261130.json",
+          "sha256": "f8d23bd9f81182d461194d316d19e3b4baa267106f8f751f9e038c2d38598974",
+          "run_id": "cdc_binary-final-20261202T215029Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/early_stage/final_test_seed20261130.json",
+          "sha256": "cc8156e8bf1bba4ef769c6b70d328ab8fd222e42b8cf3e73d99174e70b0e4df7",
+          "run_id": "early_stage-final-20261202T214855Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/final_test_seed20261130.json",
+          "sha256": "bf7c2801bb9bd3a9c904786cb4dd650ae87985d57657f7f7935116141f932c80",
+          "run_id": "pima-final-20261202T214827Z",
+          "commit": "8cef615"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "title": "Diabetes: decision rules for the CV-selected model (test)",
+      "files": [
+        "tables/T4_threshold_policies.md",
+        "tables/T4_threshold_policies.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/final_test_seed20261130.json",
+          "sha256": "f8d23bd9f81182d461194d316d19e3b4baa267106f8f751f9e038c2d38598974",
+          "run_id": "cdc_binary-final-20261202T215029Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/early_stage/final_test_seed20261130.json",
+          "sha256": "cc8156e8bf1bba4ef769c6b70d328ab8fd222e42b8cf3e73d99174e70b0e4df7",
+          "run_id": "early_stage-final-20261202T214855Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/final_test_seed20261130.json",
+          "sha256": "bf7c2801bb9bd3a9c904786cb4dd650ae87985d57657f7f7935116141f932c80",
+          "run_id": "pima-final-20261202T214827Z",
+          "commit": "8cef615"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "title": "Diabetes: top 10 features by mean |Shapley value| (development rows)",
+      "files": [
+        "tables/T5_shap_top_features.md",
+        "tables/T5_shap_top_features.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/shap_dev_seed20261130.json",
+          "sha256": "76378114373783a139e8dbd0b839644003b40884add12eac292f523ec328caad",
+          "d5_record": "cdc_binary-final-20261202T215029Z",
+          "commit": "008171f"
+        },
+        {
+          "path": "machine-learning/diabetes/results/early_stage/shap_dev_seed20261130.json",
+          "sha256": "43e69dfcf9f3fdff66066d7617673bd9c55f6a5a342142314400393da41be233",
+          "d5_record": "early_stage-final-20261202T214855Z",
+          "commit": "bf01766"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/shap_dev_seed20261130.json",
+          "sha256": "cf6c2062743c229ed6e7215320054bac70760e2d0f32a18cb427110506f7ad88",
+          "d5_record": "pima-final-20261202T214827Z",
+          "commit": "bf01766"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "title": "Dermatology: HAM10000 5-fold development cross-validation",
+      "files": [
+        "tables/T6_derm_cv.md",
+        "tables/T6_derm_cv.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/dermatology/results/ham10000/cv_summary.json",
+          "sha256": "45477fc53dac63d44b4020fea845efc4f2a3cb887a330beeb85ef32a7e71f5f2"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "title": "Dermatology: per-class recall (5-fold development CV)",
+      "files": [
+        "tables/T7_derm_class_recall.md",
+        "tables/T7_derm_class_recall.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/dermatology/results/ham10000/cv_summary.json",
+          "sha256": "45477fc53dac63d44b4020fea845efc4f2a3cb887a330beeb85ef32a7e71f5f2"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "title": "Diabetes label share by age and BMI band (development rows)",
+      "files": [
+        "tables/T8_age_bmi_prevalence.md",
+        "tables/T8_age_bmi_prevalence.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/descriptive_dev_seed20261130.json",
+          "sha256": "755a8b45b9aa24a6852d5b258d8732a5f161a526c731c2ae0b70b61244327c90",
+          "commit": "c60cfa1"
+        },
+        {
+          "path": "machine-learning/diabetes/results/early_stage/descriptive_dev_seed20261130.json",
+          "sha256": "0c6efd73083df3d1f989e8f2b2851b73f7179427474c22eb71d04586a3bad20a",
+          "commit": "c60cfa1"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/descriptive_dev_seed20261130.json",
+          "sha256": "d5d5a81c847a65d72118b4e583892de58361b00505f9172c1ced3ac7d6000747",
+          "commit": "c60cfa1"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "title": "COVID-19: rolling-origin forecast accuracy of WHO weekly reported cases",
+      "files": [
+        "tables/T9_covid_forecasts.md",
+        "tables/T9_covid_forecasts.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/covid/results/who_weekly/who_weekly_report.json",
+          "sha256": "ae18ea13a82496c0c060d028fa3e4f5ec35cfd19dccfe2dcb1f2966d830e286d",
+          "commit": "ea34c84"
+        }
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "id": "F1",
+      "title": "Diabetes: test PR-AUC by model (D5)",
+      "files": [
+        "figures/F1_d5_pr_auc.png",
+        "figures/F1_d5_pr_auc.svg"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/final_test_seed20261130.json",
+          "sha256": "f8d23bd9f81182d461194d316d19e3b4baa267106f8f751f9e038c2d38598974",
+          "run_id": "cdc_binary-final-20261202T215029Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/early_stage/final_test_seed20261130.json",
+          "sha256": "cc8156e8bf1bba4ef769c6b70d328ab8fd222e42b8cf3e73d99174e70b0e4df7",
+          "run_id": "early_stage-final-20261202T214855Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/final_test_seed20261130.json",
+          "sha256": "bf7c2801bb9bd3a9c904786cb4dd650ae87985d57657f7f7935116141f932c80",
+          "run_id": "pima-final-20261202T214827Z",
+          "commit": "8cef615"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "title": "Diabetes: PR-AUC difference against logistic regression (test)",
+      "files": [
+        "figures/F2_d5_paired_vs_logreg.png",
+        "figures/F2_d5_paired_vs_logreg.svg"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/final_test_seed20261130.json",
+          "sha256": "f8d23bd9f81182d461194d316d19e3b4baa267106f8f751f9e038c2d38598974",
+          "run_id": "cdc_binary-final-20261202T215029Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/early_stage/final_test_seed20261130.json",
+          "sha256": "cc8156e8bf1bba4ef769c6b70d328ab8fd222e42b8cf3e73d99174e70b0e4df7",
+          "run_id": "early_stage-final-20261202T214855Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/final_test_seed20261130.json",
+          "sha256": "bf7c2801bb9bd3a9c904786cb4dd650ae87985d57657f7f7935116141f932c80",
+          "run_id": "pima-final-20261202T214827Z",
+          "commit": "8cef615"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "title": "Diabetes: top features of the CV-selected models",
+      "files": [
+        "figures/F3_shap_top_features.png",
+        "figures/F3_shap_top_features.svg"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/shap_dev_seed20261130.json",
+          "sha256": "76378114373783a139e8dbd0b839644003b40884add12eac292f523ec328caad",
+          "d5_record": "cdc_binary-final-20261202T215029Z",
+          "commit": "008171f"
+        },
+        {
+          "path": "machine-learning/diabetes/results/early_stage/shap_dev_seed20261130.json",
+          "sha256": "43e69dfcf9f3fdff66066d7617673bd9c55f6a5a342142314400393da41be233",
+          "d5_record": "early_stage-final-20261202T214855Z",
+          "commit": "bf01766"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/shap_dev_seed20261130.json",
+          "sha256": "cf6c2062743c229ed6e7215320054bac70760e2d0f32a18cb427110506f7ad88",
+          "d5_record": "pima-final-20261202T214827Z",
+          "commit": "bf01766"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "title": "Diabetes: calibration on the test rows",
+      "files": [
+        "figures/F4_d5_calibration.png",
+        "figures/F4_d5_calibration.svg"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/final_test_seed20261130.json",
+          "sha256": "f8d23bd9f81182d461194d316d19e3b4baa267106f8f751f9e038c2d38598974",
+          "run_id": "cdc_binary-final-20261202T215029Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/early_stage/final_test_seed20261130.json",
+          "sha256": "cc8156e8bf1bba4ef769c6b70d328ab8fd222e42b8cf3e73d99174e70b0e4df7",
+          "run_id": "early_stage-final-20261202T214855Z",
+          "commit": "8cef615"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/final_test_seed20261130.json",
+          "sha256": "bf7c2801bb9bd3a9c904786cb4dd650ae87985d57657f7f7935116141f932c80",
+          "run_id": "pima-final-20261202T214827Z",
+          "commit": "8cef615"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "title": "Dermatology: validation balanced accuracy per fold (HAM10000)",
+      "files": [
+        "figures/F5_derm_cv_folds.png",
+        "figures/F5_derm_cv_folds.svg"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/dermatology/results/ham10000/cv_summary.json",
+          "sha256": "45477fc53dac63d44b4020fea845efc4f2a3cb887a330beeb85ef32a7e71f5f2"
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "title": "Dermatology: per-class recall (5-fold CV)",
+      "files": [
+        "figures/F6_derm_class_recall.png",
+        "figures/F6_derm_class_recall.svg"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/dermatology/results/ham10000/cv_summary.json",
+          "sha256": "45477fc53dac63d44b4020fea845efc4f2a3cb887a330beeb85ef32a7e71f5f2"
+        }
+      ]
+    },
+    {
+      "id": "F7",
+      "title": "Diabetes label share by BMI band (development rows)",
+      "files": [
+        "figures/F7_bmi_bands.png",
+        "figures/F7_bmi_bands.svg"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/diabetes/results/cdc_binary/descriptive_dev_seed20261130.json",
+          "sha256": "755a8b45b9aa24a6852d5b258d8732a5f161a526c731c2ae0b70b61244327c90",
+          "commit": "c60cfa1"
+        },
+        {
+          "path": "machine-learning/diabetes/results/pima/descriptive_dev_seed20261130.json",
+          "sha256": "d5d5a81c847a65d72118b4e583892de58361b00505f9172c1ced3ac7d6000747",
+          "commit": "c60cfa1"
+        }
+      ]
+    },
+    {
+      "id": "F8",
+      "title": "COVID-19: forecast error by horizon (WHO weekly reported cases)",
+      "files": [
+        "figures/F8_covid_mase.png",
+        "figures/F8_covid_mase.svg"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/covid/results/who_weekly/who_weekly_report.json",
+          "sha256": "ae18ea13a82496c0c060d028fa3e4f5ec35cfd19dccfe2dcb1f2966d830e286d",
+          "commit": "ea34c84"
+        }
+      ]
+    }
+  ]
+}

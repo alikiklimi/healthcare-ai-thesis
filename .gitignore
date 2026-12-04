@@ -16,6 +16,8 @@ data/
 datasets/
 **/raw_data/
 *.csv
+# Exception: dissertation tables generated from committed records (aggregates only, no rows).
+!docs/thesis/tables/*.csv
 *.zip
 *.parquet
 *.feather

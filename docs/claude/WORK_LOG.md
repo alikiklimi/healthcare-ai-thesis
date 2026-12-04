@@ -623,3 +623,19 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Tests:** dermatology `pytest -q` 27 passed (new `test_cv_summary.py`: setting match, latest record per fold, missing fold, dirty code, mixed split, mean/sample SD, wording).
 
 **Next (WP7, needs Alice):** confirm ResNet-18 for the refit and its fixed epoch count (CV best epochs 11, 6, 14, 14, 10), then Grad-CAM and the single ISIC 2018 evaluation.
+
+## 2026-12-04 — WP11 part B: dissertation tables and figures
+
+**Branch:** `feat/wp11-tables-figures` (from `main` `b16f1ca`). Built on the laptop from committed records only: no dataset read, no test row rescored, no new result.
+
+- **New:** `machine-learning/reporting/src/thesis_report/{tables,figures,build}.py`. `python -m thesis_report.build` writes `docs/thesis/`:
+  - 9 tables (Markdown + CSV): T1 datasets/splits · T2 D5 test results with 95% CIs and the CV estimate · T3 paired differences vs logreg · T4 decision rules (CV-selected model) · T5 top-10 SHAP features · T6 dermatology 5-fold CV · T7 per-class recall · T8 label share by age/BMI band (suppression kept) · T9 COVID forecast accuracy.
+  - 8 figures (PNG 200 dpi + SVG, Okabe–Ito colours): F1 test PR-AUC · F2 paired differences · F3 SHAP · F4 calibration (marker area ∝ bin size) · F5 derm per-fold balanced accuracy · F6 per-class recall · F7 BMI bands (Early Stage has no BMI) · F8 COVID MASE by horizon.
+  - `README.md` index (captions with the required caveats: Pima not confirmatory, development CV only for dermatology, not population prevalence, reporting series not infections, WHO citation) and `MANIFEST.json` (output → source records with SHA-256, run id, commit).
+- **Found while plotting:** in the WHO record, simple exponential smoothing has exactly the naive errors for every country and horizon (difference 0.0); F8 draws naive underneath and labels SES "(= naive)". Not investigated further (COVID package unchanged).
+- **Determinism:** two builds into separate folders are byte-identical, including PNG and SVG. `--check` regenerates text outputs and fails if stale.
+- **Tests:** reporting `pytest -q` 17 passed (12 new): values equal the records (anchor: CDC hist_gb 0.433 [0.421, 0.445]), exactly one ★ per dataset = CV-selected model, CI-excludes-0 flag, suppressed cells stay suppressed, CSV round-trip, figures render deterministically, committed outputs up to date, manifest hashes match.
+- **Repo config:** `matplotlib==3.11.2` pinned in `reporting/requirements-dev.txt` (CI job now also checks the thesis outputs). `.gitignore`: narrow exception `!docs/thesis/tables/*.csv` (aggregate tables only); dataset CSVs remain ignored (checked).
+- **Language:** labels and captions in English. A Greek version is possible if the dissertation is written in Greek.
+
+**For Alice:** review wording of captions; choose which tables/figures go in Chapter 5 vs the appendix (T9 has 96 rows: appendix). Dermatology entries will need re-running after WP7 (ISIC 2018 evaluation).
