@@ -610,3 +610,16 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **API:** unchanged.
 
 **Next:** the redesign is complete. Remaining project work: dermatology CV results, CDC re-run, WP11 part B.
+
+## 2026-12-04 — Dermatology 5-fold CV results (WP6)
+
+**Branch:** `feat/derm-cv-results` (from `main` after PR #45). Runs on clean commit `74357a6`, 2026-12-02 21:03 → 2026-12-03 21:42 UTC (CPU).
+
+- **Records:** 13 new run records (`results/ham10000/runs/`), JSON only; weights stay in the git-ignored `runs/`. Fold 0 of `small_cnn` and `resnet18_frozen` reused from the fold-0 grid (same settings, identical package code).
+- **Summary:** `python -m derm_ml.cv_summary` → `results/ham10000/cv_summary.{json,md}`; limitations and run history in `cv_notes.md`. Validation balanced accuracy, mean ± SD over 5 folds: ResNet-18 fine-tuned 0.766 ± 0.019, small CNN 0.599 ± 0.009, frozen ResNet-18 0.562 ± 0.024. Development-CV evidence only; the ISIC 2018 hold-out was not used.
+- **Launcher:** `scripts/run_cv.sh` (refuses to run on uncommitted code; failed runs are logged).
+- **Run history:** first launch failed at import (launcher bug, nothing trained), fixed in 14 s; an orderly reboot lost one frozen-ResNet run at epoch 2, rerun from scratch.
+- **Limitations:** fold 0 chose the learning rates and is a CV fold; the small CNN was still improving at its 20-epoch cap.
+- **Tests:** dermatology `pytest -q` 27 passed (new `test_cv_summary.py`: setting match, latest record per fold, missing fold, dirty code, mixed split, mean/sample SD, wording).
+
+**Next (WP7, needs Alice):** confirm ResNet-18 for the refit and its fixed epoch count (CV best epochs 11, 6, 14, 14, 10), then Grad-CAM and the single ISIC 2018 evaluation.
