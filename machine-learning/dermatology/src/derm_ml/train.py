@@ -37,7 +37,7 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
-from .data import CLASSES, DEFAULT_DATA_ROOT, load_metadata
+from .data import CLASSES, DEFAULT_DATA_ROOT, load_metadata, sha256
 from .metrics import SELECTION_METRIC, multiclass_metrics
 from .models import MODEL_NAMES, build_model, set_train_mode, trainable_parameters
 from .splits import DEFAULT_RESULTS, SPLIT_SEED, load_split
@@ -204,6 +204,7 @@ def run(cfg: TrainConfig, data_root: Path = DEFAULT_DATA_ROOT, results_dir: Path
     weights_dir = Path(runs_dir) / run_id
     weights_dir.mkdir(parents=True, exist_ok=True)
     torch.save(best_state, weights_dir / "model.pt")
+    weights_sha256 = sha256(weights_dir / "model.pt")
 
     record = {
         "run_id": run_id, "task": "ham10000_7class", "config": asdict(cfg), "model_info": model_info,
@@ -221,6 +222,7 @@ def run(cfg: TrainConfig, data_root: Path = DEFAULT_DATA_ROOT, results_dir: Path
         "val_predictions": ({meta["image_id"].iloc[i]: [round(float(p), 5) for p in best["proba"][k]]
                              for k, i in enumerate(val_idx)} if best else None),
         "weights_file": f"runs/{run_id}/model.pt (git-ignored)",
+        "weights_sha256": weights_sha256,
         "note": "Research prototype. Development-CV evidence only; not a diagnosis.",
     }
     out = Path(results_dir) / "ham10000" / "runs" / f"{run_id}.json"

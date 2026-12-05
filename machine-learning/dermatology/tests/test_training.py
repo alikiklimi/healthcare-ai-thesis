@@ -145,3 +145,10 @@ def test_git_state_flags_untracked_package_code(monkeypatch):
     assert train_mod.git_state() == {"commit": "abc", "dirty": True}
     outputs["--untracked-files=all"] = ""
     assert train_mod.git_state()["dirty"] is False
+
+
+def test_record_stores_the_sha256_of_the_saved_weights(tiny_data):
+    import hashlib
+    rec, tmp = _run(tiny_data, fold=None, epochs=1)
+    weights = tmp / "runs" / rec["run_id"] / "model.pt"
+    assert rec["weights_sha256"] == hashlib.sha256(weights.read_bytes()).hexdigest()
