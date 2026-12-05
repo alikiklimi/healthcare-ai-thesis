@@ -649,3 +649,15 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Tests:** reporting `pytest -q` 25 passed (3 new: magnitude only for numeric differences, `check()` records it, the report shows it and keeps "differs").
 
 **Next:** WP7 (needs Alice: ResNet-18, ~11 epochs), then the dermatology re-run.
+
+## 2026-12-05 — WP7 part A: hold-out protocol and code (decision #41)
+
+**Branch:** `feat/derm-holdout-protocol` (from `main` after PR #48). No test image has been scored; this PR fixes the protocol first.
+
+- **Alice's decision #41:** final model ResNet-18 fine-tuned, lr 3e-4, fixed 11 epochs, refit on all 10,015 development images; only this model is scored on ISIC 2018 (option a).
+- **`derm_ml/holdout.py`:** write-once; checks the refit (settings, clean code, weights SHA-256) before any test label is read; checks the label checksum; excludes only `ISIC_0035068`; metrics with 95% lesion-bootstrap intervals; per-image scores; "same-source external test set" wording.
+- **`derm_ml/gradcam.py`:** Grad-CAM on the last ResNet block, no new dependency; runs only after the hold-out record exists; first 3 test images per class by id; images stay in git-ignored `runs/gradcam/`.
+- **`train.py`:** run records now store the weights' SHA-256 (the README already claimed it; it was missing).
+- **Tests:** dermatology `pytest -q` 43 passed (16 new: refit checks, label checks, lesion resampling, write-once, label-read order, Grad-CAM shape/target/hooks/selection/refusal).
+
+**Next:** after merge, refit on the clean commit (~1.5 h CPU), then the one-time evaluation and Grad-CAM (PR B with records and the model card).

@@ -18,6 +18,8 @@ Data: HAM10000 for development and the ISIC 2018 Task 3 test set as the one-time
 | `scripts/run_cv.sh` | 5-fold CV with the fold-0 settings (decision #29); refuses to run on uncommitted code |
 | `src/derm_ml/cv_summary.py` | Reads the run records (JSON only) and writes `results/ham10000/cv_summary.{json,md}`: mean ± SD per model, per-fold scores, per-class recall |
 | `results/ham10000/cv_summary.md`, `cv_notes.md` | 5-fold CV results (development evidence, not a final test) and their limitations and run history |
+| `src/derm_ml/holdout.py` | One-time ISIC 2018 evaluation of the refit ResNet-18 (decision #41): checks the refit and its weights hash before reading any test label, write-once, lesion-bootstrap intervals → `results/ham10000/holdout_isic2018.{json,md}` + per-image scores |
+| `src/derm_ml/gradcam.py` | Grad-CAM (last ResNet block) on the first 3 test images per class, after the hold-out evaluation; images to git-ignored `runs/gradcam/` |
 | `results/ham10000/split_seed20261201.{json,md}` | The frozen split: public image ids and fold numbers only |
 | `tests/` | Synthetic-data tests (run in CI) |
 
@@ -40,6 +42,9 @@ PYTHONPATH=src python -m derm_ml.train --model resnet18 --fold 0 --lr 3e-4 --epo
 nohup scripts/run_fold0_selection.sh > runs/fold0_selection.log 2>&1 &                    # fold-0 grid (~7 h CPU)
 nohup scripts/run_cv.sh > runs/cv.log 2>&1 &                                              # 5-fold CV (~25 h CPU)
 PYTHONPATH=src python -m derm_ml.cv_summary                                               # CV summary from the records
+PYTHONPATH=src python -m derm_ml.train --model resnet18 --fold all --lr 3e-4 --epochs 11    # final refit (decision #41, ~1.5 h)
+PYTHONPATH=src python -m derm_ml.holdout --refit results/ham10000/runs/<refit>.json          # ISIC 2018, once
+PYTHONPATH=src python -m derm_ml.gradcam --refit results/ham10000/runs/<refit>.json          # after the hold-out
 ```
 
-Run records hold validation predictions keyed by public image id, plus provenance (commit, a dirty flag that also catches untracked package code, versions, metadata checksum, split fingerprint, weights SHA-256). Fold scores are slightly optimistic because the validation fold also picks the best epoch. The final model is refit on all development images with a fixed epoch count, and the hold-out is scored once.
+Run records hold validation predictions keyed by public image id, plus provenance (commit, a dirty flag that also catches untracked package code, versions, metadata checksum, split fingerprint) and the SHA-256 of the saved weights (from decision #41 on). Fold scores are slightly optimistic because the validation fold also picks the best epoch. The final model is refit on all development images with a fixed epoch count, and the hold-out is scored once.
