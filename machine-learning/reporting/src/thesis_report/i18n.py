@@ -144,7 +144,8 @@ TEXT: dict[str, dict] = {
                    "week, at least 52 training weeks. MASE = absolute error divided by the mean absolute one-step "
                    "change in that origin's training data. ΔMAE = difference in MAE (log) from the naive forecast "
                    "at the same origins, with a 95% moving-block bootstrap interval (negative = better than "
-                   "naive). Forecasts of a reporting series, not of infections. Source: {citation}",
+                   "naive). Simple exponential smoothing selected α = 1 at every origin and therefore equals naive. "
+                   "Forecasts of a reporting series, not of infections. Source: {citation}",
                    ["Country", "h (weeks)", "Model", "Origins", "MAE (log)", "MASE", "ΔMAE vs naive [95% CI]"]),
         },
         "figures": {
@@ -174,8 +175,8 @@ TEXT: dict[str, dict] = {
                    "Mean absolute scaled error (MASE) of log(1 + weekly reported cases) by horizon, rolling "
                    "origin. MASE divides each error by the mean absolute one-step change in that origin's "
                    "training data, so the dashed line at 1 is the typical one-week change. Simple exponential "
-                   "smoothing has exactly the naive errors in every country and horizon of this record, so its "
-                   "line lies on the naive line. Forecasts of a reporting series, not of infections. "
+                   "smoothing selected α = 1 (the top of its grid) at every origin, so it forecasts the last "
+                   "observed value, which is the naive forecast; its line therefore lies on the naive line. Forecasts of a reporting series, not of infections. "
                    "Source: {citation}"),
         },
         "readme": {
@@ -307,7 +308,8 @@ TEXT: dict[str, dict] = {
                    "σφάλμα διαιρεμένο με τη μέση απόλυτη μεταβολή μίας εβδομάδας στα δεδομένα εκπαίδευσης της "
                    "αντίστοιχης αφετηρίας. ΔMAE = διαφορά του MAE (log) από την απλοϊκή πρόβλεψη στις ίδιες "
                    "αφετηρίες, με διάστημα 95% από bootstrap κινούμενων μπλοκ (αρνητικό = καλύτερο από την "
-                   "απλοϊκή). Προβλέψεις μιας σειράς δηλώσεων, όχι λοιμώξεων. Πηγή: {citation}",
+                   "απλοϊκή). Η εκθετική εξομάλυνση επέλεξε α = 1 σε κάθε αφετηρία και επομένως ταυτίζεται με την "
+                   "απλοϊκή. Προβλέψεις μιας σειράς δηλώσεων, όχι λοιμώξεων. Πηγή: {citation}",
                    ["Χώρα", "h (εβδομάδες)", "Μοντέλο", "Αφετηρίες", "MAE (log)", "MASE",
                     "ΔMAE έναντι απλοϊκής [ΔΕ 95%]"]),
         },
@@ -343,9 +345,9 @@ TEXT: dict[str, dict] = {
                    "Μέσο απόλυτο κλιμακωμένο σφάλμα (MASE) του log(1 + εβδομαδιαία δηλωμένα κρούσματα) ανά "
                    "ορίζοντα, με κυλιόμενη αφετηρία. Το MASE διαιρεί κάθε σφάλμα με τη μέση απόλυτη μεταβολή μίας "
                    "εβδομάδας στα δεδομένα εκπαίδευσης της αφετηρίας, οπότε η διακεκομμένη γραμμή στο 1 είναι η "
-                   "τυπική εβδομαδιαία μεταβολή. Η εκθετική εξομάλυνση έχει ακριβώς τα σφάλματα της απλοϊκής "
-                   "πρόβλεψης σε κάθε χώρα και ορίζοντα αυτής της εγγραφής, οπότε η γραμμή της συμπίπτει με την "
-                   "απλοϊκή. Προβλέψεις μιας σειράς δηλώσεων, όχι λοιμώξεων. Πηγή: {citation}"),
+                   "τυπική εβδομαδιαία μεταβολή. Η εκθετική εξομάλυνση επέλεξε α = 1 (το ανώτατο όριο του πλέγματός "
+                   "της) σε κάθε αφετηρία, οπότε προβλέπει την τελευταία παρατηρημένη τιμή, δηλαδή την απλοϊκή "
+                   "πρόβλεψη· γι' αυτό η γραμμή της συμπίπτει με την απλοϊκή. Προβλέψεις μιας σειράς δηλώσεων, όχι λοιμώξεων. Πηγή: {citation}"),
         },
         "readme": {
             "title": "Πίνακες και διαγράμματα της πτυχιακής (WP11, μέρος B)",

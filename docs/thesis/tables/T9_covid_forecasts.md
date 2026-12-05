@@ -1,6 +1,6 @@
 # T9. COVID-19: rolling-origin forecast accuracy of WHO weekly reported cases
 
-Target log(1 + weekly reported cases); h = forecast horizon in weeks; rolling origin, step 1 week, at least 52 training weeks. MASE = absolute error divided by the mean absolute one-step change in that origin's training data. ΔMAE = difference in MAE (log) from the naive forecast at the same origins, with a 95% moving-block bootstrap interval (negative = better than naive). Forecasts of a reporting series, not of infections. Source: World Health Organization 2023 data.who.int, WHO Coronavirus (COVID-19) dashboard > More resources [Dashboard]. https://data.who.int/dashboards/covid19/more-resources
+Target log(1 + weekly reported cases); h = forecast horizon in weeks; rolling origin, step 1 week, at least 52 training weeks. MASE = absolute error divided by the mean absolute one-step change in that origin's training data. ΔMAE = difference in MAE (log) from the naive forecast at the same origins, with a 95% moving-block bootstrap interval (negative = better than naive). Simple exponential smoothing selected α = 1 at every origin and therefore equals naive. Forecasts of a reporting series, not of infections. Source: World Health Organization 2023 data.who.int, WHO Coronavirus (COVID-19) dashboard > More resources [Dashboard]. https://data.who.int/dashboards/covid19/more-resources
 
 | Country | h (weeks) | Model | Origins | MAE (log) | MASE | ΔMAE vs naive [95% CI] |
 |---|---|---|---|---|---|---|

@@ -273,7 +273,7 @@ def f8_covid(lang: str) -> plt.Figure:
     countries = list(r["analyses"]["primary"].items())
     fig, axes = plt.subplots(1, len(countries), figsize=(10.5, 2.9), sharey=True)
     models = list(dict.fromkeys(f["model"] for _, a in countries for f in a["forecast"]))
-    # In this record SES has exactly the naive errors everywhere: draw naive thick and black
+    # SES selected alpha = 1 at every origin, so it equals naive: draw naive thick and black
     # underneath so both stay visible, and say so in the legend.
     same_as_naive = all(
         f_ses["mase"] == f_nv["mase"]

@@ -160,6 +160,7 @@ Text lives in `machine-learning/reporting/src/thesis_report/i18n.py`; output in 
 | learning rate / patience / epoch | ρυθμός μάθησης / υπομονή / εποχή | draft |
 | forecast horizon; origins | ορίζοντας πρόβλεψης· αφετηρίες | draft |
 | mean absolute scaled error (MASE) | μέσο απόλυτο κλιμακωμένο σφάλμα (MASE) | draft |
+| (search) grid; last observed value | πλέγμα· τελευταία παρατηρημένη τιμή (SES caption, F8/T9) | draft |
 | primary / secondary evidence; not confirmatory | κύρια / δευτερεύουσα τεκμηρίωση· όχι επιβεβαιωτικό | draft |
 
 **Number format (Greek):** decimal comma, dot for thousands, and the Greek semicolon (·) between interval bounds: `0,433 [0,421· 0,445]`, `202.944`. The Greek CSV files use `;` as the column separator (what Excel expects in a Greek locale). "fold", "PR-AUC", "ROC-AUC", "F1", "ECE", "Brier", variable names and class codes (akiec, bcc, …) stay in English, as in the app.
