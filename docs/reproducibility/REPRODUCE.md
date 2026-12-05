@@ -74,4 +74,15 @@ The re-run writes only to `--work`, never to `results/`. It records the outcome 
 
 The re-run repeats each frozen procedure with the same seeds and data, then compares the new record with the committed one. Every number must be exactly equal. Only fields that identify a run are ignored: run ids, timestamps, the code commit, the environment block and durations. The D5 re-run recomputes test scores that were reported once already. It is a reproduction check only: nothing is selected or changed because of it.
 
+When a check differs only in numbers, `RERUN.md` also shows the largest relative difference, |a − b| / max(|a|, |b|), so a rounding-level difference can be told apart from a real one. This is context only: the verdict stays exact, and any difference is still reported as **differs**. A missing field, a changed list length or changed text has no magnitude.
+
+### Known differences: CDC re-run of 2026-12-05
+
+The CDC re-run reproduced the frozen split, the descriptive statistics and SHAP exactly. **The D5 test-score file is byte-identical** (every predicted score on every test row), and every metric in the development CV and the D5 record is identical. 14 fields differ, all of them decision thresholds of the logistic regression:
+
+- development CV: 12 fields (per-fold thresholds within 1.5e-15 relative; the across-fold SD of the thresholds within 9.7e-14);
+- D5: 2 fields (the same recall-0.80 threshold, stored twice; 4.4e-16 relative).
+
+These are differences in the last one or two digits of a double-precision number. The probable cause is the order in which parallel numerical routines add numbers, which can vary between runs. The Python and library versions were identical; only the Linux kernel patch level differed. No reported number changes. The results report these thresholds to three or four decimals (for example 0.1261), and those are unchanged, as are the confusion matrices.
+
 Experiment 0 (the original Pima proof of concept) is a historical run and is not part of this procedure.

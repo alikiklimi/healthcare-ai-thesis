@@ -639,3 +639,13 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Greek version (same branch):** `thesis_report/i18n.py` holds every label and caption in English and Greek; `docs/thesis/el/` has the Greek tables (decimal comma, `.` thousands, `·` between interval bounds; Greek CSVs use `;`) and figures (Greek labels, decimal-comma ticks). Terms reuse `docs/TRANSLATION_REVIEW.md` and the app dictionary; new terms added there as drafts (notably accuracy = «ορθότητα», because the app uses «ακρίβεια» for precision). English tables and figures unchanged except F6 (legend moved above the bars so long names never cover them). Tests 22 passed (5 new: key parity EN/EL, identical numbers EN vs EL in every cell, Greek formats, Greek CSV round-trip, number helper). Two builds byte-identical; `--check` 39 text outputs + 32 figure files.
 
 **For Alice:** review wording of captions; choose which tables/figures go in Chapter 5 vs the appendix (T9 has 96 rows: appendix). Dermatology entries will need re-running after WP7 (ISIC 2018 evaluation).
+
+## 2026-12-05 — WP11: CDC re-run and difference magnitudes
+
+**Branch:** `feat/rerun-magnitude` (from `main` after PR #47). Re-run on clean `b16f1ca`, 2026-12-05 17:10 → 17:55 UTC.
+
+- **CDC re-run:** frozen split, descriptive statistics and SHAP identical; the D5 test-score file is byte-identical, and every metric matches. 14 fields differ, all logistic-regression thresholds: CV 12 (max relative difference 9.7e-14), D5 2 (4.4e-16). Rounding-level; no reported number changes. Explained in `REPRODUCE.md` ("Known differences").
+- **Report change:** `RERUN.md` now shows the largest relative difference when a check differs only in numbers. The verdict stays exact. The 2026-12-05 record got the new field by recomputing each comparison with the same `check()` on the same files; the run was not repeated, and all stored verdicts and difference lists matched before the field was added.
+- **Tests:** reporting `pytest -q` 25 passed (3 new: magnitude only for numeric differences, `check()` records it, the report shows it and keeps "differs").
+
+**Next:** WP7 (needs Alice: ResNet-18, ~11 epochs), then the dermatology re-run.

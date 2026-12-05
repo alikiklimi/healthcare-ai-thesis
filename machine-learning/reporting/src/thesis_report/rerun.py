@@ -66,6 +66,22 @@ def compare(a, b, path: str = "", out: list | None = None) -> list[tuple[str, ob
     return out
 
 
+def _number(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def max_relative_difference(diffs: list[tuple[str, object, object]]) -> float | None:
+    """Largest |a - b| / max(|a|, |b|) over the differences, or None if any difference is not a changed number
+    (missing field, changed list length, text, boolean). Reported for context only: the verdict stays exact."""
+    worst = 0.0
+    for field, x, y in diffs:
+        if field.endswith("[len]") or not (_number(x) and _number(y)):
+            return None
+        scale = max(abs(x), abs(y))
+        worst = max(worst, abs(x - y) / scale if scale else 0.0)
+    return worst
+
+
 def gz_text(path: Path) -> str:
     with gzip.open(path, "rt", newline="") as fh:
         return fh.read()
@@ -77,6 +93,7 @@ def check(label: str, committed: Path, new: Path, files: dict[str, tuple[Path, P
     entry = {"check": label, "committed": committed.relative_to(REPO_ROOT).as_posix(),
              "committed_code": (a.get("git") or {}).get("commit", "")[:10],
              "identical": not diffs, "n_differences": len(diffs),
+             "max_relative_difference": max_relative_difference(diffs),
              "first_differences": [{"field": f, "committed": x, "rerun": y} for f, x, y in diffs[:10]]}
     for name, (fa, fb) in (files or {}).items():
         same = gz_text(fa) == gz_text(fb)
@@ -133,6 +150,9 @@ def render(record: dict) -> str:
            "| Check | Committed record (code) | Result |", "|---|---|---|"]
     for e in record["checks"]:
         res = "identical" if e["identical"] else f"**differs** ({e['n_differences']} fields)"
+        if not e["identical"] and e.get("max_relative_difference") is not None:
+            res = (f"**differs** ({e['n_differences']} fields, numbers only; "
+                   f"max relative difference {e['max_relative_difference']:.1e})")
         extra = [k.removesuffix("_identical") for k in e if k.endswith("_identical") and not e[k]]
         if extra:
             res += f"; {', '.join(extra)} file differs"

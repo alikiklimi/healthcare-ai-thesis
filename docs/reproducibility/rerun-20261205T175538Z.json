@@ -1,0 +1,118 @@
+{
+ "created_utc": "2026-12-05T17:55:38+00:00",
+ "code": "b16f1ca75da20a232b2d0e5eca84af4be6c9d28f",
+ "python": "3.14.10",
+ "datasets": [
+  "cdc_binary"
+ ],
+ "covid": false,
+ "checks": [
+  {
+   "check": "cdc_binary: frozen split",
+   "committed": "machine-learning/diabetes/results/cdc_binary/split_seed20261130.json",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": [],
+   "max_relative_difference": 0.0
+  },
+  {
+   "check": "cdc_binary: development CV",
+   "committed": "machine-learning/diabetes/results/cdc_binary/cdc_binary-20261130T174522Z.json",
+   "committed_code": "24da7673b8",
+   "identical": false,
+   "n_differences": 12,
+   "first_differences": [
+    {
+     "field": ".results[1].folds[0].thresholded.recall_0.80.threshold",
+     "committed": 0.1263912945932576,
+     "rerun": 0.12639129459325768
+    },
+    {
+     "field": ".results[1].folds[1].thresholded.max_f1.threshold",
+     "committed": 0.20321976035659153,
+     "rerun": 0.20321976035659142
+    },
+    {
+     "field": ".results[1].folds[1].thresholded.recall_0.80.threshold",
+     "committed": 0.12496642742470829,
+     "rerun": 0.12496642742470832
+    },
+    {
+     "field": ".results[1].folds[2].thresholded.max_f1.threshold",
+     "committed": 0.2027145771004816,
+     "rerun": 0.20271457710048163
+    },
+    {
+     "field": ".results[1].folds[2].thresholded.recall_0.80.threshold",
+     "committed": 0.12614582025319987,
+     "rerun": 0.1261458202531999
+    },
+    {
+     "field": ".results[1].folds[3].thresholded.max_f1.threshold",
+     "committed": 0.20647678424408691,
+     "rerun": 0.20647678424408686
+    },
+    {
+     "field": ".results[1].folds[3].thresholded.recall_0.80.threshold",
+     "committed": 0.12546495414512904,
+     "rerun": 0.12546495414512915
+    },
+    {
+     "field": ".results[1].folds[4].thresholded.max_f1.threshold",
+     "committed": 0.20589692071649843,
+     "rerun": 0.20589692071649857
+    },
+    {
+     "field": ".results[1].folds[4].thresholded.recall_0.80.threshold",
+     "committed": 0.12699312376361013,
+     "rerun": 0.12699312376360994
+    },
+    {
+     "field": ".results[1].summary.thresholded.max_f1.threshold.mean",
+     "committed": 0.20491817467484502,
+     "rerun": 0.20491817467484505
+    }
+   ],
+   "max_relative_difference": 9.70814818074809e-14
+  },
+  {
+   "check": "cdc_binary: D5 final test",
+   "committed": "machine-learning/diabetes/results/cdc_binary/final_test_seed20261130.json",
+   "committed_code": "8cef615f27",
+   "identical": false,
+   "n_differences": 2,
+   "first_differences": [
+    {
+     "field": ".results[1].policies.recall_0.80.threshold",
+     "committed": 0.12613608712731275,
+     "rerun": 0.1261360871273127
+    },
+    {
+     "field": ".results[1].thresholds.recall_0.80",
+     "committed": 0.12613608712731275,
+     "rerun": 0.1261360871273127
+    }
+   ],
+   "test_scores_identical": true,
+   "max_relative_difference": 4.400893708969174e-16
+  },
+  {
+   "check": "cdc_binary: descriptive (dev rows)",
+   "committed": "machine-learning/diabetes/results/cdc_binary/descriptive_dev_seed20261130.json",
+   "committed_code": "c60cfa191e",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": [],
+   "max_relative_difference": 0.0
+  },
+  {
+   "check": "cdc_binary: SHAP (dev rows)",
+   "committed": "machine-learning/diabetes/results/cdc_binary/shap_dev_seed20261130.json",
+   "committed_code": "008171f25b",
+   "identical": true,
+   "n_differences": 0,
+   "first_differences": [],
+   "max_relative_difference": 0.0
+  }
+ ]
+}
