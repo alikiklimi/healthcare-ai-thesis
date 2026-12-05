@@ -1,2 +1,5 @@
-# The audit and its tests use the standard library only.
+# The audit and the tables use the standard library only.
+# matplotlib renders the dissertation figures (thesis_report.figures); exact pin so the
+# committed figures and the CI check use the same version.
 pytest>=8,<10
+matplotlib==3.11.2

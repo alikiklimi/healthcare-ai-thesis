@@ -138,3 +138,29 @@ No new strings. The About method steps reuse the home words (χωρίζουμε 
 ## Formats
 
 In Greek, numbers use a decimal comma and a thousands dot (`0,732`, `253.680`, `34,8%`), dates use Greek month names (`3 Δεκ 2026`), and compact numbers use `χιλ.` and `εκ.` (`241 χιλ.`). In English, numbers stay `0.732`, `253,680` and `241K`.
+
+## Dissertation tables and figures (WP11 part B)
+
+Text lives in `machine-learning/reporting/src/thesis_report/i18n.py`; output in `docs/thesis/el/`. Terms already listed above are reused. New terms:
+
+| English | Greek draft | Status |
+|---|---|---|
+| accuracy / balanced accuracy | ορθότητα / ισορροπημένη ορθότητα (not «ακρίβεια», which the app uses for precision) | draft |
+| standard deviation (SD) | τυπική απόκλιση (ΤΑ) | draft |
+| calibration / reliability diagram | βαθμονόμηση / διάγραμμα αξιοπιστίας | draft |
+| no-skill level | επίπεδο χωρίς ικανότητα | draft |
+| percentile bootstrap; resamples | bootstrap εκατοστημορίων· επαναδειγματοληψίες | draft |
+| paired differences | διαφορές ανά ζεύγη | draft |
+| frozen split | παγωμένος διαχωρισμός | draft |
+| interventional Shapley values; margin (log-odds) scale | παρεμβατικές τιμές Shapley· κλίμακα περιθωρίου (log-odds) | draft |
+| rank stability | σταθερότητα κατάταξης | draft |
+| Dummy (class prior) | Dummy (συχνότητα κλάσεων) | draft |
+| ResNet-18 fine-tuned / frozen features | ResNet-18 (πλήρης προσαρμογή) / (παγωμένα χαρακτηριστικά) | draft |
+| small CNN (from scratch) | μικρό CNN (από την αρχή) | draft |
+| learning rate / patience / epoch | ρυθμός μάθησης / υπομονή / εποχή | draft |
+| forecast horizon; origins | ορίζοντας πρόβλεψης· αφετηρίες | draft |
+| mean absolute scaled error (MASE) | μέσο απόλυτο κλιμακωμένο σφάλμα (MASE) | draft |
+| (search) grid; last observed value | πλέγμα· τελευταία παρατηρημένη τιμή (SES caption, F8/T9) | draft |
+| primary / secondary evidence; not confirmatory | κύρια / δευτερεύουσα τεκμηρίωση· όχι επιβεβαιωτικό | draft |
+
+**Number format (Greek):** decimal comma, dot for thousands, and the Greek semicolon (·) between interval bounds: `0,433 [0,421· 0,445]`, `202.944`. The Greek CSV files use `;` as the column separator (what Excel expects in a Greek locale). "fold", "PR-AUC", "ROC-AUC", "F1", "ECE", "Brier", variable names and class codes (akiec, bcc, …) stay in English, as in the app.
