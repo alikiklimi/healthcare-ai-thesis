@@ -54,3 +54,40 @@ def test_compare_ignores_run_identity_but_not_numbers():
 def test_rerun_refuses_to_write_into_results(tmp_path):
     with pytest.raises(SystemExit):
         rerun.main(["--data-root", str(tmp_path), "--work", str(audit.ML / "diabetes" / "results")])
+
+
+def test_max_relative_difference_only_for_numeric_differences():
+    assert rerun.max_relative_difference([]) == 0.0
+    diffs = [(".a", 0.2, 0.2 * (1 + 1e-15)), (".b", 100.0, 100.0 + 1e-12)]
+    assert rerun.max_relative_difference(diffs) == pytest.approx(1e-14, rel=1e-3)
+    assert rerun.max_relative_difference(diffs + [(".c", "<missing>", 1.0)]) is None   # a field is missing
+    assert rerun.max_relative_difference([(".x[len]", 2, 1)]) is None                    # a list changed length
+    assert rerun.max_relative_difference([(".flag", True, False)]) is None              # booleans are not magnitudes
+
+
+def test_check_records_the_size_of_numeric_differences(tmp_path, monkeypatch):
+    monkeypatch.setattr(rerun, "REPO_ROOT", tmp_path)
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    a.write_text(json.dumps({"pr_auc": 0.5, "threshold": 0.20321976035659153}))
+    b.write_text(json.dumps({"pr_auc": 0.5, "threshold": 0.20321976035659142}))
+    entry = rerun.check("demo", a, b)
+    assert entry["identical"] is False and entry["n_differences"] == 1
+    assert entry["max_relative_difference"] == pytest.approx(5.5e-16, rel=0.05)
+
+
+def test_render_shows_the_magnitude_but_keeps_the_exact_verdict():
+    record = {"created_utc": "2026-12-05T17:55:38+00:00", "code": "b16f1ca75d", "python": "3.14.10",
+              "datasets": ["cdc_binary"], "covid": False, "checks": [
+                  {"check": "numeric", "committed": "x/a.json", "committed_code": "c", "identical": False,
+                   "n_differences": 12, "max_relative_difference": 1.5e-15},
+                  {"check": "structural", "committed": "x/b.json", "committed_code": "c", "identical": False,
+                   "n_differences": 1, "max_relative_difference": None},
+                  {"check": "older record", "committed": "x/c.json", "committed_code": "c", "identical": False,
+                   "n_differences": 2},
+                  {"check": "same", "committed": "x/d.json", "committed_code": "c", "identical": True,
+                   "n_differences": 0, "max_relative_difference": 0.0}]}
+    md = rerun.render(record)
+    assert "| numeric | `a.json` (`c`) | **differs** (12 fields, numbers only; max relative difference 1.5e-15) |" in md
+    assert "| structural | `b.json` (`c`) | **differs** (1 fields) |" in md
+    assert "| older record | `c.json` (`c`) | **differs** (2 fields) |" in md
+    assert "| same | `d.json` (`c`) | identical |" in md
