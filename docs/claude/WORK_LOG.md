@@ -661,3 +661,15 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Tests:** dermatology `pytest -q` 43 passed (16 new: refit checks, label checks, lesion resampling, write-once, label-read order, Grad-CAM shape/target/hooks/selection/refusal).
 
 **Next:** after merge, refit on the clean commit (~1.5 h CPU), then the one-time evaluation and Grad-CAM (PR B with records and the model card).
+
+## 2026-12-07 — WP7 part B: refit, one-time ISIC 2018 evaluation, Grad-CAM, model card
+
+**Branch:** `feat/wp7-results` (from `main` `fbf691b`). Runs on clean `fbf691b` (decision #41).
+
+- **Refit:** `resnet18-foldall-lr0.0003-20261206T193135Z`, all 10,015 development images, 11 epochs, 2026-12-06 19:31 → 20:58 UTC (CPU, ~7–9 min/epoch). A first attempt (2026-12-05 18:38 UTC) stopped at epoch 2 when the Claude session ended; it wrote no record and no weights, and the test set was not touched. The restart ran detached from the session. Weights stay git-ignored; their SHA-256 is in the record. (The record's generic `note` field says "Development-CV evidence only", the text every training run writes; for this refit the evidence status is given by the hold-out record and the model card.)
+- **One-time evaluation:** 2026-12-06 20:59 → 21:00 UTC, `holdout.py` checks passed (settings, clean code, weights hash, label checksum). 1,511 images / 1,222 lesions; `ISIC_0035068` excluded. Balanced accuracy **0.774 [0.735, 0.810]** (development CV 0.766 ± 0.019), macro-F1 0.708 [0.667, 0.742], macro AUROC 0.960 [0.952, 0.967], accuracy 0.758 [0.733, 0.782]. Precision below 0.5 for `mel` (0.447; 118 of its 147 wrong predictions are `nv`) and `akiec` (0.457). Same-source external test set; not a diagnosis.
+- **Grad-CAM:** 21 images (first 3 per class by id), 2026-12-06 after the evaluation; 14 of the 21 predicted correctly. Local only (`runs/gradcam/`, git-ignored, CC BY-NC images); one overlay inspected (map on the lesion). No figure committed; Alice decides.
+- **Model card:** new `derm_ml/model_card.py` writes `results/ham10000/model_card_resnet18.md` from the three records after cross-checking them; low-precision classes and the largest confusions are computed from the confusion matrix, not written by hand. `--check` fails on a stale card.
+- **Tests:** dermatology `pytest -q` 54 passed (11 new; 21 warnings, the same as before, from tiny synthetic classes).
+
+**Next:** WP8 (connect this model to the image page), WP10 re-check, WP11 dermatology re-run.
