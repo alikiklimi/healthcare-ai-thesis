@@ -724,3 +724,17 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 
 **Next (Alice):** approve or reject the translation suggestions; choose from the Chapter 5 plan; decide on Grad-CAM; one real screen-reader run; then the AI-use disclosure (together) and the supervisor check.
 
+## 2026-12-07 — Static site: dermatology model in the browser
+
+**Branch:** `feat/static-derm-onnx` (from `main` `f820535`). Alice approved publishing the model (decision #42).
+
+- **In-browser model:** `frontend/src/lib/dermatologyBrowser.ts` runs the decision #41 ONNX model with ONNX Runtime Web (WebAssembly, one thread, loaded only when an image is checked). Same checks (JPEG/PNG by content, type mismatch, animated PNG, 32–4096 px), same response object and texts as `POST /api/v1/dermatology/analyze`. The model file is used only if its SHA-256 matches the pinned value. The image is never uploaded.
+- **Preprocessing:** `frontend/src/lib/dermatologyPreprocess.ts` ports Pillow's bilinear resize (fixed-point coefficients, pass order from `Resample.c`), the centre crop (Python rounding) and the ImageNet normalisation. A fixture from the backend's own `preprocess` (`frontend/scripts/make_derm_preprocess_fixture.py`, 4 image sizes) is matched within 1e-6.
+- **Parity check (real model, not committed):** 20 development images (first 20 HAM10000 ids; no test images), backend endpoint vs headless Chromium: 20/20 identical responses (scores to 4 dp, predicted class, texts). About 140 ms per image after the first. Production build under the Pages base path: model, ONNX Runtime and wasm load; no request other than GET.
+- **Static UI:** the upload is enabled on the static site, with its own privacy text (never uploaded; about 45 MB download once). Removed the "not available in this static demo" texts. EN + EL; new Greek strings listed in `TRANSLATION_REVIEW.md`.
+- **Module cards (home):** each module links to the page where it can be seen (explainability: diabetes page, under "Show details"; forecasting and age/BMI: analytics). COVID classification (deferred) has no link.
+- **Pages workflow:** downloads `dermatology_resnet18.onnx` from release `dermatology-model-v1` and checks its SHA-256 (a mismatch fails the build; a missing release only warns). A test checks that the workflow, the browser code, the backend and the export manifest pin the same SHA-256.
+- **Tests:** frontend unit 136 passed (13 new or rewritten); e2e 64 passed; lint, typecheck and build pass.
+
+**Manual step:** create the release `dermatology-model-v1` with the ONNX file before (or right after) merging; until then the live site says the model is not available.
+

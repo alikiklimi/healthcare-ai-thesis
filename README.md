@@ -15,7 +15,7 @@ Early research prototype. **Not for diagnosis or medical decisions; no medical c
   - The model is exported as JSON parameters, with no pickle (decision #40).
 - **Experiment 0 (historical proof of concept):** a Logistic Regression on the Pima dataset, still served by `POST /api/v1/diabetes/predict`. Exploratory result only: accuracy 0.7078 on a test set that has since been inspected. See `docs/experiments/EXPERIMENT_000_PIMA_POC.md`.
 - **In progress:** a leakage-safe benchmark harness for the diabetes datasets (`machine-learning/diabetes/`).
-- **Dermatology (formal result):** a fine-tuned ResNet-18 trained on HAM10000 and evaluated once on the ISIC 2018 Task 3 test set: balanced accuracy 0.774 [0.735, 0.810] (`machine-learning/dermatology/results/ham10000/model_card_resnet18.md`). The local backend runs its ONNX export at `POST /api/v1/dermatology/analyze`. The static site only shows the upload checks.
+- **Dermatology (formal result):** a fine-tuned ResNet-18 trained on HAM10000 and evaluated once on the ISIC 2018 Task 3 test set: balanced accuracy 0.774 [0.735, 0.810] (`machine-learning/dermatology/results/ham10000/model_card_resnet18.md`). The local backend runs its ONNX export at `POST /api/v1/dermatology/analyze`. The static site runs the same ONNX model in the browser (decision #42).
 - **Planned:** conditional modules (see `docs/claude/MASTER_ROADMAP.md`).
 
 ## Stack
@@ -79,6 +79,8 @@ One-time admin setup:
 2. Settings → Secrets and variables → Actions → add the secret `PIMA_D5_MODEL_JSON`, set to the contents of that file.
 
 The older `PIMA_MODEL_JSON` (Experiment 0) is no longer used. Without the secret the site still deploys and the demo reports the model as unavailable.
+
+The dermatology model also runs in the browser (`frontend/src/lib/dermatologyBrowser.ts`, ONNX Runtime Web); the image never leaves the device. Its ONNX file (about 45 MB) is **not committed** either: it is the asset `dermatology_resnet18.onnx` of the GitHub release `dermatology-model-v1`, which the workflow downloads and checks against the pinned SHA-256. Without the release the site still deploys and the dermatology demo reports the model as unavailable. To try it locally, copy `backend/models/dermatology_resnet18.onnx` to `frontend/public/models/` (git-ignored).
 
 Local preview of the Pages build: `cd frontend && VITE_DEMO_MODE=static BASE_PATH=/healthcare-ai-thesis/ npm run build && BASE_PATH=/healthcare-ai-thesis/ npm run preview`.
 

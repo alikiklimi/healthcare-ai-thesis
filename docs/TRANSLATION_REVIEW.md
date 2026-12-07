@@ -213,3 +213,16 @@ Text lives in `machine-learning/reporting/src/thesis_report/i18n.py`; output in 
 | lesion bootstrap | bootstrap βλαβών | draft (2026-12-07) |
 
 **Number format (Greek):** decimal comma, dot for thousands, and the Greek semicolon (·) between interval bounds: `0,433 [0,421· 0,445]`, `202.944`. The Greek CSV files use `;` as the column separator (what Excel expects in a Greek locale). "fold", "PR-AUC", "ROC-AUC", "F1", "ECE", "Brier", variable names and class codes (akiec, bcc, …) stay in English, as in the app.
+
+## Dermatology in the browser (static site, 2026-12-07)
+
+New and changed text in `frontend/src/i18n/el.ts`:
+
+| English | Greek draft | Status |
+|---|---|---|
+| The image is checked and scored in your browser and is **never uploaded**. The model (about 45 MB) is downloaded once, the first time you check an image. Please do not use photos that show a face or anything else that could identify a person. | Η εικόνα ελέγχεται και βαθμολογείται μέσα στον browser σας και **δεν ανεβαίνει ποτέ**. Το μοντέλο (περίπου 45 MB) κατεβαίνει μία φορά, την πρώτη φορά που ελέγχετε μια εικόνα. Μην χρησιμοποιείτε φωτογραφίες που δείχνουν πρόσωπο ή οτιδήποτε άλλο μπορεί να ταυτοποιήσει ένα άτομο. | draft |
+| The dermatology model is not available on this site. | Το μοντέλο δερματολογίας δεν είναι διαθέσιμο σε αυτόν τον ιστότοπο. | draft |
+| (module card) Diabetes page, under “Show details” | Σελίδα «Διαβήτης», στο «Περισσότερα» | draft |
+| Dermatology page card: "…across 7 lesion classes. Not a diagnosis." ("on the research backend" removed) | «…στις 7 κατηγορίες βλαβών. Δεν είναι διάγνωση.» («στον ερευνητικό backend» αφαιρέθηκε) | draft |
+
+"browser" stays in English, as elsewhere in the app.

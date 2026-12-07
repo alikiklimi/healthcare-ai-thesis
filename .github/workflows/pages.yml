@@ -1,7 +1,7 @@
 name: Pages (static demo)
 
-# Builds the frontend as a static demo (no backend; the D5 Pima model runs
-# in the browser) and deploys it to GitHub Pages.
+# Builds the frontend as a static demo (no backend; the D5 Pima model and the
+# dermatology ResNet-18 run in the browser) and deploys it to GitHub Pages.
 #
 # One-time setup by a repository admin:
 #   1. Settings → Pages → Source: "GitHub Actions".
@@ -10,6 +10,10 @@ name: Pages (static demo)
 #      (from `python -m diabetes_ml.export_app params` in machine-learning/diabetes).
 #      Without it the site still deploys, but the diabetes demo reports that
 #      the model is unavailable.
+#   3. The dermatology ONNX model is a release asset (never committed):
+#      release DERM_MODEL_TAG with the file dermatology_resnet18.onnx.
+#      Without it the site still deploys, but the dermatology demo reports that
+#      the model is unavailable. A file with another SHA-256 fails the build.
 
 on:
   push:
@@ -17,7 +21,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: read # also lets the build download the release asset
   pages: write
   id-token: write
 
@@ -62,6 +66,21 @@ jobs:
             mkdir -p frontend/public/models
             printf '%s' "$PIMA_D5_MODEL_JSON" > frontend/public/models/pima-d5-lr.json
             python -c "import json; json.load(open('frontend/public/models/pima-d5-lr.json'))"
+          fi
+
+      - name: Add the dermatology model from its release (never committed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DERM_MODEL_TAG: dermatology-model-v1
+          # Must equal MODEL_SHA256 in frontend/src/lib/dermatologyBrowser.ts (a test checks this).
+          DERM_MODEL_SHA256: db218a9d0a70175d9b1d9c00a41a46fc388927cc3ff42fc587f3af3dd52c9550
+        run: |
+          mkdir -p frontend/public/models
+          if gh release download "$DERM_MODEL_TAG" --repo "$GITHUB_REPOSITORY" \
+              --pattern dermatology_resnet18.onnx --dir frontend/public/models; then
+            echo "$DERM_MODEL_SHA256  frontend/public/models/dermatology_resnet18.onnx" | sha256sum --check
+          else
+            echo "::warning::Release $DERM_MODEL_TAG not found; the dermatology demo will report the model as unavailable."
           fi
 
       - uses: actions/setup-node@v4

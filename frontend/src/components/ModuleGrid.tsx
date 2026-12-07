@@ -1,5 +1,17 @@
 import { useI18n } from '../i18n/core'
+import { href, type Route } from '../lib/router'
 import type { ModuleStatus, ResearchModule } from '../lib/types'
+
+type Page = 'diabetes' | 'dermatology' | 'analytics'
+
+// Where each module can be seen in the app. COVID-19 classification is deferred and has no page.
+const WHERE: Record<string, { page: Page; details?: true }> = {
+  diabetes: { page: 'diabetes' },
+  dermatology: { page: 'dermatology' },
+  analytics: { page: 'analytics' },
+  explainability: { page: 'diabetes', details: true },
+  forecasting: { page: 'analytics' },
+}
 
 function ModuleCard({ module }: { module: ResearchModule }) {
   const { t } = useI18n()
@@ -11,8 +23,13 @@ function ModuleCard({ module }: { module: ResearchModule }) {
   }
   // Known modules are translated; anything new from the server is shown as sent.
   const [title, description] = t.modules.catalogue[module.id] ?? [module.title, module.description]
+  const where = WHERE[module.id]
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
+    <li
+      className={`relative flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 ${
+        where ? 'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink hover:border-ink' : ''
+      }`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
           {module.core ? t.modules.core : t.modules.timeBoxed}
@@ -21,8 +38,23 @@ function ModuleCard({ module }: { module: ResearchModule }) {
           {statusLabel[module.status]}
         </span>
       </div>
-      <h3 className="text-base font-semibold text-ink">{title}</h3>
+      <h3 className="text-base font-semibold text-ink">
+        {where ? (
+          // The whole card is clickable; the link text is the module name.
+          <a href={href(`/${where.page}` as Route)} className="after:absolute after:inset-0 focus:outline-none">
+            {title}
+          </a>
+        ) : (
+          title
+        )}
+      </h3>
       <p className="text-sm leading-relaxed text-muted">{description}</p>
+      {where && (
+        <p className="mt-auto font-mono text-xs text-muted">
+          → {t.modules.onPage(t.nav[where.page])}
+          {where.details && t.modules.inDetails(t.details.show)}
+        </p>
+      )}
     </li>
   )
 }

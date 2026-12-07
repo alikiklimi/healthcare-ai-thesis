@@ -1,3 +1,4 @@
+import { analyzeInBrowser } from './dermatologyBrowser'
 import { isPimaModelParams, type PimaModelParams, scorePima } from './pimaModel'
 import type { ApiInfo, DermatologyAnalysis, DiabetesInput, DiabetesPrediction, HealthStatus } from './types'
 
@@ -82,10 +83,17 @@ export const api = {
       signal,
     })
   },
-  /** Sends the raw image bytes (not a form) for one request; the backend does not store them. */
+  /**
+   * Sends the raw image bytes (not a form) for one request; the backend does not store them.
+   * The static demo runs the same model in the browser instead, so the image is never uploaded.
+   */
   analyzeSkinImage: async (image: Blob, signal?: AbortSignal): Promise<DermatologyAnalysis> => {
     if (isStaticDemo()) {
-      throw new ApiError('Image analysis needs the research backend and is not available in this static demo.')
+      try {
+        return await analyzeInBrowser(image)
+      } catch (err) {
+        throw new ApiError(err instanceof Error ? err.message : String(err))
+      }
     }
     return requestJson<DermatologyAnalysis>('/api/v1/dermatology/analyze', {
       method: 'POST',
