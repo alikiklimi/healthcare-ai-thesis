@@ -15,3 +15,6 @@ joblib>=1.4,<2
 # Dermatology upload validation: content-based format detection and full decode.
 # Keep current for image-decoder security fixes.
 pillow>=12,<14
+
+# Dermatology research model (WP8): ONNX graph inference. ONNX files cannot execute code when loaded.
+onnxruntime>=1.32,<1.33

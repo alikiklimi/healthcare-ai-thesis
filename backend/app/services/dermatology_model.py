@@ -1,14 +1,16 @@
-"""Upload validation and placeholder inference for the dermatology module (WP8 skeleton).
+"""Upload validation and inference for the dermatology module (WP8).
 
-No trained model is connected yet. The placeholder returns no predicted class
-and no scores, so the API never shows an invented result. When a trained and
-evaluated CNN exists, `analyze_image` is the single place to plug it in.
+With the pinned ONNX research model present (see dermatology_onnx.py), `analyze_image` returns its
+uncalibrated scores for the 7 HAM10000 classes. Without it, a placeholder returns no class and no
+scores, so the API never shows an invented result.
 
 Privacy: uploaded bytes exist only in memory for the duration of one request.
 Nothing here writes them to disk, logs them, or returns EXIF/metadata.
 """
 import io
 from dataclasses import dataclass
+
+import numpy as np
 
 from PIL import Image, UnidentifiedImageError
 
@@ -29,6 +31,14 @@ DISCLAIMER = (
 PLACEHOLDER_MESSAGE = (
     "The image passed validation, but no trained dermatology model is connected yet. "
     "This placeholder returns no class and no scores."
+)
+
+
+MODEL_NAME = "ResNet-18 research model (HAM10000)"
+MODEL_MESSAGE = (
+    "Scores from a research model, not probabilities of disease. The model knows only 7 lesion classes "
+    "and has seen only dermoscopic images. On the ISIC 2018 test set its balanced accuracy was 0.774, "
+    "and more than half of its melanoma predictions were wrong."
 )
 
 
@@ -81,8 +91,19 @@ def validate_image(data: bytes, declared_media_type: str | None = None) -> Image
     return ImageInfo(media_type=media_type, width=width, height=height)
 
 
-def analyze_image(info: ImageInfo) -> dict:
-    """Placeholder inference: describes the validated image and returns no prediction."""
+def analyze_image(info: ImageInfo, scores: np.ndarray | None = None, model_version: str = "") -> dict:
+    """Describe the validated image; with `scores` (softmax over CLASSES) also the model's output."""
+    if scores is not None:
+        return {
+            "image": {"media_type": info.media_type, "width": info.width, "height": info.height},
+            "model": {"name": MODEL_NAME, "version": model_version, "is_placeholder": False},
+            "predicted_class": CLASSES[int(np.argmax(scores))],
+            "class_scores": [{"label": c, "score": round(float(s), 4)} for c, s in zip(CLASSES, scores)],
+            "labels": list(CLASSES),
+            "message": MODEL_MESSAGE,
+            "image_retained": False,
+            "disclaimer": DISCLAIMER,
+        }
     return {
         "image": {"media_type": info.media_type, "width": info.width, "height": info.height},
         "model": {"name": "Placeholder (no trained model)", "version": "placeholder-0", "is_placeholder": True},

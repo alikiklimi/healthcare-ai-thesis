@@ -1,3 +1,5 @@
 -r requirements.txt
 pytest>=8,<10
 httpx>=0.27,<1
+# Builds tiny synthetic ONNX graphs in the dermatology tests (no trained model needed).
+onnx>=1.23,<1.24
