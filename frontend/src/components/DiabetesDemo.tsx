@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/core'
 import { primaryPill } from './buttons'
 import { translateServer } from '../i18n/server'
@@ -22,6 +22,11 @@ export function DiabetesDemo() {
   const [error, setError] = useState('')
   const { t } = useI18n()
   const d = t.diabetesDemo
+  const outputRef = useRef<HTMLHeadingElement>(null)
+  // Keyboard and screen-reader users land on the result instead of the top of the page.
+  useEffect(() => {
+    if (result) outputRef.current?.focus()
+  }, [result])
 
   const errors = Object.fromEntries(FIELDS.map((spec) => [spec.key, validateField(spec, values[spec.key], d)])) as Record<
     Field,
@@ -31,7 +36,7 @@ export function DiabetesDemo() {
 
   async function runPrediction(event: React.FormEvent) {
     event.preventDefault()
-    if (!valid) return
+    if (!valid || loading) return
     setLoading(true)
     setError('')
     setResult(null)
@@ -89,7 +94,9 @@ export function DiabetesDemo() {
 
         <button
           type="submit"
-          disabled={loading || !valid}
+          // While running, the button stays focusable (aria-disabled), so keyboard focus is not lost.
+          disabled={!valid}
+          aria-disabled={loading || undefined}
           className={`mt-6 ${primaryPill}`}
         >
           {loading ? d.running : d.run}
@@ -103,8 +110,10 @@ export function DiabetesDemo() {
       )}
 
       {result && (
-        <div className="mt-6 rounded-[18px] border border-line bg-canvas p-5" aria-live="polite">
-          <h3 className="text-xl font-bold">{d.outputTitle}</h3>
+        <div className="mt-6 rounded-[18px] border border-line bg-canvas p-5">
+          <h3 ref={outputRef} tabIndex={-1} className="text-xl font-bold focus:outline-none">
+            {d.outputTitle}
+          </h3>
 
           <p className="mt-3">
             {d.predictedClass} <strong>{result.predicted_class}</strong>{' '}

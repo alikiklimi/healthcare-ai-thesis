@@ -469,3 +469,42 @@ test.describe('Greek (browser set to Greek)', () => {
     await expect(dermEn.getByRole('alert')).toHaveText('The file could not be read as an image.')
   })
 })
+
+test.describe('WP10 accessibility pass: reflow, text spacing and keyboard focus', () => {
+  // WCAG 1.4.12 text-spacing values (line height 1.5, letter 0.12em, word 0.16em, paragraph 2em).
+  const SPACING = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }'
+
+  for (const lang of ['en', 'el'] as const) {
+    test(`every page reflows at 320 px with user text spacing (${lang})`, async ({ page }) => {
+      await page.addInitScript((l) => localStorage.setItem('lang', l), lang)
+      await page.setViewportSize({ width: 320, height: 800 })
+      for (const path of PAGES) {
+        await openAppAnyLanguage(page, path)
+        await page.addStyleTag({ content: SPACING })
+        // WCAG 1.4.10 / 1.4.12: no horizontal scrolling, nothing pushed off the side.
+        await expect.poll(() => page.evaluate('document.documentElement.scrollWidth'), { message: path }).toBe(320)
+      }
+    })
+  }
+
+  test('dermatology with the keyboard only: focus is never lost and lands on the result', async ({ page }) => {
+    await openApp(page, '/dermatology')
+    const demo = page.getByRole('region', { name: /Dermoscopic image demo/ })
+    const input = demo.getByLabel(/Image \(JPEG or PNG/)
+    await input.focus()
+    await input.setInputFiles({ name: 'synthetic.png', mimeType: 'image/png', buffer: syntheticPng(256, 256) })
+    await page.keyboard.press('Tab')
+    await expect(demo.getByRole('button', { name: 'Check image' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(demo.getByRole('heading', { name: 'Research pipeline output' })).toBeFocused()
+    await expect(demo.getByRole('table', { name: /Model scores/ })).toBeVisible()
+  })
+
+  test('diabetes demo: focus moves from the button to the result', async ({ page }) => {
+    await openApp(page, '/diabetes')
+    const demo = page.getByRole('region', { name: /Diabetes model demo/ })
+    await demo.getByRole('button', { name: 'Run research model' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(demo.getByRole('heading', { level: 3 }).first()).toBeFocused()
+  })
+})

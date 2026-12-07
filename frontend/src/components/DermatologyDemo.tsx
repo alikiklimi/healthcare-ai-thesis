@@ -16,6 +16,7 @@ export function DermatologyDemo() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const previewRef = useRef<string | null>(null)
+  const outputRef = useRef<HTMLHeadingElement>(null)
   const staticDemo = isStaticDemo()
   const { t, fmt } = useI18n()
   const d = t.dermatology
@@ -30,6 +31,10 @@ export function DermatologyDemo() {
   useEffect(() => () => {
     if (previewRef.current) URL.revokeObjectURL(previewRef.current)
   }, [])
+  // Keyboard and screen-reader users land on the result instead of the top of the page.
+  useEffect(() => {
+    if (result) outputRef.current?.focus()
+  }, [result])
 
   // The file picker and the drop zone both come here, so validation and errors are identical.
   function useFile(chosen: File | null) {
@@ -48,7 +53,7 @@ export function DermatologyDemo() {
 
   async function analyze(event: React.FormEvent) {
     event.preventDefault()
-    if (!file) return
+    if (!file || loading) return
     setLoading(true)
     setError('')
     setResult(null)
@@ -105,7 +110,9 @@ export function DermatologyDemo() {
 
         <button
           type="submit"
-          disabled={staticDemo || loading || !file}
+          // While checking, the button stays focusable (aria-disabled), so keyboard focus is not lost.
+          disabled={staticDemo || !file}
+          aria-disabled={loading || undefined}
           className={`mt-6 ${primaryPill}`}
         >
           {loading ? d.checking : d.check}
@@ -119,8 +126,10 @@ export function DermatologyDemo() {
       )}
 
       {result && (
-        <div className="mt-6 rounded-[18px] border border-line bg-canvas p-5" aria-live="polite">
-          <h3 className="text-xl font-bold">{d.outputTitle}</h3>
+        <div className="mt-6 rounded-[18px] border border-line bg-canvas p-5">
+          <h3 ref={outputRef} tabIndex={-1} className="text-xl font-bold focus:outline-none">
+            {d.outputTitle}
+          </h3>
           <p className="mt-3">
             {d.accepted(result.image.media_type, fmt.int(result.image.width), fmt.int(result.image.height))}{' '}
             <strong>{result.image_retained ? d.yes : d.no}</strong>.

@@ -109,4 +109,23 @@ describe('ScoreBar', () => {
     rerender(<ScoreBar score={-0.2} label="x" />)
     expect(fill().style.width).toBe('0%')
   })
+
+})
+
+describe('DiabetesDemo keyboard focus', () => {
+  it('keeps keyboard focus on the button while running, then moves it to the result', async () => {
+    let resolve!: (r: Response) => void
+    const fetchMock = vi.fn(() => new Promise<Response>((r) => { resolve = r }))
+    vi.stubGlobal('fetch', fetchMock)
+    const { container } = render(<DiabetesDemo />)
+    const button = container.querySelector<HTMLButtonElement>('button[type=submit]')!
+    button.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(button).toHaveFocus()
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    await userEvent.keyboard('{Enter}')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    resolve(new Response(JSON.stringify(prediction)))
+    expect(await screen.findByRole('heading', { level: 3 })).toHaveFocus()
+  })
 })

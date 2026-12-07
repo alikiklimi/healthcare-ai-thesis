@@ -7,7 +7,7 @@ const BG: Record<TopicColor, string> = {
   blue: 'bg-topic-blue',
   pink: 'bg-topic-pink',
 }
-const h1 = 'font-display text-4xl font-semibold tracking-tight text-balance focus:outline-none sm:text-5xl'
+const h1 = 'font-display text-4xl font-semibold tracking-tight text-balance hyphens-auto focus:outline-none sm:text-5xl'
 
 /**
  * The page's h1. It receives focus after a page change (tabIndex -1, see App), so screen readers
