@@ -662,6 +662,18 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 
 **Next:** after merge, refit on the clean commit (~1.5 h CPU), then the one-time evaluation and Grad-CAM (PR B with records and the model card).
 
+## 2026-12-07 — WP7 part B: refit, one-time ISIC 2018 evaluation, Grad-CAM, model card
+
+**Branch:** `feat/wp7-results` (from `main` `fbf691b`). Runs on clean `fbf691b` (decision #41).
+
+- **Refit:** `resnet18-foldall-lr0.0003-20261206T193135Z`, all 10,015 development images, 11 epochs, 2026-12-06 19:31 → 20:58 UTC (CPU, ~7–9 min/epoch). A first attempt (2026-12-05 18:38 UTC) stopped at epoch 2 when the Claude session ended; it wrote no record and no weights, and the test set was not touched. The restart ran detached from the session. Weights stay git-ignored; their SHA-256 is in the record. (The record's generic `note` field says "Development-CV evidence only", the text every training run writes; for this refit the evidence status is given by the hold-out record and the model card.)
+- **One-time evaluation:** 2026-12-06 20:59 → 21:00 UTC, `holdout.py` checks passed (settings, clean code, weights hash, label checksum). 1,511 images / 1,222 lesions; `ISIC_0035068` excluded. Balanced accuracy **0.774 [0.735, 0.810]** (development CV 0.766 ± 0.019), macro-F1 0.708 [0.667, 0.742], macro AUROC 0.960 [0.952, 0.967], accuracy 0.758 [0.733, 0.782]. Precision below 0.5 for `mel` (0.447; 118 of its 147 wrong predictions are `nv`) and `akiec` (0.457). Same-source external test set; not a diagnosis.
+- **Grad-CAM:** 21 images (first 3 per class by id), 2026-12-06 after the evaluation; 14 of the 21 predicted correctly. Local only (`runs/gradcam/`, git-ignored, CC BY-NC images); one overlay inspected (map on the lesion). No figure committed; Alice decides.
+- **Model card:** new `derm_ml/model_card.py` writes `results/ham10000/model_card_resnet18.md` from the three records after cross-checking them; low-precision classes and the largest confusions are computed from the confusion matrix, not written by hand. `--check` fails on a stale card.
+- **Tests:** dermatology `pytest -q` 54 passed (11 new; 21 warnings, the same as before, from tiny synthetic classes).
+
+**Next:** WP8 (connect this model to the image page), WP10 re-check, WP11 dermatology re-run.
+
 ## 2026-12-07 — WP8: the real dermatology model in the app (ONNX)
 
 **Branch:** `feat/wp8-real-cnn` (from `main` `fbf691b`). Alice chose ONNX + onnxruntime over PyTorch in the backend.
@@ -669,7 +681,7 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Export:** new `derm_ml/export_onnx.py`. It re-checks the refit (settings, clean code, weights SHA-256), exports one ONNX file (git-ignored), and checks parity on the first 64 development images (never a test image): PyTorch + torchvision evaluation transform vs the backend's own preprocessing + onnxruntime. Result: max |Δp| 1.6e-6, 64/64 same class. Manifest `results/ham10000/onnx_export.json` (export run on clean `cc5cc9c`). No new evaluation.
 - **Backend:** `services/dermatology_onnx.py` (preprocessing identical to training evaluation, SHA-256-pinned loading, softmax). `POST /api/v1/dermatology/analyze` returns the 7 class scores and the highest class when `backend/models/dermatology_resnet18.onnx` (or `ALIK_DERMATOLOGY_MODEL_PATH`) is the pinned file; the placeholder when no file exists; 503 for any other file. Images are still never stored. ~30 ms per image on CPU after loading. Dependency: `onnxruntime` (backend); `onnx` for tests only.
 - **Frontend (EN/EL):** a score table (highest first, plain numbers, no percentages or bars) with the caption "uncalibrated; not probabilities of disease", the class names, the model's test caveat (balanced accuracy 0.774; more than half of melanoma predictions wrong) and "any image gets scores for these 7 classes". Page texts no longer say the model is pending. New Greek terms added to `TRANSLATION_REVIEW.md` as drafts.
-- **Tests:** backend 70 passed (16 new; tiny ONNX graphs built in memory); dermatology 51 passed on this branch (8 new, incl. backend-preprocessing = torchvision on 5 image shapes); frontend unit 121 passed (3 new); e2e 60 passed (1 new: the real backend with a synthetic ONNX model built at start-up, score table, axe scan, Greek). CI e2e job now installs `backend/requirements-dev.txt` (onnx for the synthetic model).
+- **Tests:** backend 70 passed (16 new; tiny ONNX graphs built in memory); dermatology 62 passed after merging main with PR #50 (8 new, incl. backend-preprocessing = torchvision on 5 image shapes); frontend unit 121 passed (3 new); e2e 60 passed (1 new: the real backend with a synthetic ONNX model built at start-up, score table, axe scan, Greek). CI e2e job now installs `backend/requirements-dev.txt` (onnx for the synthetic model).
 - **Manual check:** real model, local backend + dev server: light, dark and 360 px screenshots; table readable, no overflow.
 - **Not changed:** the static site (no backend, no model) keeps the upload checks only; `/api/v1/info` module statuses are still the old snapshot (all modules), left for a separate change.
 

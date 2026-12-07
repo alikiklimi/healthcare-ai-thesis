@@ -20,6 +20,8 @@ Data: HAM10000 for development and the ISIC 2018 Task 3 test set as the one-time
 | `results/ham10000/cv_summary.md`, `cv_notes.md` | 5-fold CV results (development evidence, not a final test) and their limitations and run history |
 | `src/derm_ml/holdout.py` | One-time ISIC 2018 evaluation of the refit ResNet-18 (decision #41): checks the refit and its weights hash before reading any test label, write-once, lesion-bootstrap intervals → `results/ham10000/holdout_isic2018.{json,md}` + per-image scores |
 | `src/derm_ml/gradcam.py` | Grad-CAM (last ResNet block) on the first 3 test images per class, after the hold-out evaluation; images to git-ignored `runs/gradcam/` |
+| `src/derm_ml/model_card.py` | Model card of the final ResNet-18, generated from the hold-out record, the refit record and the CV summary (cross-checked: same run, weights hash, commit) → `results/ham10000/model_card_resnet18.md`; `--check` fails if it is stale |
+| `results/ham10000/holdout_isic2018.{json,md}`, `holdout_isic2018_scores.csv.gz`, `model_card_resnet18.md` | The one-time ISIC 2018 result (balanced accuracy 0.774 [0.735, 0.810], 95% lesion bootstrap), per-image scores keyed by public image id, and the model card |
 | `src/derm_ml/export_onnx.py` | ONNX export of the final model for the backend (WP8): checks the refit, exports to git-ignored `runs/<refit>/model.onnx`, checks parity on 64 development images against the backend's own preprocessing + onnxruntime, writes `results/ham10000/onnx_export.json` (the hash the backend pins) |
 | `results/ham10000/split_seed20261201.{json,md}` | The frozen split: public image ids and fold numbers only |
 | `tests/` | Synthetic-data tests (run in CI) |
@@ -46,6 +48,7 @@ PYTHONPATH=src python -m derm_ml.cv_summary                                     
 PYTHONPATH=src python -m derm_ml.train --model resnet18 --fold all --lr 3e-4 --epochs 11    # final refit (decision #41, ~1.5 h)
 PYTHONPATH=src python -m derm_ml.holdout --refit results/ham10000/runs/<refit>.json          # ISIC 2018, once
 PYTHONPATH=src python -m derm_ml.gradcam --refit results/ham10000/runs/<refit>.json          # after the hold-out
+PYTHONPATH=src python -m derm_ml.model_card                                                # model card from the records (--check: is it current?)
 PYTHONPATH=src python -m derm_ml.export_onnx --refit results/ham10000/runs/<refit>.json      # ONNX for the backend
 ```
 

@@ -1,0 +1,242 @@
+{
+ "task": "ham10000_7class",
+ "test_set": "ISIC 2018 Task 3 test (official ground truth)",
+ "protocol": {
+  "model": "resnet18",
+  "lr": 0.0003,
+  "epochs": 11,
+  "seed": 20261201,
+  "image_size": 224,
+  "pretrained": true
+ },
+ "decision": 41,
+ "selection_metric": "balanced_accuracy",
+ "refit": {
+  "run_id": "resnet18-foldall-lr0.0003-20261206T193135Z",
+  "commit": "fbf691bf13cd9add699a5bc58719519bdd6eb6aa",
+  "weights_sha256": "5cffce0e004fa0704821d9a71a4f43b3c7db666e9d82e6d29e5597ffdc0c35ae",
+  "n_train": 10015
+ },
+ "labels_sha256": "40ec93c1a1264586cd1a3b636b2fbc2c46c7c4c17eb5c05115939c045ffa7896",
+ "n_images": 1511,
+ "n_lesions": 1222,
+ "excluded_images": [
+  "ISIC_0035068"
+ ],
+ "classes": [
+  "akiec",
+  "bcc",
+  "bkl",
+  "df",
+  "mel",
+  "nv",
+  "vasc"
+ ],
+ "metrics": {
+  "balanced_accuracy": {
+   "value": 0.7744619066168568,
+   "lo": 0.7354520200872185,
+   "hi": 0.8103456745414174,
+   "n_valid": 2000
+  },
+  "macro_f1": {
+   "value": 0.707695853943358,
+   "lo": 0.6669491334719998,
+   "hi": 0.7419417764810006,
+   "n_valid": 2000
+  },
+  "macro_auroc_ovr": {
+   "value": 0.9596788979522047,
+   "lo": 0.9515259545831363,
+   "hi": 0.9671081058925787,
+   "n_valid": 2000
+  },
+  "accuracy": {
+   "value": 0.7577763070814031,
+   "lo": 0.7331981283334968,
+   "hi": 0.7816676922668272,
+   "n_valid": 2000
+  },
+  "recall": {
+   "akiec": {
+    "value": 0.8604651162790697,
+    "lo": 0.724978448275862,
+    "hi": 0.9696969696969697,
+    "n_valid": 2000
+   },
+   "bcc": {
+    "value": 0.7741935483870968,
+    "lo": 0.6698220064724919,
+    "hi": 0.8631698564593301,
+    "n_valid": 2000
+   },
+   "bkl": {
+    "value": 0.7419354838709677,
+    "lo": 0.6754302687097491,
+    "hi": 0.8029589934762349,
+    "n_valid": 2000
+   },
+   "df": {
+    "value": 0.7272727272727273,
+    "lo": 0.5945256480970768,
+    "hi": 0.8541666666666666,
+    "n_valid": 2000
+   },
+   "mel": {
+    "value": 0.695906432748538,
+    "lo": 0.6162774984286612,
+    "hi": 0.7766497461928934,
+    "n_valid": 2000
+   },
+   "nv": {
+    "value": 0.76431718061674,
+    "lo": 0.7323147879400401,
+    "hi": 0.7972984196821405,
+    "n_valid": 2000
+   },
+   "vasc": {
+    "value": 0.8571428571428571,
+    "lo": 0.7142857142857143,
+    "hi": 0.9677671370967741,
+    "n_valid": 2000
+   }
+  },
+  "precision": {
+   "akiec": {
+    "value": 0.4567901234567901,
+    "lo": 0.3225669764898852,
+    "hi": 0.5842696629213483,
+    "n_valid": 2000
+   },
+   "bcc": {
+    "value": 0.7128712871287128,
+    "lo": 0.6025537634408602,
+    "hi": 0.8157970356926799,
+    "n_valid": 2000
+   },
+   "bkl": {
+    "value": 0.6414342629482072,
+    "lo": 0.5759973214285714,
+    "hi": 0.7070332930177824,
+    "n_valid": 2000
+   },
+   "df": {
+    "value": 0.6530612244897959,
+    "lo": 0.4871212121212121,
+    "hi": 0.8158492822966503,
+    "n_valid": 2000
+   },
+   "mel": {
+    "value": 0.4473684210526316,
+    "lo": 0.37685825579216886,
+    "hi": 0.5220595617765179,
+    "n_valid": 2000
+   },
+   "nv": {
+    "value": 0.9546079779917469,
+    "lo": 0.9337024077322327,
+    "hi": 0.972027972027972,
+    "n_valid": 2000
+   },
+   "vasc": {
+    "value": 0.8333333333333334,
+    "lo": 0.6799642857142858,
+    "hi": 0.9615384615384616,
+    "n_valid": 2000
+   }
+  },
+  "support": {
+   "akiec": 43,
+   "bcc": 93,
+   "bkl": 217,
+   "df": 44,
+   "mel": 171,
+   "nv": 908,
+   "vasc": 35
+  },
+  "confusion_matrix": [
+   [
+    37,
+    1,
+    0,
+    1,
+    3,
+    1,
+    0
+   ],
+   [
+    9,
+    72,
+    7,
+    2,
+    2,
+    0,
+    1
+   ],
+   [
+    15,
+    7,
+    161,
+    4,
+    24,
+    6,
+    0
+   ],
+   [
+    4,
+    1,
+    4,
+    32,
+    0,
+    2,
+    1
+   ],
+   [
+    5,
+    3,
+    16,
+    3,
+    119,
+    23,
+    2
+   ],
+   [
+    11,
+    15,
+    62,
+    6,
+    118,
+    694,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    1,
+    0,
+    1,
+    30
+   ]
+  ]
+ },
+ "bootstrap": {
+  "n_boot": 2000,
+  "seed": 20261201,
+  "unit": "lesion",
+  "interval": "95% percentile"
+ },
+ "scores_file": "holdout_isic2018_scores.csv.gz",
+ "provenance": {
+  "git": {
+   "commit": "fbf691bf13cd9add699a5bc58719519bdd6eb6aa",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "torch": "2.15.0+cpu",
+  "torchvision": "0.29.2+cpu",
+  "started_utc": "2026-12-06T20:59:04.176381+00:00",
+  "finished_utc": "2026-12-06T21:00:04.140141+00:00"
+ },
+ "note": "Same-source external test set (same clinics plus one external source; lesion ids cannot be linked to the development set), not independent external validation. Evaluated once; nothing was selected or tuned on it. Research prototype; not a diagnosis."
+}
