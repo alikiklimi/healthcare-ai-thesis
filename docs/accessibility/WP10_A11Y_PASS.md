@@ -36,11 +36,15 @@ The phone profiles are emulated in Chromium: they test layout, touch input and t
 
 **Not done by Claude: a real screen reader.** Orca is installed, but running it here would need a nested desktop session with a full browser and simulated keys, which would not be a trustworthy test. The accessibility tree (above) is the automated evidence; a person must still listen once.
 
-## Manual steps left for Alice (about 10 minutes)
+## Real screen-reader run (Alice, 2026-12-07)
 
-Use a real screen reader once, because only a person can judge how it sounds:
+**NVDA on Chrome, Windows**, on the live static site (https://alikiklimi.github.io/healthcare-ai-thesis/, `main` `8efdbcb`, the dermatology model running in the browser), keyboard only. **All tests OK:**
 
-- **Windows NVDA or macOS VoiceOver (or Orca on Linux):** on `/dermatology`, Tab to the upload area, choose an image, Tab to "Check image", press Enter. Expected: it says "Checking…", then reads "Research pipeline output, heading level 3". Then read the table with the table commands (NVDA: Ctrl+Alt+arrows). Each row should say the class name and the score.
-- **A real phone (optional):** one image upload on `/dermatology` in Greek, to check the phone's own file picker. Zoom and the phone layout are already checked (above).
+| Test | What was checked | Result |
+|---|---|---|
+| 1. Start of the page | Skip link first; heading order; module cards read as links with the module name | OK |
+| 2. Dermatology | Upload area reachable and labelled; "Checking…"; focus moves to "Research pipeline output, heading level 3"; score table read with its caption, class name and score per row; disclaimer last; a non-image file gives an error read out without moving focus | OK |
+| 3. Diabetes | Field labels and ranges; an out-of-range value is announced; "Running…", then "Research model output, heading level 3", predicted class and the uncalibrated-score note | OK |
+| 4. Greek | Language switch changes the voice to Greek; test 2 repeated in Greek («Έλεγχος εικόνας», «Έξοδος ερευνητικής ροής», table in Greek) | OK |
 
-Note anything odd in the WORK_LOG or tell Claude; fixes are small.
+Only one screen reader and browser were tested (NVDA + Chrome); VoiceOver, JAWS and Orca were not. A real-phone upload remains optional (the phone layout was checked with emulated devices, above).
