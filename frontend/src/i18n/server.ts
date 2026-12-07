@@ -16,10 +16,10 @@ const s = en.server
 const RULES: Rule[] = [
   ...(
     [
-      'unreachable', 'outOfRange', 'demoModelMissing', 'demoModelMalformed', 'staticImage', 'modelUnavailable',
+      'unreachable', 'outOfRange', 'demoModelMissing', 'demoModelMalformed', 'modelUnavailable',
       'd5Unavailable', 'onlyJpegPng', 'typeMismatch', 'emptyUpload', 'animated', 'tooLargeToProcess', 'unreadable',
       'damaged', 'd5Disclaimer', 'staticDisclaimer', 'exp0Disclaimer', 'dermDisclaimer', 'placeholder',
-      'placeholderModel', 'modelName', 'modelMessage', 'dermModelMismatch',
+      'placeholderModel', 'modelName', 'modelMessage', 'dermModelMismatch', 'dermModelMissing',
     ] as const
   ).map((key) => exact(s[key], (t) => t[key])),
   [/^Request failed with (\d+)$/, (t, m) => t.requestFailed(m[1])],

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { api, ApiError, apiUrl, isStaticDemo } from './api'
 
+const { analyzeInBrowser } = vi.hoisted(() => ({ analyzeInBrowser: vi.fn() }))
+vi.mock('./dermatologyBrowser', () => ({ analyzeInBrowser }))
+
 describe('apiUrl', () => {
   it('joins base and path without double slashes', () => {
     expect(apiUrl('/api/v1/info', 'http://localhost:8000/')).toBe('http://localhost:8000/api/v1/info')
@@ -68,12 +71,21 @@ describe('analyzeSkinImage', () => {
     await expect(api.analyzeSkinImage(image)).rejects.toMatchObject({ status: 422, message: 'The file could not be read as an image.' })
   })
 
-  it('never uploads in the static demo', async () => {
+  it('scores the image in the browser in the static demo and never uploads it', async () => {
     vi.stubEnv('VITE_DEMO_MODE', 'static')
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    await expect(api.analyzeSkinImage(image)).rejects.toThrow(/not available in this static demo/)
+    const result = { predicted_class: 'nv' }
+    analyzeInBrowser.mockResolvedValue(result)
+    await expect(api.analyzeSkinImage(image)).resolves.toBe(result)
+    expect(analyzeInBrowser).toHaveBeenCalledWith(image)
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('reports an in-browser failure as an ApiError with its message', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'static')
+    analyzeInBrowser.mockRejectedValue(new Error('Only JPEG and PNG images are accepted.'))
+    await expect(api.analyzeSkinImage(image)).rejects.toMatchObject({ name: 'ApiError', message: 'Only JPEG and PNG images are accepted.' })
   })
 })
 

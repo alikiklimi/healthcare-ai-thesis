@@ -15,6 +15,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     server: {
       port: 5173,
+      // Tests compare pinned values with the backend and the ML records; the dev server keeps the default.
+      ...(mode === 'test' ? { fs: { allow: ['..'] } } : {}),
       proxy: {
         // Anchored: a bare '/health' prefix would also capture '/healthcare-ai-thesis/' (the Pages base).
         '^/api(/|$)': { target: apiProxyTarget, changeOrigin: true },

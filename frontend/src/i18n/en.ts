@@ -108,7 +108,7 @@ export const en = {
     docTitle: (page: string) => `${page} · Αλικάντζαρος`,
     cards: {
       diabetes: 'Final-test results of seven models on three public diabetes datasets, with explanations, and a demo of the D5 Pima model.',
-      dermatology: 'A ResNet-18 research model scores a dermoscopic image across 7 lesion classes, on the research backend. Not a diagnosis.',
+      dermatology: 'A ResNet-18 research model scores a dermoscopic image across 7 lesion classes. Not a diagnosis.',
       analytics: 'Aggregate charts only: WHO weekly COVID-19 cases with simple forecasts, and outcome shares by age and BMI band.',
     },
     diabetesLead:
@@ -140,6 +140,8 @@ export const en = {
     statusInProgress: 'In progress',
     statusAvailable: 'Available',
     statusDeferred: 'Deferred',
+    onPage: (page: string) => `${page} page`,
+    inDetails: (label: string) => `, under “${label}”`,
     // Titles/descriptions by module id; unknown ids fall back to the server's English text.
     catalogue: {
       diabetes: ['Diabetes classification', 'Seven models, from a baseline to an MLP, on three public datasets.'],
@@ -309,7 +311,9 @@ export const en = {
     privacyBefore: 'The image is sent to the research backend for this one request and is',
     privacyStrong: 'not stored',
     privacyAfter: '. Please do not upload photos that show a face or anything else that could identify a person.',
-    staticNote: 'Image analysis needs the research backend and is not available in this static demo.',
+    privacyStaticBefore: 'The image is checked and scored in your browser and is',
+    privacyStaticStrong: 'never uploaded',
+    privacyStaticAfter: '. The model (about 45 MB) is downloaded once, the first time you check an image. Please do not use photos that show a face or anything else that could identify a person.',
     dropTitle: 'Drop an image here, or choose a file',
     fileLabel: 'Image (JPEG or PNG, up to 5 MB)',
     wrongType: 'Choose a JPEG or PNG image.',
@@ -348,7 +352,6 @@ export const en = {
     requestFailed: (status: string) => `Request failed with ${status}`,
     demoModelMissing: 'The demo model is not available on this site.',
     demoModelMalformed: 'Demo model file is malformed',
-    staticImage: 'Image analysis needs the research backend and is not available in this static demo.',
     modelUnavailable: 'The diabetes research model is not available on this server.',
     d5Unavailable: 'The D5 diabetes research model is not available on this server.',
     imageTooLarge: (mb: string) => `The image must be at most ${mb} MB.`,
@@ -374,6 +377,7 @@ export const en = {
     modelMessage:
       'Scores from a research model, not probabilities of disease. The model knows only 7 lesion classes and has seen only dermoscopic images. On the ISIC 2018 test set its balanced accuracy was 0.774, and more than half of its melanoma predictions were wrong.',
     dermModelMismatch: 'The installed dermatology model file does not match the pinned research model.',
+    dermModelMissing: 'The dermatology model is not available on this site.',
   },
 }
 

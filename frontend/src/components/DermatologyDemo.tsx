@@ -74,20 +74,22 @@ export function DermatologyDemo() {
 
       <p className="mb-2 text-sm">{d.intro}</p>
       <p className="mb-6 text-sm">
-        {d.privacyBefore} <strong>{d.privacyStrong}</strong>
-        {d.privacyAfter}
+        {staticDemo ? (
+          <>
+            {d.privacyStaticBefore} <strong>{d.privacyStaticStrong}</strong>
+            {d.privacyStaticAfter}
+          </>
+        ) : (
+          <>
+            {d.privacyBefore} <strong>{d.privacyStrong}</strong>
+            {d.privacyAfter}
+          </>
+        )}
       </p>
-
-      {staticDemo && (
-        <p className="mb-4 rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-          {d.staticNote}
-        </p>
-      )}
 
       <form onSubmit={analyze} noValidate>
         <DropZone
           onFile={useFile}
-          disabled={staticDemo}
           invalid={fileError !== ''}
           describedBy={fileError ? 'dermatology-file-error' : undefined}
           accept={ACCEPTED_IMAGE_TYPES.join(',')}
@@ -111,7 +113,7 @@ export function DermatologyDemo() {
         <button
           type="submit"
           // While checking, the button stays focusable (aria-disabled), so keyboard focus is not lost.
-          disabled={staticDemo || !file}
+          disabled={!file}
           aria-disabled={loading || undefined}
           className={`mt-6 ${primaryPill}`}
         >

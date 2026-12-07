@@ -13,6 +13,8 @@ const info: ApiInfo = {
   disclaimer: 'Research prototype for a BSc dissertation. Not a medical device. Not for diagnosis.',
   modules: [
     { id: 'diabetes', title: 'Diabetes classification', description: 'Tabular.', status: 'planned', core: true },
+    { id: 'explainability', title: 'Explainability', description: 'SHAP.', status: 'available', core: true },
+    { id: 'forecasting', title: 'Time-series forecasting', description: 'WHO.', status: 'available', core: false },
     { id: 'covid', title: 'COVID-19 classification', description: 'Exploratory.', status: 'deferred', core: false },
   ],
 }
@@ -71,6 +73,16 @@ describe('App homepage', () => {
     expect(screen.getByText('COVID-19 classification').closest('li')).toHaveTextContent('Deferred')
     expect(screen.getByRole('status')).toHaveTextContent('API online · v0.1.0')
     expect(fetch).toHaveBeenCalledWith('/api/v1/info', expect.anything())
+  })
+
+  it('links each module to the page where it can be seen; a deferred one has no link', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(info))))
+    render(<App />)
+    expect(await screen.findByRole('link', { name: 'Diabetes classification' })).toHaveAttribute('href', '#/diabetes')
+    expect(screen.getByRole('link', { name: 'Explainability' })).toHaveAttribute('href', '#/diabetes')
+    expect(screen.getByText('Explainability').closest('li')).toHaveTextContent('“Show details”')
+    expect(screen.getByRole('link', { name: 'Time-series forecasting' })).toHaveAttribute('href', '#/analytics')
+    expect(screen.queryByRole('link', { name: 'COVID-19 classification' })).not.toBeInTheDocument()
   })
 
   it('explains how to start the backend when offline', async () => {

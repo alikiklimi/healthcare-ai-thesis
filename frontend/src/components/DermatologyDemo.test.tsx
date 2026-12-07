@@ -7,6 +7,9 @@ import { MAX_IMAGE_BYTES, validateImageFile } from '../lib/imageUpload'
 import type { DermatologyAnalysis } from '../lib/types'
 import { DermatologyDemo } from './DermatologyDemo'
 
+const { analyzeInBrowser } = vi.hoisted(() => ({ analyzeInBrowser: vi.fn() }))
+vi.mock('../lib/dermatologyBrowser', () => ({ analyzeInBrowser }))
+
 const placeholder: DermatologyAnalysis = {
   image: { media_type: 'image/png', width: 64, height: 48 },
   model: { name: 'Placeholder (no trained model)', version: 'placeholder-0', is_placeholder: true },
@@ -107,12 +110,20 @@ describe('DermatologyDemo', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('The image is damaged or incomplete.')
   })
 
-  it('is disabled with an explanation in the static demo', () => {
+  it('checks the image in the browser in the static demo, without uploading it', async () => {
     vi.stubEnv('VITE_DEMO_MODE', 'static')
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    analyzeInBrowser.mockResolvedValue(modelResult)
     render(<DermatologyDemo />)
-    expect(screen.getByText(/not available in this static demo/i)).toBeInTheDocument()
-    expect(fileInput()).toBeDisabled()
-    expect(submit()).toBeDisabled()
+    expect(screen.getByText('never uploaded')).toBeInTheDocument()
+    expect(screen.getByText(/about 45 MB/)).toBeInTheDocument()
+    expect(fileInput()).toBeEnabled()
+    await userEvent.upload(fileInput(), png())
+    await userEvent.click(submit())
+    expect(await screen.findByRole('table', { name: /model scores/i })).toBeInTheDocument()
+    expect(analyzeInBrowser).toHaveBeenCalledTimes(1)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   describe('drag and drop', () => {
@@ -162,13 +173,13 @@ describe('DermatologyDemo', () => {
       expect(submit().className).not.toContain('disabled:opacity-50')
     })
 
-    it('ignores drops in the static demo', () => {
+    it('accepts drops in the static demo without uploading', () => {
       vi.stubEnv('VITE_DEMO_MODE', 'static')
       const fetchMock = vi.fn()
       vi.stubGlobal('fetch', fetchMock)
       render(<DermatologyDemo />)
       fireEvent.drop(zone(), { dataTransfer: { files: [png()] } })
-      expect(screen.queryByRole('img', { name: /preview/i })).not.toBeInTheDocument()
+      expect(screen.getByRole('img', { name: /preview/i })).toBeInTheDocument()
       expect(fetchMock).not.toHaveBeenCalled()
     })
   })
