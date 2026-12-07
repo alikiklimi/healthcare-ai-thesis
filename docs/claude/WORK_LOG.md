@@ -738,3 +738,8 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 
 **Manual step:** create the release `dermatology-model-v1` with the ONNX file before (or right after) merging; until then the live site says the model is not available.
 
+## 2026-12-07 — WP10: real screen-reader run (Alice)
+
+- **NVDA on Chrome, Windows**, live static site (`main` `8efdbcb`), keyboard only: start of page, dermatology upload and score table, diabetes form and result, and Greek. **All tests OK.** Recorded in `docs/accessibility/WP10_A11Y_PASS.md`. Only NVDA + Chrome were tested.
+- With this, the engineering work packages are complete; what remains is writing, plus the AI-use disclosure (written together with Claude) and the supervisor check.
+
