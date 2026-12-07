@@ -17,7 +17,7 @@ function pyFiles(dir: string): string[] {
 /** Every user-facing message the backend can send: error details, disclaimers, placeholder text. */
 function backendMessages(): string[] {
   const pattern =
-    /(?:ImageRejected\(\s*\d+,|detail=|DISCLAIMER\s*=\s*\(?|PLACEHOLDER_MESSAGE\s*=\s*\(?|"disclaimer":\s*\(|"name":\s*)((?:\s*f?"[^"\n]*")+)/g
+    /(?:ImageRejected\(\s*\d+,|detail=|DISCLAIMER\s*=\s*\(?|PLACEHOLDER_MESSAGE\s*=\s*\(?|MODEL_MESSAGE\s*=\s*\(?|MODEL_NAME\s*=\s*|"disclaimer":\s*\(|"name":\s*)((?:\s*f?"[^"\n]*")+)/g
   const out: string[] = []
   for (const file of pyFiles(BACKEND)) {
     for (const m of readFileSync(file, 'utf8').matchAll(pattern)) {

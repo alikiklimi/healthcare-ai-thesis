@@ -10,6 +10,7 @@ from fastapi.concurrency import run_in_threadpool
 from app.core.config import Settings, settings_from_request
 from app.schemas.dermatology import DermatologyAnalysis
 from app.services.dermatology_model import ALLOWED_MEDIA_TYPES, ImageRejected, analyze_image, validate_image
+from app.services.dermatology_onnx import MODEL_VERSION, ModelMismatch, load_classifier, preprocess
 
 router = APIRouter(prefix="/dermatology", tags=["dermatology"])
 
@@ -32,8 +33,9 @@ async def _read_limited_body(request: Request, limit: int) -> bytes:
 @router.post(
     "/analyze",
     response_model=DermatologyAnalysis,
-    summary="Validate an uploaded image and run the (placeholder) research model",
+    summary="Validate an uploaded image and run the research model (or the placeholder if none is installed)",
     responses={
+        503: {"description": "A model file is installed but is not the pinned research model."},
         413: {"description": "The image exceeds the upload size limit."},
         415: {"description": "Not a JPEG/PNG, or the content does not match the declared type."},
         422: {"description": "Empty, damaged, animated, or out-of-range image dimensions."},
@@ -46,11 +48,20 @@ async def analyze(request: Request, settings: Settings = Depends(settings_from_r
     media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if media_type not in ALLOWED_MEDIA_TYPES:
         raise HTTPException(status_code=415, detail="Only JPEG and PNG images are accepted.")
+    try:
+        classifier = load_classifier(settings.dermatology_model_path, settings.dermatology_model_sha256)
+    except ModelMismatch:
+        raise HTTPException(
+            status_code=503, detail="The installed dermatology model file does not match the pinned research model."
+        ) from None
     data = await _read_limited_body(request, settings.dermatology_max_upload_bytes)
     try:
         info = await run_in_threadpool(validate_image, data, media_type)
+        scores = None
+        if classifier is not None:  # inference only on an image that passed validation
+            scores = await run_in_threadpool(lambda: classifier.predict(preprocess(data)))
     except ImageRejected as rejected:
         raise HTTPException(status_code=rejected.status_code, detail=rejected.detail) from None
     finally:
         del data  # the upload is not kept beyond this request
-    return DermatologyAnalysis(**analyze_image(info))
+    return DermatologyAnalysis(**analyze_image(info, scores, MODEL_VERSION))

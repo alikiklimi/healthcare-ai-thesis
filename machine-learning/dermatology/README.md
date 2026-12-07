@@ -22,6 +22,7 @@ Data: HAM10000 for development and the ISIC 2018 Task 3 test set as the one-time
 | `src/derm_ml/gradcam.py` | Grad-CAM (last ResNet block) on the first 3 test images per class, after the hold-out evaluation; images to git-ignored `runs/gradcam/` |
 | `src/derm_ml/model_card.py` | Model card of the final ResNet-18, generated from the hold-out record, the refit record and the CV summary (cross-checked: same run, weights hash, commit) → `results/ham10000/model_card_resnet18.md`; `--check` fails if it is stale |
 | `results/ham10000/holdout_isic2018.{json,md}`, `holdout_isic2018_scores.csv.gz`, `model_card_resnet18.md` | The one-time ISIC 2018 result (balanced accuracy 0.774 [0.735, 0.810], 95% lesion bootstrap), per-image scores keyed by public image id, and the model card |
+| `src/derm_ml/export_onnx.py` | ONNX export of the final model for the backend (WP8): checks the refit, exports to git-ignored `runs/<refit>/model.onnx`, checks parity on 64 development images against the backend's own preprocessing + onnxruntime, writes `results/ham10000/onnx_export.json` (the hash the backend pins) |
 | `results/ham10000/split_seed20261201.{json,md}` | The frozen split: public image ids and fold numbers only |
 | `tests/` | Synthetic-data tests (run in CI) |
 
@@ -48,6 +49,7 @@ PYTHONPATH=src python -m derm_ml.train --model resnet18 --fold all --lr 3e-4 --e
 PYTHONPATH=src python -m derm_ml.holdout --refit results/ham10000/runs/<refit>.json          # ISIC 2018, once
 PYTHONPATH=src python -m derm_ml.gradcam --refit results/ham10000/runs/<refit>.json          # after the hold-out
 PYTHONPATH=src python -m derm_ml.model_card                                                # model card from the records (--check: is it current?)
+PYTHONPATH=src python -m derm_ml.export_onnx --refit results/ham10000/runs/<refit>.json      # ONNX for the backend
 ```
 
 Run records hold validation predictions keyed by public image id, plus provenance (commit, a dirty flag that also catches untracked package code, versions, metadata checksum, split fingerprint) and the SHA-256 of the saved weights (from decision #41 on). Fold scores are slightly optimistic because the validation fold also picks the best epoch. The final model is refit on all development images with a fixed epoch count, and the hold-out is scored once.

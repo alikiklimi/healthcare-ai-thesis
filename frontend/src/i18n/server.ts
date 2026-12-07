@@ -19,7 +19,7 @@ const RULES: Rule[] = [
       'unreachable', 'outOfRange', 'demoModelMissing', 'demoModelMalformed', 'staticImage', 'modelUnavailable',
       'd5Unavailable', 'onlyJpegPng', 'typeMismatch', 'emptyUpload', 'animated', 'tooLargeToProcess', 'unreadable',
       'damaged', 'd5Disclaimer', 'staticDisclaimer', 'exp0Disclaimer', 'dermDisclaimer', 'placeholder',
-      'placeholderModel',
+      'placeholderModel', 'modelName', 'modelMessage', 'dermModelMismatch',
     ] as const
   ).map((key) => exact(s[key], (t) => t[key])),
   [/^Request failed with (\d+)$/, (t, m) => t.requestFailed(m[1])],
