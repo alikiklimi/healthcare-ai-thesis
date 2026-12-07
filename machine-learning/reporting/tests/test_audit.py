@@ -91,3 +91,41 @@ def test_render_shows_the_magnitude_but_keeps_the_exact_verdict():
     assert "| structural | `b.json` (`c`) | **differs** (1 fields) |" in md
     assert "| older record | `c.json` (`c`) | **differs** (2 fields) |" in md
     assert "| same | `d.json` (`c`) | identical |" in md
+
+
+def test_dermatology_run_identifiers_are_ignored_but_the_weights_hash_is_compared():
+    a = {"refit": {"run_id": "r1", "commit": "aaa", "weights_sha256": "x"}, "weights_file": "runs/r1/model.pt"}
+    b = {"refit": {"run_id": "r2", "commit": "bbb", "weights_sha256": "y"}, "weights_file": "runs/r2/model.pt"}
+    assert rerun.compare(rerun.strip(a), rerun.strip(b)) == [(".refit.weights_sha256", "x", "y")]
+
+
+def test_check_reads_the_committed_code_from_provenance(tmp_path, monkeypatch):
+    monkeypatch.setattr(rerun, "REPO_ROOT", tmp_path)
+    a = tmp_path / "a.json"
+    a.write_text(json.dumps({"provenance": {"git": {"commit": "fbf691bf13cd", "dirty": False}}, "x": 1}))
+    assert rerun.check("derm", a, a)["committed_code"] == "fbf691bf13"
+
+
+def test_render_says_whether_dermatology_was_rerun():
+    record = {"created_utc": "2026-12-07T12:00:00+00:00", "code": "abc", "python": "3.14.10", "datasets": [],
+              "covid": False, "dermatology": True, "checks": []}
+    assert "Dermatology: yes" in rerun.render(record)
+
+
+def test_dermatology_flag_runs_only_the_dermatology_rerun(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(rerun, "current_git_state", lambda dermatology_only: {"commit": "abc", "dirty": False})
+    monkeypatch.setattr(rerun, "rerun_dermatology", lambda data_root, work, log, clean=True: calls.append(clean) or [])
+    monkeypatch.setattr(rerun, "rerun_diabetes", lambda *a, **k: pytest.fail("diabetes must not run"))
+    monkeypatch.setattr(rerun, "rerun_covid", lambda *a, **k: pytest.fail("covid must not run"))
+    assert rerun.main(["--data-root", str(tmp_path), "--work", str(tmp_path / "w"), "--datasets", "--no-covid",
+                       "--dermatology", "--dry-run"]) == 0
+    assert calls == [False]
+
+
+def test_check_accepts_a_record_that_is_a_list(tmp_path, monkeypatch):
+    monkeypatch.setattr(rerun, "REPO_ROOT", tmp_path)
+    a = tmp_path / "cv_summary.json"
+    a.write_text(json.dumps([{"setting": {"model": "resnet18"}, "mean": 0.766}]))
+    entry = rerun.check("derm cv summary", a, a)
+    assert entry["identical"] is True and entry["committed_code"] == ""
