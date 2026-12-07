@@ -19,7 +19,7 @@ from matplotlib.ticker import FuncFormatter, ScalarFormatter  # noqa: E402
 
 from thesis_report.i18n import decimal_text, number, t as text  # noqa: E402
 from thesis_report.tables import (  # noqa: E402
-    COVID_REPORT, DATASETS, DERM_CLASSES, DERM_SUMMARY,
+    COVID_REPORT, DATASETS, DERM_CLASSES, DERM_HOLDOUT, DERM_SUMMARY,
     d5_path, descriptive_path, load, result_for, selected_model, shap_path,
 )
 
@@ -265,6 +265,34 @@ def f6_derm_classes(lang: str) -> plt.Figure:
     return fig
 
 
+def confusion_shares(held: dict) -> list[list[float]]:
+    """Confusion matrix rows (true class) as shares of that class's test images; the diagonal is recall."""
+    assert tuple(held["classes"]) == DERM_CLASSES
+    return [[n / sum(row) for n in row] for row in held["metrics"]["confusion_matrix"]]
+
+
+def f9_derm_confusion(lang: str) -> plt.Figure:
+    tx = text(lang)
+    held = load(DERM_HOLDOUT)
+    shares, counts = confusion_shares(held), held["metrics"]["confusion_matrix"]
+    fig, ax = plt.subplots(figsize=(5.4, 4.4))
+    im = ax.imshow(shares, cmap="Blues", vmin=0, vmax=1)  # one hue, light (0) to dark (1)
+    for i, row in enumerate(shares):
+        for j, v in enumerate(row):
+            if counts[i][j]:
+                ax.text(j, i, f"{number(v, 2, lang)}\n({counts[i][j]})", ha="center", va="center", fontsize=6.5,
+                        color="white" if v > 0.5 else "#1a1a1a")
+    ax.set_xticks(range(len(DERM_CLASSES)), DERM_CLASSES)
+    ax.set_yticks(range(len(DERM_CLASSES)), DERM_CLASSES)
+    ax.grid(False)
+    ax.set_xlabel(tx["axis"]["f9_x"])
+    ax.set_ylabel(tx["axis"]["f9_y"])
+    bar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    bar.set_label(tx["axis"]["f9_bar"])
+    fig.tight_layout()
+    return fig
+
+
 # ── COVID-19 ─────────────────────────────────────────────────────────────────
 
 def f8_covid(lang: str) -> plt.Figure:
@@ -315,6 +343,7 @@ def all_figures(lang: str = "en") -> list[Figure]:
         ("F6", "derm_class_recall", f6_derm_classes, [DERM_SUMMARY]),
         ("F7", "bmi_bands", f7_bmi_bands, [descriptive_path(ds) for ds in _with_bmi()]),
         ("F8", "covid_mase", f8_covid, [COVID_REPORT]),
+        ("F9", "derm_test_confusion", f9_derm_confusion, [DERM_HOLDOUT]),
     ]
     return [Figure(fid, slug, tx[fid][0], tx[fid][1].format(citation=citation), partial(draw, lang), sources, lang)
             for fid, slug, draw, sources in spec]

@@ -35,6 +35,10 @@
         {
           "path": "machine-learning/dermatology/results/ham10000/split_seed20261201.json",
           "sha256": "d763ef786411e2922f3b8c60f1e5e266ad64a314eddf471bd0d1006c017e9491"
+        },
+        {
+          "path": "machine-learning/dermatology/results/ham10000/holdout_isic2018.json",
+          "sha256": "ce30233dd9285ec9df6ec6eaa697c51df3f49c9b8990d8480da5e54fd966e7a4"
         }
       ]
     },
@@ -227,6 +231,40 @@
       ]
     },
     {
+      "id": "T10",
+      "lang": "en",
+      "title": "Dermatology: one-time ISIC 2018 test result of the final model",
+      "files": [
+        "tables/T10_derm_test.md",
+        "tables/T10_derm_test.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/dermatology/results/ham10000/holdout_isic2018.json",
+          "sha256": "ce30233dd9285ec9df6ec6eaa697c51df3f49c9b8990d8480da5e54fd966e7a4"
+        },
+        {
+          "path": "machine-learning/dermatology/results/ham10000/cv_summary.json",
+          "sha256": "45477fc53dac63d44b4020fea845efc4f2a3cb887a330beeb85ef32a7e71f5f2"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "lang": "en",
+      "title": "Dermatology: per-class results on the ISIC 2018 test set",
+      "files": [
+        "tables/T11_derm_test_classes.md",
+        "tables/T11_derm_test_classes.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/dermatology/results/ham10000/holdout_isic2018.json",
+          "sha256": "ce30233dd9285ec9df6ec6eaa697c51df3f49c9b8990d8480da5e54fd966e7a4"
+        }
+      ]
+    },
+    {
       "id": "T1",
       "lang": "el",
       "title": "Σύνολα δεδομένων και παγωμένοι διαχωρισμοί",
@@ -256,6 +294,10 @@
         {
           "path": "machine-learning/dermatology/results/ham10000/split_seed20261201.json",
           "sha256": "d763ef786411e2922f3b8c60f1e5e266ad64a314eddf471bd0d1006c017e9491"
+        },
+        {
+          "path": "machine-learning/dermatology/results/ham10000/holdout_isic2018.json",
+          "sha256": "ce30233dd9285ec9df6ec6eaa697c51df3f49c9b8990d8480da5e54fd966e7a4"
         }
       ]
     },
@@ -446,6 +488,40 @@
           "commit": "ea34c84"
         }
       ]
+    },
+    {
+      "id": "T10",
+      "lang": "el",
+      "title": "Δερματολογία: εφάπαξ αποτέλεσμα του τελικού μοντέλου στο σύνολο ελέγχου ISIC 2018",
+      "files": [
+        "el/tables/T10_derm_test.md",
+        "el/tables/T10_derm_test.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/dermatology/results/ham10000/holdout_isic2018.json",
+          "sha256": "ce30233dd9285ec9df6ec6eaa697c51df3f49c9b8990d8480da5e54fd966e7a4"
+        },
+        {
+          "path": "machine-learning/dermatology/results/ham10000/cv_summary.json",
+          "sha256": "45477fc53dac63d44b4020fea845efc4f2a3cb887a330beeb85ef32a7e71f5f2"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "lang": "el",
+      "title": "Δερματολογία: αποτελέσματα ανά κλάση στο σύνολο ελέγχου ISIC 2018",
+      "files": [
+        "el/tables/T11_derm_test_classes.md",
+        "el/tables/T11_derm_test_classes.csv"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/dermatology/results/ham10000/holdout_isic2018.json",
+          "sha256": "ce30233dd9285ec9df6ec6eaa697c51df3f49c9b8990d8480da5e54fd966e7a4"
+        }
+      ]
     }
   ],
   "figures": [
@@ -633,6 +709,21 @@
       ]
     },
     {
+      "id": "F9",
+      "lang": "en",
+      "title": "Dermatology: confusion matrix on the ISIC 2018 test set (final model)",
+      "files": [
+        "figures/F9_derm_test_confusion.png",
+        "figures/F9_derm_test_confusion.svg"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/dermatology/results/ham10000/holdout_isic2018.json",
+          "sha256": "ce30233dd9285ec9df6ec6eaa697c51df3f49c9b8990d8480da5e54fd966e7a4"
+        }
+      ]
+    },
+    {
       "id": "F1",
       "lang": "el",
       "title": "Διαβήτης: PR-AUC ελέγχου ανά μοντέλο (D5)",
@@ -812,6 +903,21 @@
           "path": "machine-learning/covid/results/who_weekly/who_weekly_report.json",
           "sha256": "ae18ea13a82496c0c060d028fa3e4f5ec35cfd19dccfe2dcb1f2966d830e286d",
           "commit": "ea34c84"
+        }
+      ]
+    },
+    {
+      "id": "F9",
+      "lang": "el",
+      "title": "Δερματολογία: πίνακας σύγχυσης στο σύνολο ελέγχου ISIC 2018 (τελικό μοντέλο)",
+      "files": [
+        "el/figures/F9_derm_test_confusion.png",
+        "el/figures/F9_derm_test_confusion.svg"
+      ],
+      "sources": [
+        {
+          "path": "machine-learning/dermatology/results/ham10000/holdout_isic2018.json",
+          "sha256": "ce30233dd9285ec9df6ec6eaa697c51df3f49c9b8990d8480da5e54fd966e7a4"
         }
       ]
     }

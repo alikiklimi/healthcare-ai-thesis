@@ -73,7 +73,8 @@ TEXT: dict[str, dict] = {
             "yes": "yes", "no": "no", "all": "all", "All": "All", "Age": "Age", "BMI": "BMI",
             "suppressed": "suppressed (n < 10)",
             "binary_task": "binary diabetes label", "derm_task": "7 dermoscopic classes",
-            "derm_role": "development CV (ISIC 2018 hold-out not used yet)",
+            "derm_role": "development CV; final model tested once on ISIC 2018 (T10)",
+            "derm_test": "{n} images (ISIC 2018)",
             "images": "{n} images",
             "grouped_dup": "yes (duplicate groups kept together)",
             "grouped_lesion": "yes (by lesion; {groups} lesions, {folds} folds)",
@@ -92,6 +93,7 @@ TEXT: dict[str, dict] = {
             "f6_y": "Recall (mean ± SD over folds)",
             "f7_x": "BMI band (kg/m²)", "f7_y": "Positive label share, % (95% Wilson CI)",
             "f8_x": "Horizon (weeks)", "f8_y": "MASE (log scale)",
+            "f9_x": "Predicted class", "f9_y": "True class", "f9_bar": "Share of the true class's test images",
         },
         "tables": {
             "T1": ("Datasets and frozen splits",
@@ -125,7 +127,8 @@ TEXT: dict[str, dict] = {
                    ["Dataset", "Model", "Rank", "Feature", "Mean |SHAP| [95% CI]", "Mean SHAP", "Rank stability"]),
             "T6": ("Dermatology: HAM10000 5-fold development cross-validation",
                    "Mean ± sample SD over the 5 validation folds of the frozen lesion-grouped split. Development "
-                   "evidence for model choice, not a final test result; the ISIC 2018 hold-out was not used. Means "
+                   "evidence for model choice, not a final test result; these numbers do not use the ISIC 2018 test set "
+                   "(its one-time result for the final model is in T10). Means "
                    "are slightly optimistic: fold 0 also chose the learning rates, and each validation fold chose "
                    "its best epoch. Balanced accuracy was the predeclared selection metric. " + EN_ND,
                    ["Model", "LR", "Max epochs / patience", "Balanced acc.", "Macro-F1", "Macro AUROC (OvR)",
@@ -147,6 +150,21 @@ TEXT: dict[str, dict] = {
                    "naive). Simple exponential smoothing selected α = 1 at every origin and therefore equals naive. "
                    "Forecasts of a reporting series, not of infections. Source: {citation}",
                    ["Country", "h (weeks)", "Model", "Origins", "MAE (log)", "MASE", "ΔMAE vs naive [95% CI]"]),
+            "T10": ("Dermatology: one-time ISIC 2018 test result of the final model",
+                   "The final model (decision #41: ResNet-18 fine-tuned, learning rate 0.0003, 11 epochs) was "
+                   "refit on all {n_train} development images and scored once on the ISIC 2018 Task 3 test "
+                   "images; nothing was selected or tuned on them. {excluded} has a label but no image in the "
+                   "official archive and is excluded. 95% percentile bootstrap intervals ({n_boot} resamples of "
+                   "lesions). CV balanced accuracy (mean ± SD over 5 folds, T6) is the development estimate. "
+                   "Same-source external test set (same clinics plus one external source), not independent "
+                   "external validation. " + EN_ND,
+                   ["Model", "CV balanced acc.", "Test balanced acc. [95% CI]", "Macro-F1 [95% CI]",
+                    "Macro AUROC (OvR) [95% CI]", "Accuracy [95% CI]", "Test images / lesions"]),
+            "T11": ("Dermatology: per-class results on the ISIC 2018 test set",
+                   "Recall (sensitivity) and precision (positive predictive value) of the final model per class, "
+                   "with 95% lesion-bootstrap intervals. Precision depends on how common each class is in this "
+                   "test set. Not a diagnostic accuracy claim.",
+                   ["Class", "Test images", "Recall [95% CI]", "Precision [95% CI]"]),
         },
         "figures": {
             "F1": ("Diabetes: test PR-AUC by model (D5)",
@@ -165,7 +183,7 @@ TEXT: dict[str, dict] = {
                    "104 rows, Pima 154) give noisy bins. Scores are model outputs, not clinical risk."),
             "F5": ("Dermatology: validation balanced accuracy per fold (HAM10000)",
                    "Each point is one validation fold of the lesion-grouped 5-fold CV; the bar is the mean. "
-                   "Development evidence only; the ISIC 2018 hold-out was not used."),
+                   "Development evidence only; the ISIC 2018 test result is in T10."),
             "F6": ("Dermatology: per-class recall (5-fold CV)",
                    "Mean recall per diagnostic class with the SD over folds. Not a diagnostic accuracy claim."),
             "F7": ("Diabetes label share by BMI band (development rows)",
@@ -178,6 +196,10 @@ TEXT: dict[str, dict] = {
                    "smoothing selected α = 1 (the top of its grid) at every origin, so it forecasts the last "
                    "observed value, which is the naive forecast; its line therefore lies on the naive line. Forecasts of a reporting series, not of infections. "
                    "Source: {citation}"),
+            "F9": ("Dermatology: confusion matrix on the ISIC 2018 test set (final model)",
+                   "Rows: true class; columns: predicted class. Each cell shows the share of the true class's "
+                   "test images (and the count); the diagonal is recall (T11). Evaluated once; same-source "
+                   "external test set. Not a diagnostic accuracy claim."),
         },
         "readme": {
             "title": "Dissertation tables and figures (WP11 part B)",
@@ -187,8 +209,8 @@ TEXT: dict[str, dict] = {
                 "the command.\n`MANIFEST.json` links every output to its source records (path, SHA-256, run id, "
                 "commit).\n\nResearch prototype. Scores are model outputs, not clinical risk; nothing here is a "
                 "diagnosis.\nDatasets are separate tasks: never compare their numbers with each other.\n"
-                "Dermatology numbers are development cross-validation only; the ISIC 2018 hold-out has not been "
-                "used."),
+                "Dermatology: T6–T7 and F5–F6 are development cross-validation; T10–T11 and F9 are the one-time "
+                "ISIC 2018 test of the final model (decision #41)."),
             "other": "Ελληνική έκδοση: [el/README.md](el/README.md)",
             "tables": "Tables", "figures": "Figures", "sources": "Sources",
         },
@@ -229,7 +251,8 @@ TEXT: dict[str, dict] = {
             "yes": "ναι", "no": "όχι", "all": "όλα", "All": "Όλα", "Age": "Ηλικία", "BMI": "ΔΜΣ",
             "suppressed": "αποκρύπτεται (n < 10)",
             "binary_task": "δυαδική ετικέτα διαβήτη", "derm_task": "7 δερματοσκοπικές κλάσεις",
-            "derm_role": "διασταυρούμενη επικύρωση ανάπτυξης (το ISIC 2018 δεν έχει χρησιμοποιηθεί ακόμη)",
+            "derm_role": "διασταυρούμενη επικύρωση ανάπτυξης· το τελικό μοντέλο ελέγχθηκε μία φορά στο ISIC 2018 (T10)",
+            "derm_test": "{n} εικόνες (ISIC 2018)",
             "images": "{n} εικόνες",
             "grouped_dup": "ναι (οι ομάδες διπλότυπων μένουν μαζί)",
             "grouped_lesion": "ναι (ανά βλάβη· {groups} βλάβες, {folds} folds)",
@@ -248,6 +271,8 @@ TEXT: dict[str, dict] = {
             "f6_y": "Ευαισθησία (μέσος ± ΤΑ στα folds)",
             "f7_x": "Ομάδα ΔΜΣ (kg/m²)", "f7_y": "Ποσοστό με θετική ετικέτα, %\n(ΔΕ Wilson 95%)",
             "f8_x": "Ορίζοντας (εβδομάδες)", "f8_y": "MASE (λογαριθμική κλίμακα)",
+            "f9_x": "Προβλεπόμενη κλάση", "f9_y": "Πραγματική κλάση",
+            "f9_bar": "Μερίδιο των εικόνων ελέγχου της πραγματικής κλάσης",
         },
         "tables": {
             "T1": ("Σύνολα δεδομένων και παγωμένοι διαχωρισμοί",
@@ -287,8 +312,9 @@ TEXT: dict[str, dict] = {
                     "Σταθερότητα κατάταξης"]),
             "T6": ("Δερματολογία: διασταυρούμενη επικύρωση 5 folds στο HAM10000 (ανάπτυξη)",
                    "Μέσος όρος ± δειγματική τυπική απόκλιση στα 5 folds επικύρωσης του παγωμένου διαχωρισμού ανά "
-                   "βλάβη. Τεκμηρίωση ανάπτυξης για την επιλογή μοντέλου, όχι τελικό αποτέλεσμα ελέγχου· το σύνολο "
-                   "ελέγχου ISIC 2018 δεν χρησιμοποιήθηκε. Οι μέσοι όροι είναι ελαφρώς αισιόδοξοι: το fold 0 "
+                   "βλάβη. Τεκμηρίωση ανάπτυξης για την επιλογή μοντέλου, όχι τελικό αποτέλεσμα ελέγχου· τα νούμερα "
+                   "αυτά δεν χρησιμοποιούν το σύνολο ελέγχου ISIC 2018 (το εφάπαξ αποτέλεσμα του τελικού μοντέλου "
+                   "είναι στον T10). Οι μέσοι όροι είναι ελαφρώς αισιόδοξοι: το fold 0 "
                    "επέλεξε και τους ρυθμούς μάθησης, και κάθε fold επικύρωσης επέλεξε την καλύτερη εποχή του. Η "
                    "ισορροπημένη ορθότητα ήταν η προκαθορισμένη μετρική επιλογής. " + EL_ND,
                    ["Μοντέλο", "Ρυθμός μάθησης", "Μέγ. εποχές / υπομονή", "Ισορροπημένη ορθότητα", "Macro-F1",
@@ -312,6 +338,24 @@ TEXT: dict[str, dict] = {
                    "απλοϊκή. Προβλέψεις μιας σειράς δηλώσεων, όχι λοιμώξεων. Πηγή: {citation}",
                    ["Χώρα", "h (εβδομάδες)", "Μοντέλο", "Αφετηρίες", "MAE (log)", "MASE",
                     "ΔMAE έναντι απλοϊκής [ΔΕ 95%]"]),
+            "T10": ("Δερματολογία: εφάπαξ αποτέλεσμα του τελικού μοντέλου στο σύνολο ελέγχου ISIC 2018",
+                   "Το τελικό μοντέλο (απόφαση #41: ResNet-18 με πλήρη προσαρμογή, ρυθμός μάθησης 0,0003, 11 "
+                   "εποχές) εκπαιδεύτηκε ξανά σε όλες τις {n_train} εικόνες ανάπτυξης και αξιολογήθηκε μία φορά "
+                   "στις εικόνες ελέγχου του ISIC 2018 Task 3· τίποτα δεν επιλέχθηκε ή ρυθμίστηκε με βάση αυτές. "
+                   "Η {excluded} έχει ετικέτα αλλά όχι εικόνα στο επίσημο αρχείο και εξαιρείται. Διαστήματα 95% "
+                   "με bootstrap εκατοστημορίων ({n_boot} επαναδειγματοληψίες βλαβών). Η ισορροπημένη ορθότητα "
+                   "CV (μέσος όρος ± ΤΑ στα 5 folds, T6) είναι η εκτίμηση ανάπτυξης. Εξωτερικό σύνολο ελέγχου "
+                   "από την ίδια πηγή (ίδιες κλινικές και μία εξωτερική πηγή), όχι ανεξάρτητη εξωτερική "
+                   "επικύρωση. " + EL_ND,
+                   ["Μοντέλο", "Ισορροπημένη ορθότητα (CV)", "Ισορροπημένη ορθότητα ελέγχου [ΔΕ 95%]",
+                    "Macro-F1 [ΔΕ 95%]", "Macro AUROC (OvR) [ΔΕ 95%]", "Ορθότητα [ΔΕ 95%]",
+                    "Εικόνες / βλάβες ελέγχου"]),
+            "T11": ("Δερματολογία: αποτελέσματα ανά κλάση στο σύνολο ελέγχου ISIC 2018",
+                   "Ευαισθησία (recall) και θετική προγνωστική αξία (precision) του τελικού μοντέλου ανά κλάση, "
+                   "με διαστήματα 95% από bootstrap βλαβών. Η θετική προγνωστική αξία εξαρτάται από το πόσο "
+                   "συχνή είναι κάθε κλάση σε αυτό το σύνολο ελέγχου. Δεν αποτελεί ισχυρισμό διαγνωστικής "
+                   "ακρίβειας.",
+                   ["Κλάση", "Εικόνες ελέγχου", "Ευαισθησία [ΔΕ 95%]", "Θετική προγνωστική αξία [ΔΕ 95%]"]),
         },
         "figures": {
             "F1": ("Διαβήτης: PR-AUC ελέγχου ανά μοντέλο (D5)",
@@ -332,8 +376,8 @@ TEXT: dict[str, dict] = {
                    "διαστήματα. Οι βαθμολογίες είναι έξοδοι μοντέλου, όχι κλινικός κίνδυνος."),
             "F5": ("Δερματολογία: ισορροπημένη ορθότητα επικύρωσης ανά fold (HAM10000)",
                    "Κάθε σημείο είναι ένα fold επικύρωσης της διασταυρούμενης επικύρωσης 5 folds ανά βλάβη· η "
-                   "μπάρα είναι ο μέσος όρος. Μόνο τεκμηρίωση ανάπτυξης· το σύνολο ελέγχου ISIC 2018 δεν "
-                   "χρησιμοποιήθηκε."),
+                   "μπάρα είναι ο μέσος όρος. Μόνο τεκμηρίωση ανάπτυξης· το αποτέλεσμα στο σύνολο ελέγχου ISIC 2018 "
+                   "είναι στον T10."),
             "F6": ("Δερματολογία: ευαισθησία ανά κλάση (διασταυρούμενη επικύρωση 5 folds)",
                    "Μέση ευαισθησία (recall) ανά διαγνωστική κλάση με την τυπική απόκλιση στα folds. Δεν αποτελεί "
                    "ισχυρισμό διαγνωστικής ακρίβειας."),
@@ -348,6 +392,11 @@ TEXT: dict[str, dict] = {
                    "τυπική εβδομαδιαία μεταβολή. Η εκθετική εξομάλυνση επέλεξε α = 1 (το ανώτατο όριο του πλέγματός "
                    "της) σε κάθε αφετηρία, οπότε προβλέπει την τελευταία παρατηρημένη τιμή, δηλαδή την απλοϊκή "
                    "πρόβλεψη· γι' αυτό η γραμμή της συμπίπτει με την απλοϊκή. Προβλέψεις μιας σειράς δηλώσεων, όχι λοιμώξεων. Πηγή: {citation}"),
+            "F9": ("Δερματολογία: πίνακας σύγχυσης στο σύνολο ελέγχου ISIC 2018 (τελικό μοντέλο)",
+                   "Γραμμές: πραγματική κλάση· στήλες: προβλεπόμενη κλάση. Κάθε κελί δείχνει το μερίδιο των "
+                   "εικόνων ελέγχου της πραγματικής κλάσης (και το πλήθος)· η διαγώνιος είναι η ευαισθησία (T11). "
+                   "Αξιολογήθηκε μία φορά· εξωτερικό σύνολο ελέγχου από την ίδια πηγή. Δεν αποτελεί ισχυρισμό "
+                   "διαγνωστικής ακρίβειας."),
         },
         "readme": {
             "title": "Πίνακες και διαγράμματα της πτυχιακής (WP11, μέρος B)",
@@ -359,8 +408,9 @@ TEXT: dict[str, dict] = {
                 "SHA-256, run id, commit).\n\n**ΠΡΟΣΧΕΔΙΟ μετάφρασης:** οι ελληνικοί όροι περιμένουν έγκριση "
                 "(`docs/TRANSLATION_REVIEW.md`).\n\nΕρευνητικό πρωτότυπο. Οι βαθμολογίες είναι έξοδοι μοντέλου, "
                 "όχι κλινικός κίνδυνος· τίποτα εδώ δεν είναι διάγνωση.\nΤα σύνολα δεδομένων είναι χωριστά "
-                "προβλήματα: μη συγκρίνετε τα νούμερά τους μεταξύ τους.\nΤα αποτελέσματα δερματολογίας είναι "
-                "μόνο από διασταυρούμενη επικύρωση ανάπτυξης· το σύνολο ελέγχου ISIC 2018 δεν έχει χρησιμοποιηθεί."),
+                "προβλήματα: μη συγκρίνετε τα νούμερά τους μεταξύ τους.\nΔερματολογία: οι T6–T7 και τα F5–F6 είναι "
+                "διασταυρούμενη επικύρωση ανάπτυξης· οι T10–T11 και το F9 είναι ο εφάπαξ έλεγχος του τελικού "
+                "μοντέλου στο ISIC 2018 (απόφαση #41)."),
             "other": "English version: [../README.md](../README.md)",
             "tables": "Πίνακες", "figures": "Διαγράμματα", "sources": "Πηγές",
         },

@@ -61,8 +61,36 @@ def test_dermatology_tables_match_the_cv_summary():
     (resnet,) = _rows(t6, Model="ResNet-18 (fine-tuned)")
     assert resnet[3] == "0.766 ± 0.019"
     assert resnet[7] == "11, 6, 14, 14, 10"
-    assert "ISIC 2018 hold-out was not used" in t6.caption
+    assert "do not use the ISIC 2018 test set" in t6.caption and "T10" in t6.caption
     assert t7.columns[1:] == list(T.DERM_CLASSES)
+
+
+def test_dermatology_test_tables_match_the_holdout_record():
+    """T10/T11: the one-time ISIC 2018 result, read from the hold-out record (numbers as in the WORK_LOG)."""
+    t10, t11 = T.t10_derm_test(), T.t11_derm_test_classes()
+    (row,) = t10.rows
+    cols = t10.columns
+    assert row[cols.index("Model")] == "ResNet-18 (fine-tuned)"
+    assert row[cols.index("CV balanced acc.")] == "0.766 ± 0.019"
+    assert row[cols.index("Test balanced acc. [95% CI]")] == "0.774 [0.735, 0.810]"
+    assert row[cols.index("Macro-F1 [95% CI]")] == "0.708 [0.667, 0.742]"
+    assert row[cols.index("Macro AUROC (OvR) [95% CI]")] == "0.960 [0.952, 0.967]"
+    assert row[cols.index("Accuracy [95% CI]")] == "0.758 [0.733, 0.782]"
+    assert row[cols.index("Test images / lesions")] == "1,511 / 1,222"
+    assert "not independent external validation" in t10.caption and "ISIC_0035068" in t10.caption
+    assert [r[0] for r in t11.rows] == list(T.DERM_CLASSES)
+    (mel,) = _rows(t11, Class="mel")
+    assert mel[1:] == ["171", "0.696 [0.616, 0.777]", "0.447 [0.377, 0.522]"]
+    assert T.DERM_HOLDOUT in t10.sources and T.DERM_HOLDOUT in t11.sources
+
+
+def test_dataset_table_and_readme_say_the_dermatology_test_was_used_once():
+    (derm,) = _rows(T.t1_datasets(), Dataset="HAM10000")
+    assert derm[4] == "1,511 images (ISIC 2018)" and "T10" in derm[2]
+    from thesis_report.i18n import TEXT
+    for lang in ("en", "el"):
+        assert "T10" in TEXT[lang]["readme"]["intro"]
+    assert "has not been used" not in TEXT["en"]["readme"]["intro"]
 
 
 def test_small_cells_stay_suppressed():
@@ -103,6 +131,18 @@ def test_figures_render_deterministically(tmp_path):
     svg_a = (tmp_path / "a" / f"{first.stem}.svg").read_bytes()
     svg_b = first.save(tmp_path / "b")[1].read_bytes()
     assert svg_a == svg_b
+
+
+def test_confusion_figure_uses_row_shares_of_the_holdout_matrix():
+    pytest.importorskip("matplotlib")
+    from thesis_report.figures import all_figures, confusion_shares
+    held = T.load(T.DERM_HOLDOUT)
+    shares = confusion_shares(held)
+    i = T.DERM_CLASSES.index("mel")
+    assert shares[i][i] == pytest.approx(119 / 171)  # = test recall of mel (T11)
+    assert all(sum(row) == pytest.approx(1) for row in shares)
+    (f9,) = [f for f in all_figures() if f.id == "F9"]
+    assert f9.sources == [T.DERM_HOLDOUT]
 
 
 def test_committed_thesis_outputs_are_up_to_date():

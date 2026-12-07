@@ -710,3 +710,17 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Full re-run:** from clean `bb4e75f`, detached, 2026-12-07 11:00 → 12:15 UTC. **4/4 identical**: frozen split, CV summary, refit (weights SHA-256 `5cffce0e…` equal to the committed refit) and the ISIC 2018 record; the per-image test-score file is byte-identical. Record `docs/reproducibility/rerun-20261207T121529Z.json`, section in `RERUN.md`. The CV folds were not retrained.
 
 **Next:** Alice's items (translation review, Chapter 5 tables, Grad-CAM figures, WP10 manual checks, AI disclosure); then writing.
+
+## 2026-12-07 — Final checks and Chapter 5 material
+
+**Branch:** `feat/final-checks` (from `main` `c84db11`). Alice's AI-use disclosure (to be written together) and the supervisor check are not part of this.
+
+- **Accessibility (WP10 follow-up):** browser zoom 200% and 400% (CSS 640×400 and 320×200 at device scale 2 and 4) on every page, EN and EL, with real results: 48/48 pass (no sideways scrolling, nothing clipped, no fixed bars). Emulated Pixel 7 and iPhone 13 (touch, Greek): image upload and diabetes demo pass; focus lands on the result. Not done: a real screen reader (Orca is installed, but a nested desktop with simulated keys would not be a trustworthy test). Report updated.
+- **Module statuses (`/api/v1/info`, home page):** were still "planned" for delivered work. Now diabetes, dermatology, analytics, explainability and forecasting are `available`; COVID classification is the new status `deferred` (decision #36). Descriptions updated in the backend, EN and EL.
+- **Translation review pass:** two fixes. akiec «υπερκερατώσεις» (hyperkeratosis) → «κερατώσεις». One term for precision («θετική προγνωστική αξία»; the About page said «ακρίβεια»). Six suggestions are listed for Alice (not applied). Final approval stays with Alice.
+- **Dissertation tables:** new T10 (one-time ISIC 2018 result of the final model), T11 (per-class recall/precision on the test set) and F9 (test confusion matrix), EN and EL. T1 now shows the dermatology test set. T6/F5 captions and both READMEs no longer say the hold-out is unused. Numbers match the hold-out record and this log (balanced accuracy 0.774 [0.735, 0.810]; mel precision 0.447). Existing PNGs re-encoded with identical pixels were restored to keep the diff clean.
+- **Chapter 5 plan:** `docs/CHAPTER5_PLAN.md`, a proposed main-text/appendix split by research question, plus the Grad-CAM recommendation. Grad-CAM: licence CC BY-NC 4.0 allows non-commercial use with attribution. Candidate figures (first image per class by the pre-declared rule: 4 right, 3 wrong; and all 21) exist only locally in `runs/gradcam/` and are not committed.
+- **Tests:** backend 71 passed (1 new); frontend unit 123 passed; e2e 64 passed; reporting 33 passed (3 new); lint, typecheck and build pass.
+
+**Next (Alice):** approve or reject the translation suggestions; choose from the Chapter 5 plan; decide on Grad-CAM; one real screen-reader run; then the AI-use disclosure (together) and the supervisor check.
+

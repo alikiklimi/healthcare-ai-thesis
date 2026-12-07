@@ -139,14 +139,21 @@ export const en = {
     statusPlanned: 'Planned',
     statusInProgress: 'In progress',
     statusAvailable: 'Available',
+    statusDeferred: 'Deferred',
     // Titles/descriptions by module id; unknown ids fall back to the server's English text.
     catalogue: {
-      diabetes: ['Diabetes classification', 'Tabular baselines and an MLP on a public research dataset.'],
-      dermatology: ['Dermoscopic image classification', 'Transfer-learning CNN on a defined set of dermoscopic images.'],
+      diabetes: ['Diabetes classification', 'Seven models, from a baseline to an MLP, on three public datasets.'],
+      dermatology: ['Dermoscopic image classification', 'ResNet-18 transfer learning on HAM10000, tested once on ISIC 2018.'],
       analytics: ['Age / BMI analytics', 'Descriptive statistics on the designated research dataset.'],
-      explainability: ['Explainability', 'SHAP and Grad-CAM, labelled as model-based explanations.'],
-      covid: ['COVID-19 classification', 'Exploratory; only if a defensible labelled dataset exists.'],
-      forecasting: ['Time-series forecasting', 'Only with genuine longitudinal data and backtesting.'],
+      explainability: [
+        'Explainability',
+        'SHAP explanations on the diabetes page; Grad-CAM maps for the dissertation only. Both describe the model, not causes.',
+      ],
+      covid: [
+        'COVID-19 classification',
+        'Deferred: individual-level labelled data raise access, privacy and label-bias problems.',
+      ],
+      forecasting: ['Time-series forecasting', 'WHO weekly reported cases, backtested against simple baselines.'],
     } as Record<string, [string, string]>,
   },
 

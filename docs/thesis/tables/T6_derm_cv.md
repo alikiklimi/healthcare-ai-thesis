@@ -1,6 +1,6 @@
 # T6. Dermatology: HAM10000 5-fold development cross-validation
 
-Mean ± sample SD over the 5 validation folds of the frozen lesion-grouped split. Development evidence for model choice, not a final test result; the ISIC 2018 hold-out was not used. Means are slightly optimistic: fold 0 also chose the learning rates, and each validation fold chose its best epoch. Balanced accuracy was the predeclared selection metric. Research prototype; model scores, not clinical risk. Not for diagnosis.
+Mean ± sample SD over the 5 validation folds of the frozen lesion-grouped split. Development evidence for model choice, not a final test result; these numbers do not use the ISIC 2018 test set (its one-time result for the final model is in T10). Means are slightly optimistic: fold 0 also chose the learning rates, and each validation fold chose its best epoch. Balanced accuracy was the predeclared selection metric. Research prototype; model scores, not clinical risk. Not for diagnosis.
 
 | Model | LR | Max epochs / patience | Balanced acc. | Macro-F1 | Macro AUROC (OvR) | Accuracy | Best epoch per fold |
 |---|---|---|---|---|---|---|---|
