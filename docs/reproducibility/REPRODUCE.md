@@ -110,6 +110,6 @@ These are differences in the last one or two digits of a double-precision number
 - **Repeated:** the frozen split (exact), the CV summary recomputed from the committed fold records (exact), the final refit with the committed settings, and the ISIC 2018 evaluation of that new refit (record and per-image scores).
 - **Not repeated:** the 5-fold cross-validation itself (~25 h on CPU). The fold records are committed and the summary is recomputed from them, but the folds were not retrained.
 - **Not compared:** Grad-CAM overlays (local images only) and the ONNX export, which is checked separately for parity with PyTorch.
-- **Expected limit:** CPU training in PyTorch is not guaranteed to be bit-for-bit repeatable. If the refit weights differ, the comparison shows how far the test metrics move. The committed test result stays the one reported; the re-run selects or changes nothing.
+- **Result of 2026-12-07 (code `bb4e75f`):** all four checks identical. The refit weights have the same SHA-256 (`5cffce0e…`), and the ISIC 2018 record and per-image score file match exactly. Same machine, Python and library versions; CPU training in PyTorch is not guaranteed to be bit-for-bit repeatable on other hardware or versions. The committed test result stays the one reported; the re-run selects or changes nothing.
 
 Experiment 0 (the original Pima proof of concept) is a historical run and is not part of this procedure.

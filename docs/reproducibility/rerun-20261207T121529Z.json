@@ -1,0 +1,47 @@
+{
+ "created_utc": "2026-12-07T12:15:29+00:00",
+ "code": "bb4e75f5cb86ea56a0361f57e263cced1c38bc55",
+ "python": "3.14.10",
+ "datasets": [],
+ "covid": false,
+ "dermatology": true,
+ "checks": [
+  {
+   "check": "dermatology: frozen split",
+   "committed": "machine-learning/dermatology/results/ham10000/split_seed20261201.json",
+   "committed_code": "",
+   "identical": true,
+   "n_differences": 0,
+   "max_relative_difference": 0.0,
+   "first_differences": []
+  },
+  {
+   "check": "dermatology: CV summary (committed fold records)",
+   "committed": "machine-learning/dermatology/results/ham10000/cv_summary.json",
+   "committed_code": "",
+   "identical": true,
+   "n_differences": 0,
+   "max_relative_difference": 0.0,
+   "first_differences": []
+  },
+  {
+   "check": "dermatology: final refit (incl. weights SHA-256)",
+   "committed": "machine-learning/dermatology/results/ham10000/runs/resnet18-foldall-lr0.0003-20261206T193135Z.json",
+   "committed_code": "fbf691bf13",
+   "identical": true,
+   "n_differences": 0,
+   "max_relative_difference": 0.0,
+   "first_differences": []
+  },
+  {
+   "check": "dermatology: ISIC 2018 one-time evaluation",
+   "committed": "machine-learning/dermatology/results/ham10000/holdout_isic2018.json",
+   "committed_code": "fbf691bf13",
+   "identical": true,
+   "n_differences": 0,
+   "max_relative_difference": 0.0,
+   "first_differences": [],
+   "test_scores_identical": true
+  }
+ ]
+}

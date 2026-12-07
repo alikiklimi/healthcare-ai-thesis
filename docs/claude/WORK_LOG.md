@@ -707,4 +707,6 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Docs:** `REPRODUCE.md` gains the dermatology data, commands and what the re-run covers.
 - **Tests:** reporting `pytest -q` 30 passed (5 new). Smoke run (1 epoch, 64 images, scratch dir): split and CV summary identical; refit and ISIC checks run end to end and differ, as expected for a smoke model.
 
-**Next:** commit, then the full re-run detached from the clean commit; record the outcome in `RERUN.md`.
+- **Full re-run:** from clean `bb4e75f`, detached, 2026-12-07 11:00 → 12:15 UTC. **4/4 identical**: frozen split, CV summary, refit (weights SHA-256 `5cffce0e…` equal to the committed refit) and the ISIC 2018 record; the per-image test-score file is byte-identical. Record `docs/reproducibility/rerun-20261207T121529Z.json`, section in `RERUN.md`. The CV folds were not retrained.
+
+**Next:** Alice's items (translation review, Chapter 5 tables, Grad-CAM figures, WP10 manual checks, AI disclosure); then writing.
