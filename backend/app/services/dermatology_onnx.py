@@ -28,7 +28,7 @@ STD = (0.229, 0.224, 0.225)
 
 # Pinned research model (decision #41): refit run and the SHA-256 of its ONNX export.
 MODEL_VERSION = "resnet18-foldall-lr0.0003-20261206T193135Z"
-MODEL_SHA256 = "0" * 64  # set from onnx_export.json after the export
+MODEL_SHA256 = "db218a9d0a70175d9b1d9c00a41a46fc388927cc3ff42fc587f3af3dd52c9550"
 
 
 class ModelMismatch(RuntimeError):
