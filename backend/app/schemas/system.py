@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-ModuleStatus = Literal["planned", "in_progress", "available"]
+ModuleStatus = Literal["planned", "in_progress", "available", "deferred"]
 
 
 class HealthResponse(BaseModel):

@@ -22,12 +22,25 @@ Scope: the whole app after WP8, with the **real** dermatology model connected (l
 
 `frontend/e2e/app.e2e.ts`, describe "WP10 accessibility pass": reflow with text spacing on every page in EN and EL (checked to fail without the badge fix: 331 px), keyboard-only dermatology flow ending on the result heading, and diabetes focus after submit.
 
-## Manual steps left for Alice (about 20 minutes)
+## Follow-up: zoom and phone (2026-12-07)
+
+Real backend with the real dermatology model and the D5 diabetes model; Chromium via Playwright. Script kept outside the repository; numbers below are its output.
+
+| Check | How | Result |
+|---|---|---|
+| Browser zoom 200%, 1.4.4 / 1.4.10 | 1280×800 window at 200% = CSS viewport 640×400 at device scale 2; every page (incl. the not-found page), EN and EL, with a real result shown on `/diabetes` and `/dermatology` | no sideways scrolling, nothing clipped, no fixed or sticky bar (24/24 pass) |
+| Browser zoom 400% | same at 320×200 CSS px, device scale 4 | same (24/24 pass); Greek screenshots of `/` and `/dermatology` checked by eye: all text readable, score table wraps |
+| Phone (emulated) | Pixel 7 (412×839) and iPhone 13 (390×664) profiles: touch, mobile viewport, Greek; upload an image and tap "Check image"; tap "Run" on the diabetes demo | both pass: score table with 7 classes, focus on the result heading, no sideways scrolling. The upload area is a 316×240 px touch target |
+
+The phone profiles are emulated in Chromium: they test layout, touch input and the mobile viewport, not a phone's own browser (Safari on iOS) or its file picker.
+
+**Not done by Claude: a real screen reader.** Orca is installed, but running it here would need a nested desktop session with a full browser and simulated keys, which would not be a trustworthy test. The accessibility tree (above) is the automated evidence; a person must still listen once.
+
+## Manual steps left for Alice (about 10 minutes)
 
 Use a real screen reader once, because only a person can judge how it sounds:
 
 - **Windows NVDA or macOS VoiceOver (or Orca on Linux):** on `/dermatology`, Tab to the upload area, choose an image, Tab to "Check image", press Enter. Expected: it says "Checking…", then reads "Research pipeline output, heading level 3". Then read the table with the table commands (NVDA: Ctrl+Alt+arrows). Each row should say the class name and the score.
-- **Browser zoom 200% and 400%** (Ctrl +) on every page: nothing cut off, no sideways scrolling.
-- **A real phone:** one image upload on `/dermatology`, in Greek.
+- **A real phone (optional):** one image upload on `/dermatology` in Greek, to check the phone's own file picker. Zoom and the phone layout are already checked (above).
 
 Note anything odd in the WORK_LOG or tell Claude; fixes are small.

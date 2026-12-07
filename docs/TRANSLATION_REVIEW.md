@@ -9,6 +9,41 @@ All Greek text in the app is a **draft** until Alice approves it here. For each 
 
 Variable names from the datasets (Glucose, GenHlth, BMI, …), metric names (PR-AUC, ROC-AUC, F1) and model abbreviations (CV, SHAP, MLP, SVM) stay in English on purpose, because the dissertation and the code use them.
 
+## Review pass by Claude (2026-12-07): please check
+
+Every row below was read against the app's actual text. **Final approval stays with Alice** (native speaker; the Status column changes to OK only when she says so).
+
+**Changed (clear errors):**
+
+1. akiec class name: «υπερκερατώσεις» → «κερατώσεις». *Ακτινική κεράτωση* is the clinical term for actinic keratosis; *υπερκεράτωση* (hyperkeratosis) is a histological finding.
+2. One term for precision: the About page's «καμπύλη ακρίβειας–ευαισθησίας» now says «καμπύλη θετικής προγνωστικής αξίας–ευαισθησίας (precision–recall)», as in the tables. «Ακρίβεια» now appears only in its everyday sense.
+
+**Suggestions (not applied; say yes or no to each):**
+
+| # | Where | Now | Suggestion | Why |
+|---|---|---|---|---|
+| 1 | Home, step "check" | «για τον τελικό, **τίμιο** έλεγχο» | «για τον τελικό, **αμερόληπτο** έλεγχο» | «τίμιο» describes people; for a test, «αμερόληπτο» (unbiased) is the usual word |
+| 2 | Dermatology upload area | «**Αφήστε** μια εικόνα εδώ ή επιλέξτε αρχείο» | «**Σύρετε** μια εικόνα εδώ ή επιλέξτε αρχείο» | "Drop" translated literally; Greek interfaces usually say «Σύρετε … εδώ» |
+| 3 | Diabetes page intro | «από τον **μοναδικό** τελικό έλεγχο (D5)» | «από τον **εφάπαξ** τελικό έλεγχο (D5)» | «μοναδικός» reads as "unique / the only"; the meaning is "done once" |
+| 4 | About, step D5 | «**ζευγαρωτές** συγκρίσεις» | «συγκρίσεις **κατά ζεύγη**» | «ζευγαρωτός» is colloquial; the dissertation tables say «διαφορές ανά ζεύγη» |
+| 5 | Home sample card | «**Εικονογράφηση**. Δοκιμάστε το…» | «**Παράδειγμα**. Δοκιμάστε το…» | «Εικονογράφηση» means a drawing; the card is a made-up example |
+| 6 | Everywhere ("rows") | «γραμμές ανάπτυξης» | «παρατηρήσεις ανάπτυξης» (optional) | statistics texts usually say *παρατηρήσεις*; «γραμμές» is understandable, so this is a matter of taste |
+
+**Rows already removed from the app:** "Explore the research" and "How it was built" (marked below).
+
+**All other rows:** no problem found.
+
+**New strings (2026-12-07), also drafts:**
+
+| English | Greek draft | Status |
+|---|---|---|
+| Deferred (module status) | Σε αναμονή | draft |
+| Seven models, from a baseline to an MLP, on three public datasets. | Επτά μοντέλα, από ένα μοντέλο αναφοράς ως ένα MLP, σε τρία δημόσια σύνολα δεδομένων. | draft |
+| ResNet-18 transfer learning on HAM10000, tested once on ISIC 2018. | ResNet-18 με μεταφορά μάθησης στο HAM10000, ελεγμένο μία φορά στο ISIC 2018. | draft |
+| SHAP explanations on the diabetes page; Grad-CAM maps for the dissertation only. Both describe the model, not causes. | Επεξηγήσεις SHAP στη σελίδα του διαβήτη· χάρτες Grad-CAM μόνο για την πτυχιακή. Περιγράφουν το μοντέλο, όχι αιτίες. | draft |
+| Deferred: individual-level labelled data raise access, privacy and label-bias problems. | Σε αναμονή: τα ατομικά δεδομένα με ετικέτες έχουν προβλήματα πρόσβασης, ιδιωτικότητας και μεροληψίας ετικετών. | draft |
+| WHO weekly reported cases, backtested against simple baselines. | Εβδομαδιαία δηλωμένα κρούσματα του ΠΟΥ, με αναδρομικό έλεγχο (backtesting) έναντι απλών μεθόδων αναφοράς. | draft |
+
 ## Statistical and machine-learning terms
 
 | English | Greek draft | Status |
@@ -21,7 +56,7 @@ Variable names from the datasets (Glucose, GenHlth, BMI, …), metric names (PR-
 | 95% confidence interval (CI) | διάστημα εμπιστοσύνης 95% (ΔΕ) | draft |
 | recall | ευαισθησία (recall) | draft |
 | specificity | ειδικότητα | draft |
-| precision | θετική προγνωστική αξία (precision) | draft |
+| precision | θετική προγνωστική αξία (precision) | draft; **now used everywhere** (2026-12-07: the About page said «καμπύλη ακρίβειας–ευαισθησίας», now «καμπύλη θετικής προγνωστικής αξίας–ευαισθησίας (precision–recall)») |
 | decision rule / threshold | κανόνας απόφασης / κατώφλι | draft |
 | prevalence | επιπολασμός | draft |
 | share labelled positive | ποσοστό με θετική ετικέτα | draft |
@@ -66,7 +101,7 @@ Variable names from the datasets (Glucose, GenHlth, BMI, …), metric names (PR-
 | body mass index (BMI) | δείκτης μάζας σώματος (ΔΜΣ / BMI) | draft |
 | diabetes pedigree function | δείκτης οικογενειακού ιστορικού διαβήτη | draft |
 | dermoscopic image | δερματοσκοπική εικόνα | draft |
-| Actinic keratoses and intraepithelial carcinoma (Bowen's disease) (akiec) | Ακτινικές υπερκερατώσεις και ενδοεπιδερμικό καρκίνωμα (νόσος Bowen) | draft |
+| Actinic keratoses and intraepithelial carcinoma (Bowen's disease) (akiec) | Ακτινικές κερατώσεις και ενδοεπιδερμικό καρκίνωμα (νόσος Bowen) | **changed 2026-12-07** (was «υπερκερατώσεις», which means hyperkeratosis, a different finding) |
 | Basal cell carcinoma (bcc) | Βασικοκυτταρικό καρκίνωμα | draft |
 | Benign keratosis-like lesions (bkl) | Καλοήθεις βλάβες τύπου κεράτωσης | draft |
 | Dermatofibroma (df) | Δερματοΐνωμα | draft |
@@ -89,7 +124,7 @@ Variable names from the datasets (Glucose, GenHlth, BMI, …), metric names (PR-
 | Home / Diabetes / Dermatology / Analytics | Αρχική / Διαβήτης / Δερματολογία / Ανάλυση | draft |
 | Explore the research | Εξερευνήστε την έρευνα | removed in the redesign |
 | Page not found / Go to the home page | Η σελίδα δεν βρέθηκε / Μετάβαση στην αρχική σελίδα | draft |
-| one-time final test (D5) | μοναδικός τελικός έλεγχος (D5) | draft |
+| one-time final test (D5) | μοναδικός τελικός έλεγχος (D5) | draft; see suggestion 3 below |
 | Scroll sideways to see the whole table. | Σύρετε οριζόντια για να δείτε όλο τον πίνακα. | draft |
 
 ## About & method page (milestone 4)
@@ -154,7 +189,7 @@ Text lives in `machine-learning/reporting/src/thesis_report/i18n.py`; output in 
 
 | English | Greek draft | Status |
 |---|---|---|
-| accuracy / balanced accuracy | ορθότητα / ισορροπημένη ορθότητα (not «ακρίβεια», which the app uses for precision) | draft |
+| accuracy / balanced accuracy | ορθότητα / ισορροπημένη ορθότητα («ακρίβεια» is kept only in its everyday sense: forecast accuracy, diagnostic accuracy) | draft |
 | standard deviation (SD) | τυπική απόκλιση (ΤΑ) | draft |
 | calibration / reliability diagram | βαθμονόμηση / διάγραμμα αξιοπιστίας | draft |
 | no-skill level | επίπεδο χωρίς ικανότητα | draft |
@@ -171,5 +206,10 @@ Text lives in `machine-learning/reporting/src/thesis_report/i18n.py`; output in 
 | mean absolute scaled error (MASE) | μέσο απόλυτο κλιμακωμένο σφάλμα (MASE) | draft |
 | (search) grid; last observed value | πλέγμα· τελευταία παρατηρημένη τιμή (SES caption, F8/T9) | draft |
 | primary / secondary evidence; not confirmatory | κύρια / δευτερεύουσα τεκμηρίωση· όχι επιβεβαιωτικό | draft |
+| one-time (test) | εφάπαξ (T10, F9; see suggestion 3 for the app) | draft (2026-12-07) |
+| same-source external test set; not independent external validation | εξωτερικό σύνολο ελέγχου από την ίδια πηγή· όχι ανεξάρτητη εξωτερική επικύρωση | draft (2026-12-07) |
+| true class / predicted class; confusion matrix | πραγματική κλάση / προβλεπόμενη κλάση· πίνακας σύγχυσης | draft (2026-12-07) |
+| share of the true class's test images | μερίδιο των εικόνων ελέγχου της πραγματικής κλάσης | draft (2026-12-07) |
+| lesion bootstrap | bootstrap βλαβών | draft (2026-12-07) |
 
 **Number format (Greek):** decimal comma, dot for thousands, and the Greek semicolon (·) between interval bounds: `0,433 [0,421· 0,445]`, `202.944`. The Greek CSV files use `;` as the column separator (what Excel expects in a Greek locale). "fold", "PR-AUC", "ROC-AUC", "F1", "ECE", "Brier", variable names and class codes (akiec, bcc, …) stay in English, as in the app.

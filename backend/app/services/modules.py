@@ -10,43 +10,46 @@ MODULES: tuple[ResearchModule, ...] = (
     ResearchModule(
         id="diabetes",
         title="Diabetes classification",
-        description="Tabular baselines and an MLP on a public research dataset.",
-        status="in_progress",
+        description="Seven models, from a baseline to an MLP, on three public datasets.",
+        status="available",
         core=True,
     ),
     ResearchModule(
         id="dermatology",
         title="Dermoscopic image classification",
-        description="Transfer-learning CNN on a defined set of dermoscopic images.",
-        status="planned",
+        description="ResNet-18 transfer learning on HAM10000, tested once on ISIC 2018.",
+        status="available",
         core=True,
     ),
     ResearchModule(
         id="analytics",
         title="Age / BMI analytics",
         description="Descriptive statistics on the designated research dataset.",
-        status="planned",
+        status="available",
         core=True,
     ),
     ResearchModule(
         id="explainability",
         title="Explainability",
-        description="SHAP and Grad-CAM, labelled as model-based explanations.",
-        status="planned",
+        description=(
+            "SHAP explanations on the diabetes page; Grad-CAM maps for the dissertation only. "
+            "Both describe the model, not causes."
+        ),
+        status="available",
         core=False,
     ),
     ResearchModule(
         id="covid",
         title="COVID-19 classification",
-        description="Exploratory; only if a defensible labelled dataset exists.",
-        status="planned",
+        description="Deferred: individual-level labelled data raise access, privacy and label-bias problems.",
+        status="deferred",
         core=False,
     ),
     ResearchModule(
         id="forecasting",
         title="Time-series forecasting",
-        description="Only with genuine longitudinal data and backtesting.",
-        status="planned",
+        description="WHO weekly reported cases, backtested against simple baselines.",
+        status="available",
         core=False,
     ),
 )

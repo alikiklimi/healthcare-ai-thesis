@@ -7,6 +7,7 @@ function ModuleCard({ module }: { module: ResearchModule }) {
     planned: t.modules.statusPlanned,
     in_progress: t.modules.statusInProgress,
     available: t.modules.statusAvailable,
+    deferred: t.modules.statusDeferred,
   }
   // Known modules are translated; anything new from the server is shown as sent.
   const [title, description] = t.modules.catalogue[module.id] ?? [module.title, module.description]

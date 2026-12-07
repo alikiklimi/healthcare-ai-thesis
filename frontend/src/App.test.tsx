@@ -13,7 +13,7 @@ const info: ApiInfo = {
   disclaimer: 'Research prototype for a BSc dissertation. Not a medical device. Not for diagnosis.',
   modules: [
     { id: 'diabetes', title: 'Diabetes classification', description: 'Tabular.', status: 'planned', core: true },
-    { id: 'covid', title: 'COVID-19 classification', description: 'Exploratory.', status: 'planned', core: false },
+    { id: 'covid', title: 'COVID-19 classification', description: 'Exploratory.', status: 'deferred', core: false },
   ],
 }
 
@@ -68,6 +68,7 @@ describe('App homepage', () => {
     render(<App />)
     expect(await screen.findByText('Diabetes classification')).toBeInTheDocument()
     expect(screen.getByText('COVID-19 classification')).toBeInTheDocument()
+    expect(screen.getByText('COVID-19 classification').closest('li')).toHaveTextContent('Deferred')
     expect(screen.getByRole('status')).toHaveTextContent('API online · v0.1.0')
     expect(fetch).toHaveBeenCalledWith('/api/v1/info', expect.anything())
   })
@@ -87,6 +88,7 @@ describe('App homepage', () => {
     expect(document.documentElement.lang).toBe('el')
     expect(screen.getByLabelText('Αποποίηση ευθύνης')).toHaveTextContent(/όχι για ιατρική χρήση/i)
     expect(await screen.findByText('Ταξινόμηση διαβήτη')).toBeInTheDocument()
+    expect(screen.getByText('Ταξινόμηση COVID-19').closest('li')).toHaveTextContent('Σε αναμονή')
     expect(screen.getByRole('status')).toHaveTextContent('Το API λειτουργεί')
     expect(localStorage.getItem('lang')).toBe('el')
 

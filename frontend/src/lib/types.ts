@@ -1,4 +1,4 @@
-export type ModuleStatus = 'planned' | 'in_progress' | 'available'
+export type ModuleStatus = 'planned' | 'in_progress' | 'available' | 'deferred'
 
 export interface ResearchModule {
   id: string

@@ -56,6 +56,7 @@ def descriptive_path(ds: str) -> Path:
 
 DERM_SUMMARY = DERM / "cv_summary.json"
 DERM_SPLIT = DERM / "split_seed20261201.json"
+DERM_HOLDOUT = DERM / "holdout_isic2018.json"
 COVID_REPORT = COVID / "who_weekly_report.json"
 
 
@@ -192,10 +193,11 @@ def t1_datasets(lang: str = "en") -> Table:
             f"{number(100 * r['dataset']['test_prevalence'], 1, lang)}%",
             w["grouped_dup"] if r["split"]["group_duplicates"] else w["no"],
         ])
-    split = load(DERM_SPLIT)
-    sources.append(DERM_SPLIT)
+    split, held = load(DERM_SPLIT), load(DERM_HOLDOUT)
+    sources += [DERM_SPLIT, DERM_HOLDOUT]
     rows.append([
-        "HAM10000", w["derm_task"], w["derm_role"], w["images"].format(n=f.int(split["n_images"])), "—", "—",
+        "HAM10000", w["derm_task"], w["derm_role"], w["images"].format(n=f.int(split["n_images"])),
+        w["derm_test"].format(n=f.int(held["n_images"])), "—",
         w["grouped_lesion"].format(groups=f.int(split["n_groups"]), folds=split["n_folds"]),
     ])
     return _table("T1", "datasets", lang, rows, sources)
@@ -337,8 +339,44 @@ def t9_covid(lang: str = "en") -> Table:
     return _table("T9", "covid_forecasts", lang, rows, [COVID_REPORT], citation=r["citation"])
 
 
+def _est(m: dict) -> dict:
+    """A hold-out metric ({value, lo, hi}) in the shape ``Fmt.ci`` reads."""
+    return {"point": m["value"], "lo": m["lo"], "hi": m["hi"]}
+
+
+def final_derm_cv_setting(held: dict) -> dict:
+    """The CV summary entry of the setting the final model was refit with (decision #41)."""
+    p = held["protocol"]
+    (s,) = [s for s in load(DERM_SUMMARY)
+            if s["setting"]["model"] == p["model"] and abs(s["setting"]["lr"] - p["lr"]) < 1e-12]
+    return s
+
+
+def t10_derm_test(lang: str = "en") -> Table:
+    tx, f = text(lang), Fmt(lang)
+    held = load(DERM_HOLDOUT)
+    m = held["metrics"]
+    cv = final_derm_cv_setting(held)
+    rows = [[
+        tx["model"][held["protocol"]["model"]], f.mean_sd(cv["metrics"]["balanced_accuracy"]),
+        f.ci(_est(m["balanced_accuracy"])), f.ci(_est(m["macro_f1"])), f.ci(_est(m["macro_auroc_ovr"])),
+        f.ci(_est(m["accuracy"])), f"{f.int(held['n_images'])} / {f.int(held['n_lesions'])}",
+    ]]
+    return _table("T10", "derm_test", lang, rows, [DERM_HOLDOUT, DERM_SUMMARY],
+                  n_train=f.int(held["refit"]["n_train"]), n_boot=f.int(held["bootstrap"]["n_boot"]),
+                  excluded=", ".join(held["excluded_images"]))
+
+
+def t11_derm_test_classes(lang: str = "en") -> Table:
+    f = Fmt(lang)
+    m = load(DERM_HOLDOUT)["metrics"]
+    rows = [[c, f.int(m["support"][c]), f.ci(_est(m["recall"][c])), f.ci(_est(m["precision"][c]))]
+            for c in DERM_CLASSES]
+    return _table("T11", "derm_test_classes", lang, rows, [DERM_HOLDOUT])
+
+
 TABLES = (t1_datasets, t2_d5_results, t3_paired, t4_policies, t5_shap,
-          t6_derm_cv, t7_derm_classes, t8_descriptive, t9_covid)
+          t6_derm_cv, t7_derm_classes, t8_descriptive, t9_covid, t10_derm_test, t11_derm_test_classes)
 
 
 def all_tables(lang: str = "en") -> list[Table]:

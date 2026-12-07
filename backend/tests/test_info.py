@@ -11,7 +11,7 @@ def test_info_returns_metadata_and_modules(client):
     assert "Not for diagnosis" in body["disclaimer"]
     ids = [m["id"] for m in body["modules"]]
     assert {"diabetes", "dermatology", "analytics"} <= set(ids)
-    assert all(m["status"] in {"planned", "in_progress", "available"} for m in body["modules"])
+    assert all(m["status"] in {"planned", "in_progress", "available", "deferred"} for m in body["modules"])
 
 
 def test_info_uses_dependency_override(client):
@@ -45,3 +45,18 @@ def test_unknown_route_returns_404(client):
 
 def test_create_app_defaults_to_env_settings():
     assert create_app().title
+
+
+def test_module_statuses_match_the_delivered_work(client):
+    """The home page shows these statuses; they must say what the app really offers."""
+    modules = {m["id"]: m for m in client.get("/api/v1/info").json()["modules"]}
+    assert {k: m["status"] for k, m in modules.items()} == {
+        "diabetes": "available",
+        "dermatology": "available",
+        "analytics": "available",
+        "explainability": "available",
+        "covid": "deferred",  # decision #36: deferred, scope change pending the supervisor
+        "forecasting": "available",
+    }
+    assert "Grad-CAM" in modules["explainability"]["description"]
+    assert "dissertation only" in modules["explainability"]["description"]
