@@ -30,7 +30,10 @@ DEFAULT_OUT = REPO_ROOT / "docs" / "reproducibility"
 SEED = 20261130
 # Fields that identify a run rather than describe its result.
 VOLATILE = {"run_id", "started_utc", "finished_utc", "created_utc", "git", "environment", "cv_record", "d5_record",
-            "test_scores_file"}
+            "test_scores_file",
+            # dermatology: the code commit inside the hold-out's refit block, and the weights path (it contains
+            # the run id). The weights themselves are compared through `weights_sha256`.
+            "commit", "weights_file"}
 
 
 def volatile(key: str) -> bool:
@@ -90,8 +93,9 @@ def gz_text(path: Path) -> str:
 def check(label: str, committed: Path, new: Path, files: dict[str, tuple[Path, Path]] | None = None) -> dict:
     a, b = json.loads(committed.read_text()), json.loads(new.read_text())
     diffs = compare(strip(a), strip(b))
+    head = a if isinstance(a, dict) else {}  # some records (e.g. the dermatology CV summary) are lists
     entry = {"check": label, "committed": committed.relative_to(REPO_ROOT).as_posix(),
-             "committed_code": (a.get("git") or {}).get("commit", "")[:10],
+             "committed_code": (head.get("git") or (head.get("provenance") or {}).get("git") or {}).get("commit", "")[:10],
              "identical": not diffs, "n_differences": len(diffs),
              "max_relative_difference": max_relative_difference(diffs),
              "first_differences": [{"field": f, "committed": x, "rerun": y} for f, x, y in diffs[:10]]}
@@ -142,9 +146,61 @@ def rerun_covid(data_root: Path, work: Path, log) -> list[dict]:
                   {"forecasts": (committed / "forecasts.csv.gz", path.parent / "forecasts.csv.gz")})]
 
 
+def rerun_dermatology(data_root: Path, work: Path, log, clean: bool = True) -> list[dict]:
+    """Frozen split, CV summary (from the committed fold records), the final refit and its ISIC 2018 evaluation.
+
+    The 5-fold CV itself (~25 h CPU) is not repeated. The refit uses exactly the committed refit's settings; the
+    test scores are recomputed once more in `work/`, as a reproduction check only (nothing is selected).
+    Needs the dermatology environment (PyTorch); `data_root` is the folder that holds `ham10000/`.
+    """
+    sys.path.insert(0, str(ML / "dermatology" / "src"))
+    from derm_ml import cv_summary, holdout, splits, train
+    from derm_ml.data import load_metadata
+
+    committed = ML / "dermatology" / "results" / "ham10000"
+    root, out = Path(data_root) / "ham10000", work / "dermatology"
+    log("[dermatology] frozen split")
+    meta, sha = load_metadata(root)
+    split_path, _ = splits.freeze_split(splits.build_record(meta, sha), out / "results")
+    entries = [check("dermatology: frozen split", committed / split_path.name, split_path)]
+
+    log("[dermatology] CV summary from the committed fold records")
+    summaries = [cv_summary.summarize(cv_summary.select_records(committed / "runs", s), s) for s in cv_summary.CV_SETTINGS]
+    cv_path = out / "cv_summary.json"
+    cv_path.write_text(json.dumps(summaries, indent=2) + "\n")
+    entries.append(check("dermatology: CV summary (committed fold records)", committed / "cv_summary.json", cv_path))
+
+    held = json.loads((committed / "holdout_isic2018.json").read_text())
+    refit_committed = committed / "runs" / f"{held['refit']['run_id']}.json"
+    cfg = train.TrainConfig(**json.loads(refit_committed.read_text())["config"])
+    log(f"[dermatology] final refit ({cfg.model}, {cfg.epochs} epochs; ~1.5 h on CPU)")
+    refit_new = train.run(cfg, data_root=root, results_dir=out / "results", runs_dir=out / "runs", meta=meta,
+                          metadata_sha=sha, log=log)
+    entries.append(check("dermatology: final refit (incl. weights SHA-256)", refit_committed, refit_new))
+
+    log("[dermatology] ISIC 2018 evaluation of the re-run refit (reproduction only)")
+    held_new = holdout.evaluate(refit_new, data_root=root, results_dir=out / "results", runs_dir=out / "runs",
+                                require_clean=clean, log=log)
+    entries.append(check("dermatology: ISIC 2018 one-time evaluation", committed / "holdout_isic2018.json", held_new,
+                         {"test_scores": (committed / held["scores_file"], held_new.parent / held["scores_file"])}))
+    return entries
+
+
+def current_git_state(dermatology_only: bool) -> dict:
+    """Clean-tree check from the package that runs (the dermatology environment has no diabetes extras)."""
+    package = "dermatology" if dermatology_only else "diabetes"
+    sys.path.insert(0, str(ML / package / "src"))
+    if dermatology_only:
+        from derm_ml.train import git_state
+    else:
+        from diabetes_ml.final_eval import git_state
+    return git_state()
+
+
 def render(record: dict) -> str:
     out = [f"## Re-run {record['created_utc'][:10]} (code `{record['code'][:10]}`)", "",
-           f"Datasets: {', '.join(record['datasets']) or 'none'}; COVID: {'yes' if record['covid'] else 'no'}. "
+           f"Datasets: {', '.join(record['datasets']) or 'none'}; COVID: {'yes' if record['covid'] else 'no'}; "
+           f"Dermatology: {'yes' if record.get('dermatology') else 'no'}. "
            f"Python {record['python']}. Numbers must match exactly; only run ids, timestamps, code commit and "
            "timings (fields ending in `seconds`) are ignored.", "",
            "| Check | Committed record (code) | Result |", "|---|---|---|"]
@@ -166,15 +222,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--work", type=Path, required=True, help="scratch folder for new outputs (not results/)")
     parser.add_argument("--datasets", nargs="*", default=["pima", "early_stage"])
     parser.add_argument("--no-covid", action="store_true")
+    parser.add_argument("--dermatology", action="store_true",
+                        help="also re-run the dermatology split, CV summary, refit (~1.5 h) and ISIC 2018 evaluation; "
+                             "run with the dermatology environment's Python")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--dry-run", action="store_true",
                         help="development only: allow a dirty tree and write nothing to --out")
     args = parser.parse_args(argv)
     if args.work.resolve().is_relative_to(ML.resolve()):
         parser.error("--work must be outside machine-learning/ so committed results are never touched")
-    sys.path.insert(0, str(ML / "diabetes" / "src"))
-    from diabetes_ml.final_eval import git_state
-    git = git_state()
+    git = current_git_state(dermatology_only=args.dermatology and not args.datasets and args.no_covid)
     if git["dirty"] is not False and not args.dry_run:
         print("error: commit your changes first; the re-run must come from a clean tree", file=sys.stderr)
         return 2
@@ -183,12 +240,15 @@ def main(argv: list[str] | None = None) -> int:
         checks += rerun_diabetes(ds, args.data_root, args.work, print, clean=not args.dry_run)
     if not args.no_covid:
         checks += rerun_covid(args.data_root, args.work, print)
+    if args.dermatology:
+        checks += rerun_dermatology(args.data_root, args.work, print, clean=not args.dry_run)
     if args.dry_run:
         print(json.dumps(checks, indent=1, default=str))
         return 0 if all(c["identical"] for c in checks) else 1
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     record = {"created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "code": git["commit"],
               "python": platform.python_version(), "datasets": args.datasets, "covid": not args.no_covid,
+              "dermatology": args.dermatology,
               "checks": checks}
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / f"rerun-{stamp}.json").write_text(json.dumps(record, indent=1, default=str) + "\n")

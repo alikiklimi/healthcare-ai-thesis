@@ -2,6 +2,17 @@
 
 Each section is one run of `python -m thesis_report.rerun`; the JSON next to this file has the details.
 
+## Re-run 2026-12-07 (code `bb4e75f5cb`)
+
+Datasets: none; COVID: no; Dermatology: yes. Python 3.14.10. Numbers must match exactly; only run ids, timestamps, code commit and timings (fields ending in `seconds`) are ignored.
+
+| Check | Committed record (code) | Result |
+|---|---|---|
+| dermatology: frozen split | `split_seed20261201.json` (``) | identical |
+| dermatology: CV summary (committed fold records) | `cv_summary.json` (``) | identical |
+| dermatology: final refit (incl. weights SHA-256) | `resnet18-foldall-lr0.0003-20261206T193135Z.json` (`fbf691bf13`) | identical |
+| dermatology: ISIC 2018 one-time evaluation | `holdout_isic2018.json` (`fbf691bf13`) | identical |
+
 ## Re-run 2026-12-05 (code `b16f1ca75d`)
 
 Datasets: cdc_binary; COVID: no. Python 3.14.10. Numbers must match exactly; only run ids, timestamps, code commit and timings (fields ending in `seconds`) are ignored.

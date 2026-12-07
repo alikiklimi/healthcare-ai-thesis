@@ -697,3 +697,16 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Manual (Alice):** one real screen-reader run, browser zoom 200/400%, one phone upload; checklist in the report.
 
 **Next:** WP11 dermatology reproducibility re-run from clean `main`.
+
+## 2026-12-07 — WP11: dermatology re-run (reproducibility)
+
+**Branch:** `feat/wp11-derm-rerun` (from `main` `4ea8ff3`).
+
+- **`thesis_report.rerun --dermatology`:** repeats the frozen split, recomputes the CV summary from the committed fold records, refits with the committed refit's exact settings (~1.5 h CPU) and evaluates that refit on ISIC 2018 (record + per-image scores), all in `--work`; compares each with the committed record. The 5-fold CV (~25 h) is not retrained (stated in `REPRODUCE.md`). Run with the dermatology environment's Python.
+- **Comparison:** `commit` and `weights_file` are now treated as run-identifying fields (like run ids); records that are lists (the CV summary) are handled.
+- **Docs:** `REPRODUCE.md` gains the dermatology data, commands and what the re-run covers.
+- **Tests:** reporting `pytest -q` 30 passed (5 new). Smoke run (1 epoch, 64 images, scratch dir): split and CV summary identical; refit and ISIC checks run end to end and differ, as expected for a smoke model.
+
+- **Full re-run:** from clean `bb4e75f`, detached, 2026-12-07 11:00 → 12:15 UTC. **4/4 identical**: frozen split, CV summary, refit (weights SHA-256 `5cffce0e…` equal to the committed refit) and the ISIC 2018 record; the per-image test-score file is byte-identical. Record `docs/reproducibility/rerun-20261207T121529Z.json`, section in `RERUN.md`. The CV folds were not retrained.
+
+**Next:** Alice's items (translation review, Chapter 5 tables, Grad-CAM figures, WP10 manual checks, AI disclosure); then writing.
