@@ -15,7 +15,8 @@ Early research prototype. **Not for diagnosis or medical decisions; no medical c
   - The model is exported as JSON parameters, with no pickle (decision #40).
 - **Experiment 0 (historical proof of concept):** a Logistic Regression on the Pima dataset, still served by `POST /api/v1/diabetes/predict`. Exploratory result only: accuracy 0.7078 on a test set that has since been inspected. See `docs/experiments/EXPERIMENT_000_PIMA_POC.md`.
 - **In progress:** a leakage-safe benchmark harness for the diabetes datasets (`machine-learning/diabetes/`).
-- **Planned:** dermoscopic CNN, explainability, conditional modules (see `docs/claude/MASTER_ROADMAP.md`).
+- **Dermatology (formal result):** a fine-tuned ResNet-18 trained on HAM10000 and evaluated once on the ISIC 2018 Task 3 test set: balanced accuracy 0.774 [0.735, 0.810] (`machine-learning/dermatology/results/ham10000/model_card_resnet18.md`). The local backend runs its ONNX export at `POST /api/v1/dermatology/analyze`. The static site only shows the upload checks.
+- **Planned:** conditional modules (see `docs/claude/MASTER_ROADMAP.md`).
 
 ## Stack
 React + TypeScript (Vite); Python + FastAPI; scikit-learn. PostgreSQL for metadata is proposed, not implemented.
@@ -55,6 +56,14 @@ The D5 endpoint returns 503 until its parameters exist at `backend/models/pima_d
 cd machine-learning/diabetes
 PYTHONPATH=src python -m diabetes_ml.export_app params \
   --out ../../backend/models/pima_d5_logreg.json --out ../../frontend/public/models/pima-d5-lr.json
+```
+
+The dermatology endpoint returns the placeholder (no class, no scores) until the ONNX research model exists at `backend/models/dermatology_resnet18.onnx` (or `ALIK_DERMATOLOGY_MODEL_PATH`). The server refuses (503) a file whose SHA-256 differs from the hash pinned in `backend/app/services/dermatology_onnx.py`. Like all weights it is git-ignored; it is trained on CC BY-NC data, so it is not published:
+
+```bash
+cd machine-learning/dermatology   # needs the refit weights in runs/ (decision #41)
+PYTHONPATH=src python -m derm_ml.export_onnx --refit results/ham10000/runs/<refit>.json
+cp runs/<refit>/model.onnx ../../backend/models/dermatology_resnet18.onnx
 ```
 
 ### Static demo (GitHub Pages)

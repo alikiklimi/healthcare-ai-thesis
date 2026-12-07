@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { I18nProvider } from '../i18n/I18nProvider'
+import { en } from '../i18n/en'
 import { MAX_IMAGE_BYTES, validateImageFile } from '../lib/imageUpload'
 import type { DermatologyAnalysis } from '../lib/types'
 import { DermatologyDemo } from './DermatologyDemo'
@@ -14,6 +16,17 @@ const placeholder: DermatologyAnalysis = {
   message: 'No trained dermatology model is connected yet.',
   image_retained: false,
   disclaimer: 'Educational research prototype only. Not a diagnosis.',
+}
+
+const modelResult: DermatologyAnalysis = {
+  ...placeholder,
+  model: { name: en.server.modelName, version: 'resnet18-foldall-lr0.0003-20261206T193135Z', is_placeholder: false },
+  predicted_class: 'nv',
+  class_scores: [
+    { label: 'akiec', score: 0.01 }, { label: 'bcc', score: 0 }, { label: 'bkl', score: 0.05 },
+    { label: 'df', score: 0 }, { label: 'mel', score: 0.3 }, { label: 'nv', score: 0.62 }, { label: 'vasc', score: 0.02 },
+  ],
+  message: en.server.modelMessage,
 }
 
 const png = () => new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'lesion.png', { type: 'image/png' })
@@ -157,6 +170,49 @@ describe('DermatologyDemo', () => {
       fireEvent.drop(zone(), { dataTransfer: { files: [png()] } })
       expect(screen.queryByRole('img', { name: /preview/i })).not.toBeInTheDocument()
       expect(fetchMock).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('with the research model connected', () => {
+    async function analyse(lang: 'en' | 'el') {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(modelResult))))
+      render(<I18nProvider initial={lang}><DermatologyDemo /></I18nProvider>)
+      await userEvent.upload(screen.getByLabelText(lang === 'en' ? /image \(jpeg or png/i : /εικόνα \(jpeg ή png/i), png())
+      await userEvent.click(screen.getByRole('button', { name: lang === 'en' ? /check image/i : /έλεγχος εικόνας/i }))
+    }
+
+    it('lists the seven scores, highest first, as uncalibrated model scores', async () => {
+      await analyse('en')
+      const table = await screen.findByRole('table', { name: /model scores/i })
+      const rows = within(table).getAllByRole('row').slice(1)
+      expect(rows).toHaveLength(7)
+      expect(rows[0]).toHaveTextContent('Melanocytic nevi (nv)')
+      expect(rows[0]).toHaveTextContent('0.620')
+      expect(rows[1]).toHaveTextContent('Melanoma (mel)')
+      expect(rows[6]).toHaveTextContent(/\(bcc\)|\(df\)/)
+      expect(screen.getByText(/highest model score/i)).toHaveTextContent('Melanocytic nevi (nv)')
+      expect(table).toHaveAccessibleName(/not probabilities of disease/i)
+      expect(screen.getByText(/any image, even one that is not a skin lesion/i)).toBeInTheDocument()
+      expect(screen.getByText(en.server.modelMessage)).toBeInTheDocument()
+      expect(screen.queryByText(/%/)).not.toBeInTheDocument()
+    })
+
+    it('shows the class names, scores and model message in Greek', async () => {
+      await analyse('el')
+      const table = await screen.findByRole('table', { name: /βαθμολογίες του μοντέλου/i })
+      const rows = within(table).getAllByRole('row').slice(1)
+      expect(rows[0]).toHaveTextContent('Μελανοκυτταρικοί σπίλοι (nv)')
+      expect(rows[0]).toHaveTextContent('0,620')
+      expect(screen.queryByText(en.server.modelMessage)).not.toBeInTheDocument()
+    })
+
+    it('shows no score table for the placeholder', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(placeholder))))
+      render(<DermatologyDemo />)
+      await userEvent.upload(fileInput(), png())
+      await userEvent.click(submit())
+      await screen.findByText(placeholder.message)
+      expect(screen.queryByRole('table')).not.toBeInTheDocument()
     })
   })
 })

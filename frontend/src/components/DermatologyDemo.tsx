@@ -126,6 +126,9 @@ export function DermatologyDemo() {
             <strong>{result.image_retained ? d.yes : d.no}</strong>.
           </p>
           <p className="mt-2">{translateServer(result.message, t)}</p>
+          {!result.model.is_placeholder && result.class_scores.length > 0 && (
+            <ModelScores result={result} />
+          )}
           <p className="mt-2 text-sm">
             {d.model} {translateServer(result.model.name, t)} ({result.model.version})
           </p>
@@ -133,5 +136,41 @@ export function DermatologyDemo() {
         </div>
       )}
     </section>
+  )
+}
+
+/** The 7 class scores, highest first. Plain numbers in a table: no bars or percentages that would read as risk. */
+function ModelScores({ result }: { result: DermatologyAnalysis }) {
+  const { t, fmt } = useI18n()
+  const d = t.dermatology
+  const name = (code: string) => `${d.classNames[code] ?? code} (${code})`
+  const order = (code: string) => result.labels.indexOf(code)
+  const sorted = [...result.class_scores].sort((a, b) => b.score - a.score || order(a.label) - order(b.label))
+  return (
+    <div className="mt-4">
+      {result.predicted_class && (
+        <p>
+          {d.highest} <strong>{name(result.predicted_class)}</strong>
+        </p>
+      )}
+      <table className="mt-3 w-full max-w-xl text-sm">
+        <caption className="mb-2 text-left text-muted">{d.scoresCaption}</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="pb-1 text-left font-semibold">{d.scoreClass}</th>
+            <th scope="col" className="pb-1 text-right font-semibold">{d.scoreValue}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((s) => (
+            <tr key={s.label} className="border-t border-line">
+              <th scope="row" className="py-1 pr-4 text-left font-normal">{name(s.label)}</th>
+              <td className="py-1 text-right tabular-nums">{fmt.num(s.score, 3)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-sm text-muted">{d.anyImage}</p>
+    </div>
   )
 }

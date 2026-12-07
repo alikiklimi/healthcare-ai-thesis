@@ -330,6 +330,24 @@ test.describe('dermatology upload (synthetic images)', () => {
     await expect(demo).toContainText('Stored on the server: no')
   })
 
+  test('shows the seven scores of the (synthetic) model, accessibly, in both languages', async ({ page }) => {
+    await openApp(page, '/dermatology')
+    const demo = page.getByRole('region', { name: /Dermoscopic image demo/ })
+    await demo.getByLabel(/Image \(JPEG or PNG/).setInputFiles({
+      name: 'synthetic.png', mimeType: 'image/png', buffer: syntheticPng(256, 256),
+    })
+    await demo.getByRole('button', { name: 'Check image' }).click()
+    const table = demo.getByRole('table', { name: /Model scores for the 7 classes/ })
+    await expect(table.getByRole('row')).toHaveCount(8) // header + 7 classes
+    await expect(demo).toContainText('Highest model score:')
+    await expect(demo).toContainText('ResNet-18 research model (HAM10000)')
+    await expect(demo).toContainText('Stored on the server: no')
+    expect(await axeSummary(page)).toEqual([])
+
+    await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: /Ελληνικά/ }).click()
+    await expect(page.getByRole('table', { name: /Βαθμολογίες του μοντέλου/ }).getByRole('row')).toHaveCount(8)
+  })
+
   test('dermatology: a dropped image is checked like a chosen one', async ({ page }) => {
     await openApp(page, '/dermatology')
     const demo = page.getByRole('region', { name: /Dermoscopic image demo/ })

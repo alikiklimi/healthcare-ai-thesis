@@ -66,6 +66,15 @@ Variable names from the datasets (Glucose, GenHlth, BMI, …), metric names (PR-
 | body mass index (BMI) | δείκτης μάζας σώματος (ΔΜΣ / BMI) | draft |
 | diabetes pedigree function | δείκτης οικογενειακού ιστορικού διαβήτη | draft |
 | dermoscopic image | δερματοσκοπική εικόνα | draft |
+| Actinic keratoses and intraepithelial carcinoma (Bowen's disease) (akiec) | Ακτινικές υπερκερατώσεις και ενδοεπιδερμικό καρκίνωμα (νόσος Bowen) | draft |
+| Basal cell carcinoma (bcc) | Βασικοκυτταρικό καρκίνωμα | draft |
+| Benign keratosis-like lesions (bkl) | Καλοήθεις βλάβες τύπου κεράτωσης | draft |
+| Dermatofibroma (df) | Δερματοΐνωμα | draft |
+| Melanoma (mel) | Μελάνωμα | draft |
+| Melanocytic nevi (nv) | Μελανοκυτταρικοί σπίλοι | draft |
+| Vascular lesions (vasc) | Αγγειακές βλάβες | draft |
+| Highest model score / model scores (uncalibrated; not probabilities of disease) | Υψηλότερη βαθμολογία μοντέλου / βαθμολογίες του μοντέλου (μη βαθμονομημένες· όχι πιθανότητες νόσου) | draft |
+| test set (ISIC 2018) | σύνολο ελέγχου (ISIC 2018) | draft |
 | self-rated health (GenHlth) | αυτοαξιολόγηση υγείας | draft |
 | Pima Indians Diabetes | Διαβήτης στους Ινδιάνους Pima | draft |
 | Early Stage Diabetes Risk Prediction | Πρόβλεψη κινδύνου διαβήτη σε πρώιμο στάδιο (Early Stage) | draft |

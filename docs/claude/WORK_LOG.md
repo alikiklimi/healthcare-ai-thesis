@@ -661,3 +661,16 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Tests:** dermatology `pytest -q` 43 passed (16 new: refit checks, label checks, lesion resampling, write-once, label-read order, Grad-CAM shape/target/hooks/selection/refusal).
 
 **Next:** after merge, refit on the clean commit (~1.5 h CPU), then the one-time evaluation and Grad-CAM (PR B with records and the model card).
+
+## 2026-12-07 — WP8: the real dermatology model in the app (ONNX)
+
+**Branch:** `feat/wp8-real-cnn` (from `main` `fbf691b`). Alice chose ONNX + onnxruntime over PyTorch in the backend.
+
+- **Export:** new `derm_ml/export_onnx.py`. It re-checks the refit (settings, clean code, weights SHA-256), exports one ONNX file (git-ignored), and checks parity on the first 64 development images (never a test image): PyTorch + torchvision evaluation transform vs the backend's own preprocessing + onnxruntime. Result: max |Δp| 1.6e-6, 64/64 same class. Manifest `results/ham10000/onnx_export.json` (export run on clean `cc5cc9c`). No new evaluation.
+- **Backend:** `services/dermatology_onnx.py` (preprocessing identical to training evaluation, SHA-256-pinned loading, softmax). `POST /api/v1/dermatology/analyze` returns the 7 class scores and the highest class when `backend/models/dermatology_resnet18.onnx` (or `ALIK_DERMATOLOGY_MODEL_PATH`) is the pinned file; the placeholder when no file exists; 503 for any other file. Images are still never stored. ~30 ms per image on CPU after loading. Dependency: `onnxruntime` (backend); `onnx` for tests only.
+- **Frontend (EN/EL):** a score table (highest first, plain numbers, no percentages or bars) with the caption "uncalibrated; not probabilities of disease", the class names, the model's test caveat (balanced accuracy 0.774; more than half of melanoma predictions wrong) and "any image gets scores for these 7 classes". Page texts no longer say the model is pending. New Greek terms added to `TRANSLATION_REVIEW.md` as drafts.
+- **Tests:** backend 70 passed (16 new; tiny ONNX graphs built in memory); dermatology 51 passed on this branch (8 new, incl. backend-preprocessing = torchvision on 5 image shapes); frontend unit 121 passed (3 new); e2e 60 passed (1 new: the real backend with a synthetic ONNX model built at start-up, score table, axe scan, Greek). CI e2e job now installs `backend/requirements-dev.txt` (onnx for the synthetic model).
+- **Manual check:** real model, local backend + dev server: light, dark and 360 px screenshots; table readable, no overflow.
+- **Not changed:** the static site (no backend, no model) keeps the upload checks only; `/api/v1/info` module statuses are still the old snapshot (all modules), left for a separate change.
+
+**Next:** WP10 (manual accessibility pass with the real model), WP11 dermatology re-run.

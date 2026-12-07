@@ -10,8 +10,8 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-onnx = pytest.importorskip("onnx")
-from onnx import TensorProto, helper, numpy_helper  # noqa: E402
+pytest.importorskip("onnx")
+from tests import synthetic_onnx  # noqa: E402
 
 from app.core.config import Settings  # noqa: E402
 from app.main import create_app  # noqa: E402
@@ -23,23 +23,7 @@ MANIFEST = Path(__file__).resolve().parents[2] / "machine-learning/dermatology/r
 
 
 def _tiny_model(path: Path, n_classes: int = 7, seed: int = 0) -> str:
-    """image (N,3,224,224) → channel means → linear → logits (N, n_classes). Returns its SHA-256."""
-    rng = np.random.default_rng(seed)
-    w = numpy_helper.from_array(rng.normal(size=(3, n_classes)).astype(np.float32), "w")
-    b = numpy_helper.from_array(rng.normal(size=(n_classes,)).astype(np.float32), "b")
-    graph = helper.make_graph(
-        [helper.make_node("ReduceMean", ["image"], ["m"], axes=[2, 3], keepdims=0),
-         helper.make_node("MatMul", ["m", "w"], ["mw"]),
-         helper.make_node("Add", ["mw", "b"], ["logits"])],
-        "tiny",
-        [helper.make_tensor_value_info("image", TensorProto.FLOAT, ["N", 3, 224, 224])],
-        [helper.make_tensor_value_info("logits", TensorProto.FLOAT, ["N", n_classes])],
-        initializer=[w, b],
-    )
-    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)])
-    model.ir_version = 8
-    path.write_bytes(model.SerializeToString())
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return synthetic_onnx.build(path, n_classes, seed)
 
 
 def _image_bytes(size=(600, 450), color=(180, 120, 90), fmt="JPEG") -> bytes:

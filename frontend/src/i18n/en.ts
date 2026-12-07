@@ -108,13 +108,13 @@ export const en = {
     docTitle: (page: string) => `${page} · Αλικάντζαρος`,
     cards: {
       diabetes: 'Final-test results of seven models on three public diabetes datasets, with explanations, and a demo of the D5 Pima model.',
-      dermatology: 'Upload pipeline for dermoscopic images: validation and privacy now; the trained CNN will be connected after its evaluation.',
+      dermatology: 'A ResNet-18 research model scores a dermoscopic image across 7 lesion classes, on the research backend. Not a diagnosis.',
       analytics: 'Aggregate charts only: WHO weekly COVID-19 cases with simple forecasts, and outcome shares by age and BMI band.',
     },
     diabetesLead:
       'Three public datasets, each its own task. Results come from the one-time final test (D5); the demo runs the Pima model.',
     dermatologyLead:
-      'The image pipeline of the dermatology module. The trained model is still being evaluated, so this page only checks images.',
+      'The dermatology research model: a ResNet-18 trained on HAM10000 and tested once on the ISIC 2018 test set. It scores images; it does not diagnose.',
     analyticsLead: 'Descriptive, aggregate figures from committed records. Nothing here is about you or any individual.',
     notFoundTitle: 'Page not found',
     notFoundBody: 'There is no page at this address.',
@@ -296,9 +296,9 @@ export const en = {
   },
 
   dermatology: {
-    title: 'Dermoscopic image demo (skeleton)',
+    title: 'Dermoscopic image demo',
     intro:
-      'Upload pipeline for the dermatology research module. No trained model is connected yet, so the backend only validates the image and returns a placeholder response. Not a diagnosis and not for medical use.',
+      'Upload a dermoscopic image to see how the research model (ResNet-18, trained on HAM10000) scores it across 7 lesion classes. A server without the model file only checks the image. Not a diagnosis and not for medical use.',
     privacyBefore: 'The image is sent to the research backend for this one request and is',
     privacyStrong: 'not stored',
     privacyAfter: '. Please do not upload photos that show a face or anything else that could identify a person.',
@@ -317,6 +317,21 @@ export const en = {
     yes: 'yes',
     no: 'no',
     model: 'Model:',
+    highest: 'Highest model score:',
+    scoresCaption: 'Model scores for the 7 classes (uncalibrated; not probabilities of disease)',
+    scoreClass: 'Class',
+    scoreValue: 'Score',
+    anyImage: 'Any image, even one that is not a skin lesion, gets scores for these 7 classes.',
+    // HAM10000 diagnostic categories (Tschandl et al. 2018), keyed by the dataset's dx code.
+    classNames: {
+      akiec: "Actinic keratoses and intraepithelial carcinoma (Bowen's disease)",
+      bcc: 'Basal cell carcinoma',
+      bkl: 'Benign keratosis-like lesions',
+      df: 'Dermatofibroma',
+      mel: 'Melanoma',
+      nv: 'Melanocytic nevi',
+      vasc: 'Vascular lesions',
+    } as Record<string, string>,
   },
 
   // Known server/library messages (matched in i18n/server.ts); anything unknown is shown as sent.
@@ -348,6 +363,10 @@ export const en = {
     placeholder:
       'The image passed validation, but no trained dermatology model is connected yet. This placeholder returns no class and no scores.',
     placeholderModel: 'Placeholder (no trained model)',
+    modelName: 'ResNet-18 research model (HAM10000)',
+    modelMessage:
+      'Scores from a research model, not probabilities of disease. The model knows only 7 lesion classes and has seen only dermoscopic images. On the ISIC 2018 test set its balanced accuracy was 0.774, and more than half of its melanoma predictions were wrong.',
+    dermModelMismatch: 'The installed dermatology model file does not match the pinned research model.',
   },
 }
 
