@@ -1,0 +1,132 @@
+{
+ "run_id": "resnet18-foldall-lr0.0003-20261206T193135Z",
+ "task": "ham10000_7class",
+ "config": {
+  "model": "resnet18",
+  "fold": null,
+  "lr": 0.0003,
+  "epochs": 11,
+  "patience": 4,
+  "batch_size": 32,
+  "weight_decay": 0.0001,
+  "image_size": 224,
+  "seed": 20261201,
+  "num_workers": 4,
+  "threads": 8,
+  "max_train_images": null,
+  "pretrained": true
+ },
+ "model_info": {
+  "pretrained": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+  "weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+ },
+ "selection_metric": "balanced_accuracy",
+ "classes": [
+  "akiec",
+  "bcc",
+  "bkl",
+  "df",
+  "mel",
+  "nv",
+  "vasc"
+ ],
+ "provenance": {
+  "git": {
+   "commit": "fbf691bf13cd9add699a5bc58719519bdd6eb6aa",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "torch": "2.15.0+cpu",
+  "torchvision": "0.29.2+cpu",
+  "metadata_sha256": "de17ec44cb25ea9c3f6378ba18d69224c740afd62e86ec2edc6a894d6aa663d3",
+  "split_file": "split_seed20261201.json",
+  "split_fingerprint": "7e875e1f5343217f0552b1dcfcd6f5954b60ac9b07861b74769fab47a90de012",
+  "started_utc": "2026-12-06T19:31:35.352023+00:00",
+  "finished_utc": "2026-12-06T20:58:28.635464+00:00"
+ },
+ "n_train": 10015,
+ "n_val": 0,
+ "class_weights": [
+  0.9431,
+  0.6,
+  0.2806,
+  2.6816,
+  0.2771,
+  0.046,
+  2.1717
+ ],
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 1.2123699101399494,
+   "lr": 0.0002939239460421746,
+   "seconds": 405.0
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.9571436205210235,
+   "lr": 0.0002761880299246771,
+   "seconds": 436.2
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.8565472783770969,
+   "lr": 0.00024822911009179276,
+   "seconds": 433.5
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.7776895891947563,
+   "lr": 0.00021231225195028297,
+   "seconds": 417.4
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.6847159034361913,
+   "lr": 0.00017134722574099274,
+   "seconds": 431.0
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.6115740431706072,
+   "lr": 0.00012865277425900724,
+   "seconds": 410.9
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.5444234990710565,
+   "lr": 8.768774804971706e-05,
+   "seconds": 450.4
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.46404487464764804,
+   "lr": 5.177088990820726e-05,
+   "seconds": 558.0
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.4304354571427218,
+   "lr": 2.3811970075322838e-05,
+   "seconds": 554.6
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.3843468239916841,
+   "lr": 6.076053957825395e-06,
+   "seconds": 552.9
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.35270049704710243,
+   "lr": 0.0,
+   "seconds": 563.2
+  }
+ ],
+ "best_epoch": null,
+ "val_metrics": null,
+ "val_predictions": null,
+ "weights_file": "runs/resnet18-foldall-lr0.0003-20261206T193135Z/model.pt (git-ignored)",
+ "weights_sha256": "5cffce0e004fa0704821d9a71a4f43b3c7db666e9d82e6d29e5597ffdc0c35ae",
+ "note": "Research prototype. Development-CV evidence only; not a diagnosis."
+}
