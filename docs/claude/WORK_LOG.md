@@ -686,3 +686,14 @@ This supersedes the "CI on this branch: not run" note in the entry above.
 - **Not changed:** the static site (no backend, no model) keeps the upload checks only; `/api/v1/info` module statuses are still the old snapshot (all modules), left for a separate change.
 
 **Next:** WP10 (manual accessibility pass with the real model), WP11 dermatology re-run.
+
+## 2026-12-07 — WP10: accessibility pass with the real model
+
+**Branch:** `feat/wp10-a11y-pass` (from `main` `9dd7d0a`). Report: `docs/accessibility/WP10_A11Y_PASS.md`.
+
+- **Checked (real model, local):** axe on the dermatology result view (EN/EL × light/dark: 0 violations); reflow at 320 px (all pages, EN/EL: pass); text spacing 1.4.12 (failed on 4 views → fixed); keyboard order, focus ring and file chooser (pass); accessibility tree of the result (pass).
+- **Fixed:** focus was lost after submitting both demos (button disabled while loading). Now `aria-disabled` keeps focus and the result heading receives focus; result `aria-live` removed to avoid double announcement. Text-spacing overflow: body `overflow-wrap: break-word`, hyphenated page headings, wrapping badge rows in the module grid (Greek home page was 331 px).
+- **Tests:** frontend unit 123 passed (2 new: focus kept and moved, double submit ignored); e2e 64 passed (4 new: reflow + spacing EN/EL on every page, keyboard-only dermatology flow, diabetes focus). The EL reflow test was confirmed to fail without the badge fix. Build and lint pass.
+- **Manual (Alice):** one real screen-reader run, browser zoom 200/400%, one phone upload; checklist in the report.
+
+**Next:** WP11 dermatology reproducibility re-run from clean `main`.

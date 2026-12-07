@@ -215,4 +215,21 @@ describe('DermatologyDemo', () => {
       expect(screen.queryByRole('table')).not.toBeInTheDocument()
     })
   })
+
+  it('keeps keyboard focus on the button while checking, then moves it to the result', async () => {
+    let resolve!: (r: Response) => void
+    const fetchMock = vi.fn(() => new Promise<Response>((r) => { resolve = r }))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<DermatologyDemo />)
+    await userEvent.upload(fileInput(), png())
+    submit().focus()
+    await userEvent.keyboard('{Enter}')
+    const busy = screen.getByRole('button', { name: /checking/i })
+    expect(busy).toHaveFocus()
+    expect(busy).toHaveAttribute('aria-disabled', 'true')
+    await userEvent.keyboard('{Enter}') // pressing again while busy sends nothing
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    resolve(new Response(JSON.stringify(placeholder)))
+    expect(await screen.findByRole('heading', { name: /research pipeline output/i })).toHaveFocus()
+  })
 })

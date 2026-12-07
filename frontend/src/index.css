@@ -59,6 +59,8 @@ body {
     linear-gradient(var(--color-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
   background-size: 28px 28px;
+  /* WCAG 1.4.12: with user text spacing, long words and URLs wrap instead of widening the page. */
+  overflow-wrap: break-word;
 }
 
 /* Everything clickable shows the hand cursor (Tailwind v4 no longer sets it on buttons). */

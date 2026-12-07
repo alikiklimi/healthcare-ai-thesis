@@ -12,7 +12,7 @@ function ModuleCard({ module }: { module: ResearchModule }) {
   const [title, description] = t.modules.catalogue[module.id] ?? [module.title, module.description]
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
           {module.core ? t.modules.core : t.modules.timeBoxed}
         </span>
